@@ -1,7 +1,22 @@
 {
   "schema_version": 1,
   "phase": "P006",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p006-threat-model-and-privacy",
+      "argv": ["python", "tests/phases/P006/test_p006_threat_model.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P006-A1", "P006-A2", "P006-A3"]
+    },
+    {
+      "id": "p005-regression-check",
+      "argv": ["python", "tests/phases/P005/test_p005_governance.py"],
+      "cwd": ".",
+      "timeout_seconds": 90,
+      "criteria": ["P006-A3"]
+    }
+  ],
+  "instructions": "Validates P006 threat register, trust diagram, privacy requirements, misuse cases, owner risk acceptance rules (A1-A3), and P005 governance regression. Human REVIEW.json still mandatory before finalize."
 }

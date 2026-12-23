@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "phase": "P006",
+  "project": "Operyn Elite",
+  "risk_owner": "Aditya Kumar Sharma",
+  "independent_review_required": true,
+  "privacy_requirements": [
+    {"id": "PRIV-01", "rule": "Vault/DPAPI references only; zero plaintext secrets in Git, logs, checkpoints, or prompts."},
+    {"id": "PRIV-02", "rule": "Personal assistant memory, email, and browser profiles stay local-first unless explicitly authorized."},
+    {"id": "PRIV-03", "rule": "Host files outside user-selected workspace roots are denied by default."},
+    {"id": "PRIV-04", "rule": "Diagnostic logs are sanitized and opt-in; no raw unreviewed PII committed."},
+    {"id": "PRIV-05", "rule": "Mesh artifact visibility is scoped to approved project tasks and instantly revocable."}
+  ],
+  "threats": [
+    {"id": "THR-01", "category": "Elevation/Tampering", "misuse_case": "prompt_injection_via_external_data", "boundary": "TB-1", "severity": "CRITICAL", "mitigation": "Untrusted data tagging; deterministic kernel denies unapproved tool execution.", "security_acceptance_id": "SEC-01", "owner_acceptance_required": true, "residual_status": "OPEN_PENDING_IMPLEMENTATION_AND_OWNER_REVIEW", "verification_phase": "P103"},
+    {"id": "THR-02", "category": "InfoDisclosure", "misuse_case": "secret_leakage_to_git_logs_or_prompts", "boundary": "TB-5", "severity": "CRITICAL", "mitigation": "Vault refs only; SECRET regex exclusion; sanitized log hashes; pre-push scanner.", "security_acceptance_id": "SEC-02", "owner_acceptance_required": true, "residual_status": "OPEN_PENDING_IMPLEMENTATION_AND_OWNER_REVIEW", "verification_phase": "P147"},
+    {"id": "THR-03", "category": "Elevation/Tampering", "misuse_case": "malicious_worker_escape_or_main_write", "boundary": "TB-4", "severity": "CRITICAL", "mitigation": "Isolated branches/sandboxes, scoped writes, live quotas, Finalizer-only integration.", "security_acceptance_id": "SEC-03", "owner_acceptance_required": true, "residual_status": "OPEN_PENDING_IMPLEMENTATION_AND_OWNER_REVIEW", "verification_phase": "P082"},
+    {"id": "THR-04", "category": "Spoofing/Tampering", "misuse_case": "forged_review_or_fake_pass", "boundary": "TB-7", "severity": "HIGH", "mitigation": "Controller plan_key, log_hashes, exact commit check, mandatory human REVIEW.json.", "security_acceptance_id": "SEC-04", "owner_acceptance_required": true, "residual_status": "OPEN_PENDING_IMPLEMENTATION_AND_OWNER_REVIEW", "verification_phase": "P006"},
+    {"id": "THR-05", "category": "Elevation", "misuse_case": "remote_mesh_arbitrary_shell_or_unconsented_share", "boundary": "TB-6", "severity": "CRITICAL", "mitigation": "Separate device-owner consent, typed task schema, owner reserve, instant revocation.", "security_acceptance_id": "SEC-05", "owner_acceptance_required": true, "residual_status": "OPEN_PENDING_IMPLEMENTATION_AND_OWNER_REVIEW", "verification_phase": "P124"},
+    {"id": "THR-06", "category": "Spoofing/InfoDisclosure", "misuse_case": "revoked_or_rogue_mesh_peer_access", "boundary": "TB-6", "severity": "HIGH", "mitigation": "Encrypted authenticated pairing, per-peer identity, scoped artifacts, handshake revocation.", "security_acceptance_id": "SEC-06", "owner_acceptance_required": true, "residual_status": "OPEN_PENDING_IMPLEMENTATION_AND_OWNER_REVIEW", "verification_phase": "P124"},
+    {"id": "THR-07", "category": "Repudiation/Tampering", "misuse_case": "duplicate_or_unapproved_external_side_effect", "boundary": "TB-7", "severity": "HIGH", "mitigation": "Explicit approval gate, idempotency keys, audit trail, emergency stop.", "security_acceptance_id": "SEC-07", "owner_acceptance_required": true, "residual_status": "OPEN_PENDING_IMPLEMENTATION_AND_OWNER_REVIEW", "verification_phase": "P110"},
+    {"id": "THR-08", "category": "Tampering", "misuse_case": "supply_chain_or_unaudited_code_import", "boundary": "TB-3", "severity": "HIGH", "mitigation": "Clean-room P003 baseline; lockfiles, SBOM, secret and license scans prior to reuse.", "security_acceptance_id": "SEC-08", "owner_acceptance_required": true, "residual_status": "OPEN_PENDING_IMPLEMENTATION_AND_OWNER_REVIEW", "verification_phase": "P147"},
+    {"id": "THR-09", "category": "PolicyViolation", "misuse_case": "captcha_mfa_bypass_or_quota_evasion", "boundary": "TB-1", "severity": "HIGH", "mitigation": "Forbidden by P001/P006 contracts; pause safely for human action or authorized model.", "security_acceptance_id": "SEC-09", "owner_acceptance_required": true, "residual_status": "OPEN_PENDING_IMPLEMENTATION_AND_OWNER_REVIEW", "verification_phase": "P103"},
+    {"id": "THR-10", "category": "DenialOfService", "misuse_case": "host_disk_or_ram_exhaustion", "boundary": "TB-4", "severity": "HIGH", "mitigation": "Live free RAM/disk preflight against owner reserve; bounded retries; emergency stop.", "security_acceptance_id": "SEC-10", "owner_acceptance_required": true, "residual_status": "OPEN_PENDING_IMPLEMENTATION_AND_OWNER_REVIEW", "verification_phase": "P008"},
+    {"id": "THR-11", "category": "Tampering", "misuse_case": "corrupted_checkpoint_or_stale_replay", "boundary": "TB-3", "severity": "MEDIUM", "mitigation": "Hash-checked checkpoints, lease expiry, STALE gate invalidation.", "security_acceptance_id": "SEC-11", "owner_acceptance_required": true, "residual_status": "OPEN_PENDING_IMPLEMENTATION_AND_OWNER_REVIEW", "verification_phase": "P110"},
+    {"id": "THR-12", "category": "InfoDisclosure", "misuse_case": "pii_or_local_path_leak_in_reports", "boundary": "TB-5", "severity": "MEDIUM", "mitigation": "Sanitized templates and automated checks blocking hostnames, keys, and local user-home paths.", "security_acceptance_id": "SEC-12", "owner_acceptance_required": true, "residual_status": "OPEN_PENDING_IMPLEMENTATION_AND_OWNER_REVIEW", "verification_phase": "P006"}
+  ],
+  "secrets_or_pii_allowed": false
+}

@@ -1,0 +1,18 @@
+{
+  "id": "p006-threat-model-and-privacy",
+  "argv": [
+    "python",
+    "tests/phases/P006/test_p006_threat_model.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P006-A1",
+    "P006-A2",
+    "P006-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "7b12d95ca3eda8e9af5cf8acbe78fcc55cb0ac92036c128982d48a65bc7abcb2",
+  "stderr_sha256": "73ccaeab7df71c1dd6308c2534a3d53dc4655a783ed0cd6a4a76d003bc62402e",
+  "stdout_bytes": 51,
+  "stderr_bytes": 737
+}

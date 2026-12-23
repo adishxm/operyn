@@ -1,13 +1,9 @@
 # P006 — Threat Model, Privacy Requirements and Risk Register | Report index
-**Status: NOT RUN.** This is a template, not a completed report.
-- Current plan: ../../.phases/P006/PLAN.md
-- Acceptance: ../../.phases/P006/ACCEPTANCE.yaml
-- Last accepted attempt: none
-- Tested source commit/tree: not yet available
-- Commands and results: not run
-- Evidence references and hashes: none
-- Independent reviewer: required; not yet assigned
-- Blockers / next action: implementation pending
-- Commit/push status: not performed
 
-Create dated attempt folders beneath this directory; preserve every failed, blocked and passing attempt. Each report must contain exact tested files, command argv, exits, logs/checksums, criteria, risks, repair history, unresolved blockers, and reviewer/commit references. Never convert a template into claimed results without actual evidence.
+**Status: `REVIEW` — paused awaiting mandatory human independent review (`REVIEW.json`).**
+
+- Latest passing attempt: `20261223T182456129808Z` (`./20261223T182456129808Z/REPORT.md`)
+- Automated checks: `p006-threat-model-and-privacy` (`7/7` ok), `p005-regression-check` (`7/7` ok)
+- Independent reviewer: **REQUIRED** — not yet recorded (agent did not self-approve)
+- Finalization receipt: not yet created (blocked until genuine `REVIEW.json` is recorded and committed)
+- Next action: Human independent reviewer inspects attempt `20261223T182456129808Z` and records `REVIEW.json` before `brain.py finalize P006 --commit <sha>`.
