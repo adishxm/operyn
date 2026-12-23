@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
   "phase": "P012",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p012-pairing-spike",
+      "argv": ["python", "tests/phases/P012/test_p012_pairing.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P012-A1", "P012-A2", "P012-A3"]
+    }
+  ],
+  "instructions": "Tests consent separation, HMAC pairing auth, immediate revocation, remote shell rejection, and NAT/relay fallback classification."
 }

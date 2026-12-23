@@ -1,0 +1,18 @@
+{
+  "id": "p012-pairing-spike",
+  "argv": [
+    "python",
+    "tests/phases/P012/test_p012_pairing.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P012-A1",
+    "P012-A2",
+    "P012-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "ed1b822d41245a4723517374de182ea4e2f0b1a9d06fbcdd1dd4793accaddd2a",
+  "stderr_sha256": "0edf4d42884504fdfd3f2cd3b16a2e105e7509d6644da5eb055c945c02c64514",
+  "stdout_bytes": 51,
+  "stderr_bytes": 288
+}
