@@ -1,0 +1,18 @@
+{
+  "id": "p001-charter-and-traceability",
+  "argv": [
+    "python",
+    "tests/phases/P001/test_p001_charter.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P001-A1",
+    "P001-A2",
+    "P001-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "52b0420d40c54b302c86bd6fa8f1c95983c3083291c88c060d8bc8c1f77fdf2b",
+  "stderr_sha256": "80580c51f65f98f4235a8fa5b226c011a0b5ffabb1e1530af329c724ee69375c",
+  "stdout_bytes": 52,
+  "stderr_bytes": 1368
+}
