@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "contract_id": "P003-CLEAN-ROOM-BASELINE",
+  "version": "1.0.0",
+  "status": "ACTIVE_BASELINE",
+  "source_phase": "P003",
+  "depends_on_contract": "P002-PLATFORM-BASELINE",
+  "impacted_phases": "P004-P156",
+  "invariants": {
+    "reuse_decision": "CLEAN_ROOM_BUILD",
+    "forge_source_required_for_progress": false,
+    "unaudited_code_import_forbidden": true,
+    "future_forge_reuse_requires_adr_and_license_secret_audit": true
+  },
+  "audit_artifact": "docs/product/P003-FORGE-AUDIT.json",
+  "report_artifact": "docs/product/P003-FORGE-AUDIT-REPORT.md",
+  "secrets_or_pii_allowed": false
+}

@@ -1,7 +1,29 @@
 {
   "schema_version": 1,
   "phase": "P003",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p003-forge-audit-and-clean-room",
+      "argv": ["python", "tests/phases/P003/test_p003_forge_audit.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P003-A1", "P003-A2", "P003-A3"]
+    },
+    {
+      "id": "p002-regression-check",
+      "argv": ["python", "tests/phases/P002/test_p002_platform.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P003-A3"]
+    },
+    {
+      "id": "p001-regression-check",
+      "argv": ["python", "tests/phases/P001/test_p001_charter.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P003-A3"]
+    }
+  ],
+  "instructions": "Verifies Forge unavailable-source inventory, clean-room fallback smoke, negative unaudited-import checks (A1-A3), and P001/P002 regression suites."
 }
