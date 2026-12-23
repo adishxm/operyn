@@ -1,0 +1,18 @@
+{
+  "id": "p024-permissions",
+  "argv": [
+    "python",
+    "tests/phases/P024/test_p024_permissions.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P024-A1",
+    "P024-A2",
+    "P024-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "08fdfec09bed022c895672514b7db6e7685dae22382b3e99e190f386900c7b7e",
+  "stdout_bytes": 0,
+  "stderr_bytes": 205
+}
