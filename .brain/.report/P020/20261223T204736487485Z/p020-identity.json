@@ -1,0 +1,18 @@
+{
+  "id": "p020-identity",
+  "argv": [
+    "python",
+    "tests/phases/P020/test_p020_identity.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P020-A1",
+    "P020-A2",
+    "P020-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "5b8c1557f1f263d1727f14072a3595e88782e6ba24dc22ca0eba151a1cce365d",
+  "stdout_bytes": 0,
+  "stderr_bytes": 270
+}

@@ -1,7 +1,1 @@
-{
-  "schema_version": 1,
-  "phase": "P020",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
-}
+{"schema_version": 1, "phase": "P020", "state": "IMPLEMENTED", "commands": [{"id": "p020-identity", "argv": ["python", "tests/phases/P020/test_p020_identity.py"], "cwd": ".", "timeout_seconds": 60, "criteria": ["P020-A1", "P020-A2", "P020-A3"]}]}
