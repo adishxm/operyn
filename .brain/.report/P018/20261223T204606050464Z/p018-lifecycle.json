@@ -1,0 +1,18 @@
+{
+  "id": "p018-lifecycle",
+  "argv": [
+    "python",
+    "tests/phases/P018/test_p018_lifecycle.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P018-A1",
+    "P018-A2",
+    "P018-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "068e8f3cab5919b96d29c3f640a08dfeedc16e8b6bcd74db492fa969560b2600",
+  "stdout_bytes": 0,
+  "stderr_bytes": 190
+}
