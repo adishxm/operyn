@@ -1,0 +1,18 @@
+{
+  "id": "p021-isolation",
+  "argv": [
+    "python",
+    "tests/phases/P021/test_p021_isolation.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P021-A1",
+    "P021-A2",
+    "P021-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "cce3f125d261b40ae58ef99923212e66bb3320e1285b82abd3498e91c4e2416d",
+  "stdout_bytes": 0,
+  "stderr_bytes": 192
+}
