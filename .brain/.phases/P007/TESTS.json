@@ -1,7 +1,22 @@
 {
   "schema_version": 1,
   "phase": "P007",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p007-release-and-test-policy",
+      "argv": ["python", "tests/phases/P007/test_p007_release_policy.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P007-A1", "P007-A2", "P007-A3"]
+    },
+    {
+      "id": "p005-regression-check",
+      "argv": ["python", "tests/phases/P005/test_p005_governance.py"],
+      "cwd": ".",
+      "timeout_seconds": 90,
+      "criteria": ["P007-A3"]
+    }
+  ],
+  "instructions": "Validates P007 release/test policy, evidence template, high-risk requirement and SEC-01..SEC-12 coverage, negative checks, P006 register/reconciliation regression (preserving P006 finalized manifest), and P005 governance regression. Human REVIEW.json required before finalize."
 }

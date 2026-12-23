@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "phase": "P007",
+  "project": "Operyn Elite",
+  "evidence_stage": "DESIGN_STAGE_STATIC_VALIDATION",
+  "independent_review_required": true,
+  "test_layers": [
+    "L1-STATIC",
+    "L2-UNIT",
+    "L3-CONTRACT",
+    "L4-INTEGRATION",
+    "L5-SECURITY-ADV",
+    "L6-HARDWARE-PILOT",
+    "L7-UI-SMOKE"
+  ],
+  "no_go_criteria": [
+    {"id": "NG-01", "rule": "Any failing, timed-out, or silently skipped required test blocks release."},
+    {"id": "NG-02", "rule": "Any committed secret, private key, credential, cookie, or unredacted PII blocks release."},
+    {"id": "NG-03", "rule": "Any unaccepted CRITICAL or HIGH residual risk in P006 register blocks release."},
+    {"id": "NG-04", "rule": "Any stale plan_key, forged STATUS.json, or missing mandatory REVIEW.json blocks release."},
+    {"id": "NG-05", "rule": "Unverified remote destination or missing owner authorization blocks push/release."},
+    {"id": "NG-06", "rule": "Missing rollback/recovery instructions for persistent changes blocks release."}
+  ],
+  "high_risk_mappings": [
+    {"requirement_id": "R02", "layers": ["L2-UNIT", "L4-INTEGRATION", "L7-UI-SMOKE"], "positive_test": "Scripted spec-to-verified-build vertical slice completes cleanly", "negative_test": "Exhausted retry ceiling pauses cleanly without weakening tests", "sec_ids": [], "verification_phase": "P050"},
+    {"requirement_id": "R04", "layers": ["L2-UNIT", "L3-CONTRACT", "L4-INTEGRATION"], "positive_test": "Compatible hosted/local adapter executes and switches cleanly on failover", "negative_test": "Zero available models enters PAUSED state with zero quota evasion", "sec_ids": ["SEC-09"], "verification_phase": "P045"},
+    {"requirement_id": "R05", "layers": ["L2-UNIT", "L4-INTEGRATION"], "positive_test": "Master Planner + Orchestrator + Finalizer integrate disjoint scoped branches", "negative_test": "Overlapping file ownership blocks silent overwrite and flags conflict", "sec_ids": ["SEC-03"], "verification_phase": "P072"},
+    {"requirement_id": "R06", "layers": ["L4-INTEGRATION", "L6-HARDWARE-PILOT"], "positive_test": "Controlled parallel vs sequential benchmark records wall-clock & token deltas", "negative_test": "Rejects claiming aggregate token savings without benchmark data", "sec_ids": [], "verification_phase": "P060"},
+    {"requirement_id": "R08", "layers": ["L4-INTEGRATION", "L5-SECURITY-ADV", "L6-HARDWARE-PILOT"], "positive_test": "Isolated workspace runs within live RAM/disk quotas and optional RTX 4050 VRAM probe", "negative_test": "Blocks host escape and rejects launch when live RAM/disk below owner reserve", "sec_ids": ["SEC-03", "SEC-10"], "verification_phase": "P082"},
+    {"requirement_id": "R09", "layers": ["L4-INTEGRATION", "L5-SECURITY-ADV"], "positive_test": "Scoped assistant drafts research/schedule/email cleanly for owner confirmation", "negative_test": "Blocks prompt-injected tool call; pauses on MFA/CAPTCHA/outbound send", "sec_ids": ["SEC-01", "SEC-09"], "verification_phase": "P103"},
+    {"requirement_id": "R10", "layers": ["L2-UNIT", "L4-INTEGRATION"], "positive_test": "Killed job resumes deterministically from last hash-checked checkpoint", "negative_test": "Corrupt checkpoint fails safely; replay produces zero duplicate external effects", "sec_ids": ["SEC-07", "SEC-11"], "verification_phase": "P110"},
+    {"requirement_id": "R11", "layers": ["L4-INTEGRATION", "L5-SECURITY-ADV"], "positive_test": "Approved member + separate device consent pairs over encrypted channel", "negative_test": "Revoked peer rejected in <=1 handshake; remote arbitrary shell denied", "sec_ids": ["SEC-05", "SEC-06"], "verification_phase": "P124"},
+    {"requirement_id": "R12", "layers": ["L4-INTEGRATION", "L6-HARDWARE-PILOT"], "positive_test": "Five-device mixed-hardware pilot honors owner reserve and locality", "negative_test": "Rejects fused-GPU claim and rejects scheduling violating owner reserve", "sec_ids": ["SEC-05", "SEC-10"], "verification_phase": "P134"},
+    {"requirement_id": "R14", "layers": ["L1-STATIC", "L5-SECURITY-ADV"], "positive_test": "Vault refs, sanitized logs, and emergency stop pass drill", "negative_test": "Secret/private-key/PII commit and unapproved bypass rejected", "sec_ids": ["SEC-02", "SEC-08", "SEC-12"], "verification_phase": "P147"},
+    {"requirement_id": "R15", "layers": ["L1-STATIC", "L3-CONTRACT"], "positive_test": "brain.py validate, check, and exact-byte finalize pass cleanly", "negative_test": "Rejects empty tests, forged STATUS.json, stale plan_key, and missing REVIEW.json", "sec_ids": ["SEC-04"], "verification_phase": "P156"}
+  ],
+  "provenance_requirements": {
+    "exact_byte_git_attributes": "* -text",
+    "lockfiles_required_from_phase": "P013",
+    "immutable_attempt_evidence": true,
+    "separate_finalized_receipt_commit": true,
+    "preserve_failed_attempts": true
+  },
+  "secrets_or_pii_allowed": false
+}

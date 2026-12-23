@@ -1,0 +1,16 @@
+{
+  "id": "p006-regression-check",
+  "argv": [
+    "python",
+    "tests/phases/P006/test_p006_threat_model.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P007-A3"
+  ],
+  "exit_code": 1,
+  "stdout_sha256": "e79260009cb22ed7f00c73edd2adbf8d99ab99012614103f1c9610d70e157829",
+  "stderr_sha256": "46529a9f50dbadceb2359f230d72ace8fef7aa64d8e83c76830d0ad0b362741f",
+  "stdout_bytes": 52,
+  "stderr_bytes": 2037
+}

@@ -1,13 +1,9 @@
 # P007 — Release Strategy, Test Strategy and Evidence Standards | Report index
-**Status: NOT RUN.** This is a template, not a completed report.
-- Current plan: ../../.phases/P007/PLAN.md
-- Acceptance: ../../.phases/P007/ACCEPTANCE.yaml
-- Last accepted attempt: none
-- Tested source commit/tree: not yet available
-- Commands and results: not run
-- Evidence references and hashes: none
-- Independent reviewer: required; not yet assigned
-- Blockers / next action: implementation pending
-- Commit/push status: not performed
 
-Create dated attempt folders beneath this directory; preserve every failed, blocked and passing attempt. Each report must contain exact tested files, command argv, exits, logs/checksums, criteria, risks, repair history, unresolved blockers, and reviewer/commit references. Never convert a template into claimed results without actual evidence.
+**Status: `REVIEW` — paused awaiting mandatory human independent review (`REVIEW.json`).**
+
+- Latest passing attempt: `20261223T192246581212Z` (`./20261223T192246581212Z/REPORT.md`)
+- Preserved failed attempt: `20261223T192200841900Z` (`p006-regression-check` flagged expected finalized `P006/REVIEW.json`)
+- Automated checks: `p007-release-and-test-policy` (`9/9` ok), `p005-regression-check` (`7/7` ok)
+- Independent reviewer: **REQUIRED** — not yet recorded (no `REVIEW.json` created)
+- Next action: Genuine independent human reviewer inspects attempt `20261223T192246581212Z` and saves `.brain/.report/P007/20261223T192246581212Z/REVIEW.json` before `brain.py finalize P007 --commit <sha>`.

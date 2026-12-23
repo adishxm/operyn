@@ -1,0 +1,16 @@
+{
+  "id": "p005-regression-check",
+  "argv": [
+    "python",
+    "tests/phases/P005/test_p005_governance.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P007-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "7b12d95ca3eda8e9af5cf8acbe78fcc55cb0ac92036c128982d48a65bc7abcb2",
+  "stderr_sha256": "1a4dba1b20a227e3178f2ae8c7a546d3c185b658398dbc7961077e75f2377f3b",
+  "stdout_bytes": 51,
+  "stderr_bytes": 717
+}

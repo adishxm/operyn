@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "contract_id": "P007-RELEASE-EVIDENCE-STANDARD",
+  "version": "1.0.0",
+  "status": "PENDING_INDEPENDENT_REVIEW",
+  "evidence_stage": "DESIGN_STAGE_STATIC_VALIDATION",
+  "source_phase": "P007",
+  "depends_on_contract": "P006-SECURITY-BASELINE",
+  "impacted_phases": "P008-P156",
+  "invariants": {
+    "no_skips_in_required_tests": true,
+    "negative_tests_mandatory_for_high_risk_requirements": true,
+    "immutable_attempt_evidence": true,
+    "separate_finalized_receipt_commit": true,
+    "rollback_note_required_for_persistent_changes": true,
+    "owner_authorization_required_for_public_push": true
+  },
+  "policy_artifact": "docs/governance/P007-TEST-STRATEGY-AND-RELEASE-POLICY.md",
+  "matrix_artifact": "docs/governance/P007-RELEASE-AND-TEST-MATRIX.json",
+  "template_artifact": "docs/governance/P007-EVIDENCE-TEMPLATE.md",
+  "adr_artifact": ".brain/.decisions/ADR-0007-P007-RELEASE-AND-EVIDENCE-STANDARDS.md",
+  "secrets_or_pii_allowed": false
+}

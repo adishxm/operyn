@@ -1,0 +1,18 @@
+{
+  "id": "p007-release-and-test-policy",
+  "argv": [
+    "python",
+    "tests/phases/P007/test_p007_release_policy.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P007-A1",
+    "P007-A2",
+    "P007-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "4d371a7299c5ad27baf0726d7b4334e8318d016ae510284f87a651d73bb1ce3c",
+  "stderr_sha256": "b74351991c5b6d864a4c5fd386402889250fb9689eb5533f5cf6b3bbe265af05",
+  "stdout_bytes": 51,
+  "stderr_bytes": 909
+}
