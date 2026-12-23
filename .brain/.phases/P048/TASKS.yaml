@@ -1,0 +1,36 @@
+{
+  "phase": "P048",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P048-W1",
+      "role": "planner",
+      "objective": "Scope Controlled Terminal Execution, Build/Test Logs and Artifact Delivery",
+      "requires": []
+    },
+    {
+      "id": "P048-W2",
+      "role": "implementation",
+      "objective": "Execute approved terminal commands with streaming output and bounded limits",
+      "requires": [
+        "P048-W1"
+      ]
+    },
+    {
+      "id": "P048-W3",
+      "role": "verifier",
+      "objective": "Build benign fixture, capture exit, timeout and cancellation; deny unapproved command scope",
+      "requires": [
+        "P048-W2"
+      ]
+    },
+    {
+      "id": "P048-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P048-W3"
+      ]
+    }
+  ]
+}

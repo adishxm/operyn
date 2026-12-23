@@ -1,0 +1,36 @@
+{
+  "phase": "P074",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P074-W1",
+      "role": "planner",
+      "objective": "Scope Hardware Inventory and Live CPU/RAM/Storage/GPU Capacity Detection",
+      "requires": []
+    },
+    {
+      "id": "P074-W2",
+      "role": "implementation",
+      "objective": "Detect CPU architecture/cores, RAM, disk, GPU/VRAM/driver and current load",
+      "requires": [
+        "P074-W1"
+      ]
+    },
+    {
+      "id": "P074-W3",
+      "role": "verifier",
+      "objective": "Compare reported values to OS fixtures; handle no GPU, unsupported driver and changing load",
+      "requires": [
+        "P074-W2"
+      ]
+    },
+    {
+      "id": "P074-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P074-W3"
+      ]
+    }
+  ]
+}

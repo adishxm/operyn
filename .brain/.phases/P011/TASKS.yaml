@@ -1,0 +1,36 @@
+{
+  "phase": "P011",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P011-W1",
+      "role": "planner",
+      "objective": "Scope Desktop-to-Local-Runner Communication and Streaming Spike",
+      "requires": []
+    },
+    {
+      "id": "P011-W2",
+      "role": "implementation",
+      "objective": "Prototype authenticated local IPC and streaming to a desktop shell",
+      "requires": [
+        "P011-W1"
+      ]
+    },
+    {
+      "id": "P011-W3",
+      "role": "verifier",
+      "objective": "Reject unauthorized local client; stream ordered chunks, cancel, disconnect and reconnect",
+      "requires": [
+        "P011-W2"
+      ]
+    },
+    {
+      "id": "P011-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P011-W3"
+      ]
+    }
+  ]
+}

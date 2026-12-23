@@ -1,0 +1,36 @@
+{
+  "phase": "P156",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P156-W1",
+      "role": "planner",
+      "objective": "Scope Controlled Operyn Elite Release and Post-Launch Monitoring",
+      "requires": []
+    },
+    {
+      "id": "P156-W2",
+      "role": "implementation",
+      "objective": "Release only with explicit authorization and monitor approved pilot",
+      "requires": [
+        "P156-W1"
+      ]
+    },
+    {
+      "id": "P156-W3",
+      "role": "verifier",
+      "objective": "Confirm signed approved artifact, staged rollout and health; pause/rollback on trigger, no public launch without owner",
+      "requires": [
+        "P156-W2"
+      ]
+    },
+    {
+      "id": "P156-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P156-W3"
+      ]
+    }
+  ]
+}

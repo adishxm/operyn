@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P139",
+  "criteria": [
+    {
+      "id": "P139-A1",
+      "description": "Hackathon simulation report and retrospective; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P139-A2",
+      "description": "Run timed fixture with task failure/reassignment; measure critical path and quality, note gaps"
+    },
+    {
+      "id": "P139-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P139-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": true
+}

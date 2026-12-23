@@ -1,0 +1,36 @@
+{
+  "phase": "P140",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P140-W1",
+      "role": "planner",
+      "objective": "Scope Full Threat Model Reassessment Across Desktop, Models and Mesh",
+      "requires": []
+    },
+    {
+      "id": "P140-W2",
+      "role": "implementation",
+      "objective": "Reassess integrated threat model for desktop, providers, browser and mesh",
+      "requires": [
+        "P140-W1"
+      ]
+    },
+    {
+      "id": "P140-W3",
+      "role": "verifier",
+      "objective": "Independent review of trust boundaries and new attacks; no critical unresolved risk released",
+      "requires": [
+        "P140-W2"
+      ]
+    },
+    {
+      "id": "P140-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P140-W3"
+      ]
+    }
+  ]
+}

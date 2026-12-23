@@ -1,0 +1,36 @@
+{
+  "phase": "P129",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P129-W1",
+      "role": "planner",
+      "objective": "Scope Dependency-Aware Multi-Node Worker Execution",
+      "requires": []
+    },
+    {
+      "id": "P129-W2",
+      "role": "implementation",
+      "objective": "Execute dependency DAG across approved nodes with scoped jobs",
+      "requires": [
+        "P129-W1"
+      ]
+    },
+    {
+      "id": "P129-W3",
+      "role": "verifier",
+      "objective": "Parallel fixture tasks on two nodes; dependencies respected, stale/duplicate reports denied",
+      "requires": [
+        "P129-W2"
+      ]
+    },
+    {
+      "id": "P129-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P129-W3"
+      ]
+    }
+  ]
+}

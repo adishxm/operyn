@@ -1,0 +1,36 @@
+{
+  "phase": "P145",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P145-W1",
+      "role": "planner",
+      "objective": "Scope Privacy, Data Retention, Provider Terms and Consent Review",
+      "requires": []
+    },
+    {
+      "id": "P145-W2",
+      "role": "implementation",
+      "objective": "Review privacy, retention, provider terms, consent and data deletion",
+      "requires": [
+        "P145-W1"
+      ]
+    },
+    {
+      "id": "P145-W3",
+      "role": "verifier",
+      "objective": "Validate retention/deletion and consent flows, data minimization; no claim legal assurance without review",
+      "requires": [
+        "P145-W2"
+      ]
+    },
+    {
+      "id": "P145-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P145-W3"
+      ]
+    }
+  ]
+}

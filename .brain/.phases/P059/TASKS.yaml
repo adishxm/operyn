@@ -1,0 +1,36 @@
+{
+  "phase": "P059",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P059-W1",
+      "role": "planner",
+      "objective": "Scope Worker Failure, Reassignment, Retry and Checkpoint Recovery",
+      "requires": []
+    },
+    {
+      "id": "P059-W2",
+      "role": "implementation",
+      "objective": "Recover failed worker via checkpoint, lease and safe reassignment",
+      "requires": [
+        "P059-W1"
+      ]
+    },
+    {
+      "id": "P059-W3",
+      "role": "verifier",
+      "objective": "Kill worker and switch model; no duplicate commits or forbidden scope expansion",
+      "requires": [
+        "P059-W2"
+      ]
+    },
+    {
+      "id": "P059-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P059-W3"
+      ]
+    }
+  ]
+}

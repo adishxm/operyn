@@ -1,0 +1,36 @@
+{
+  "phase": "P043",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P043-W1",
+      "role": "planner",
+      "objective": "Scope Checkpointed Cross-Provider Failover and Safe All-Models-Unavailable Pause",
+      "requires": []
+    },
+    {
+      "id": "P043-W2",
+      "role": "implementation",
+      "objective": "Checkpoint before switching compatible models, pause safely if none available",
+      "requires": [
+        "P043-W1"
+      ]
+    },
+    {
+      "id": "P043-W3",
+      "role": "verifier",
+      "objective": "Force provider failure mid-task, inspect exact workspace and state continuity; no duplicate side effects",
+      "requires": [
+        "P043-W2"
+      ]
+    },
+    {
+      "id": "P043-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P043-W3"
+      ]
+    }
+  ]
+}

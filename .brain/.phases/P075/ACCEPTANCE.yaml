@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P075",
+  "criteria": [
+    {
+      "id": "P075-A1",
+      "description": "Sandbox/VM backend adapter and provisioning lifecycle; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P075-A2",
+      "description": "Launch benign workload; deny host/other-workspace reads; tear down without touching host data"
+    },
+    {
+      "id": "P075-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P075-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

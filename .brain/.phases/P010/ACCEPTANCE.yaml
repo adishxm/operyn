@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P010",
+  "criteria": [
+    {
+      "id": "P010-A1",
+      "description": "Capability matrix and sample normalized tool calls; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P010-A2",
+      "description": "Validate structured responses and tool arguments, timeouts and unsupported models; no key exposure"
+    },
+    {
+      "id": "P010-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P010-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

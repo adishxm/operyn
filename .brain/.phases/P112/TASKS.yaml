@@ -1,0 +1,36 @@
+{
+  "phase": "P112",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P112-W1",
+      "role": "planner",
+      "objective": "Scope Join Requests, Owner Approval and Membership Lifecycle",
+      "requires": []
+    },
+    {
+      "id": "P112-W2",
+      "role": "implementation",
+      "objective": "Require owner acceptance of join request; membership lifecycle",
+      "requires": [
+        "P112-W1"
+      ]
+    },
+    {
+      "id": "P112-W3",
+      "role": "verifier",
+      "objective": "Unknown/expired invitation rejected; accepted member gains only scoped membership; deny removes request",
+      "requires": [
+        "P112-W2"
+      ]
+    },
+    {
+      "id": "P112-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P112-W3"
+      ]
+    }
+  ]
+}

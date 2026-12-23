@@ -1,0 +1,36 @@
+{
+  "phase": "P135",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P135-W1",
+      "role": "planner",
+      "objective": "Scope Critical Path and Live Integration Radar",
+      "requires": []
+    },
+    {
+      "id": "P135-W2",
+      "role": "implementation",
+      "objective": "Show critical path, integration breakage and blocked dependencies in team board",
+      "requires": [
+        "P135-W1"
+      ]
+    },
+    {
+      "id": "P135-W3",
+      "role": "verifier",
+      "objective": "Change contract/break build; surface affected tasks, stale status and recovery without false green",
+      "requires": [
+        "P135-W2"
+      ]
+    },
+    {
+      "id": "P135-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P135-W3"
+      ]
+    }
+  ]
+}

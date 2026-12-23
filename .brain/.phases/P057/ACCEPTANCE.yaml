@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P057",
+  "criteria": [
+    {
+      "id": "P057-A1",
+      "description": "Desktop board and lease timeouts; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P057-A2",
+      "description": "Simulate slow, stalled and completed worker; display correct health and blockers"
+    },
+    {
+      "id": "P057-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P057-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

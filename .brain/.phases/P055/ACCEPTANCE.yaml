@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P055",
+  "criteria": [
+    {
+      "id": "P055-A1",
+      "description": "Scheduler, resource policy and assignment records; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P055-A2",
+      "description": "Execute independent fixtures concurrently; serialize dependent tasks, obey configured resource cap"
+    },
+    {
+      "id": "P055-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P055-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

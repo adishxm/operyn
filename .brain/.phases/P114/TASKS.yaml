@@ -1,0 +1,36 @@
+{
+  "phase": "P114",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P114-W1",
+      "role": "planner",
+      "objective": "Scope Separate Device Compute-Sharing Opt-In and Resource Reservations",
+      "requires": []
+    },
+    {
+      "id": "P114-W2",
+      "role": "implementation",
+      "objective": "Separate compute opt-in from team membership; device limits and revoke",
+      "requires": [
+        "P114-W1"
+      ]
+    },
+    {
+      "id": "P114-W3",
+      "role": "verifier",
+      "objective": "Join team without sharing compute; approve limited device, revoke and stop accepting new work",
+      "requires": [
+        "P114-W2"
+      ]
+    },
+    {
+      "id": "P114-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P114-W3"
+      ]
+    }
+  ]
+}

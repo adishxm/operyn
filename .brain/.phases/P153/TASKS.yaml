@@ -1,0 +1,36 @@
+{
+  "phase": "P153",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P153-W1",
+      "role": "planner",
+      "objective": "Scope Clean Installation, Schema Migration and Version Compatibility",
+      "requires": []
+    },
+    {
+      "id": "P153-W2",
+      "role": "implementation",
+      "objective": "Verify clean install, schema migration and upgrade/version compatibility",
+      "requires": [
+        "P153-W1"
+      ]
+    },
+    {
+      "id": "P153-W3",
+      "role": "verifier",
+      "objective": "Install fresh; upgrade prior fixture; recover interrupted migration without losing user data",
+      "requires": [
+        "P153-W2"
+      ]
+    },
+    {
+      "id": "P153-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P153-W3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "P077",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P077-W1",
+      "role": "planner",
+      "objective": "Scope Per-Workspace CPU/RAM/Disk/Runtime Limits",
+      "requires": []
+    },
+    {
+      "id": "P077-W2",
+      "role": "implementation",
+      "objective": "Apply configurable CPU, RAM, disk and execution limits",
+      "requires": [
+        "P077-W1"
+      ]
+    },
+    {
+      "id": "P077-W3",
+      "role": "verifier",
+      "objective": "Stress fixture within caps; overlimit job throttled/stopped safely; owner workload unaffected",
+      "requires": [
+        "P077-W2"
+      ]
+    },
+    {
+      "id": "P077-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P077-W3"
+      ]
+    }
+  ]
+}

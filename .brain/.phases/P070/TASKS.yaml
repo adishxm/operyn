@@ -1,0 +1,36 @@
+{
+  "phase": "P070",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P070-W1",
+      "role": "planner",
+      "objective": "Scope Pipeline, Interface and Full-System Verification",
+      "requires": []
+    },
+    {
+      "id": "P070-W2",
+      "role": "implementation",
+      "objective": "Validate interface contracts, dependency wiring and full system build/test",
+      "requires": [
+        "P070-W1"
+      ]
+    },
+    {
+      "id": "P070-W3",
+      "role": "verifier",
+      "objective": "Create mismatched API fixture and detect failure; fix, rerun full suite, report no hidden skips",
+      "requires": [
+        "P070-W2"
+      ]
+    },
+    {
+      "id": "P070-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P070-W3"
+      ]
+    }
+  ]
+}

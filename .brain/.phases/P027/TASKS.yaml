@@ -1,0 +1,36 @@
+{
+  "phase": "P027",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P027-W1",
+      "role": "planner",
+      "objective": "Scope Canonical Conversation, Specification and Task State Schema",
+      "requires": []
+    },
+    {
+      "id": "P027-W2",
+      "role": "implementation",
+      "objective": "Define versioned canonical conversation/spec/task state independent of LLM",
+      "requires": [
+        "P027-W1"
+      ]
+    },
+    {
+      "id": "P027-W3",
+      "role": "verifier",
+      "objective": "Round-trip validated state; reject malformed versions, retain source IDs and constraints",
+      "requires": [
+        "P027-W2"
+      ]
+    },
+    {
+      "id": "P027-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P027-W3"
+      ]
+    }
+  ]
+}

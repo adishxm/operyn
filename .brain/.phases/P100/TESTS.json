@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "phase": "P100",
+  "state": "UNIMPLEMENTED",
+  "commands": [],
+  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P105",
+  "criteria": [
+    {
+      "id": "P105-A1",
+      "description": "Failure taxonomy and error normalization; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P105-A2",
+      "description": "Inject each failure; correct retry/pause/fail escalation and safe diagnostics"
+    },
+    {
+      "id": "P105-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P105-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

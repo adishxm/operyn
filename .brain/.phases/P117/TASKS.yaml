@@ -1,0 +1,36 @@
+{
+  "phase": "P117",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P117-W1",
+      "role": "planner",
+      "objective": "Scope Multi-User Team Access and Tenant Isolation Acceptance",
+      "requires": []
+    },
+    {
+      "id": "P117-W2",
+      "role": "implementation",
+      "objective": "Verify multi-user tenant and team resource boundaries",
+      "requires": [
+        "P117-W1"
+      ]
+    },
+    {
+      "id": "P117-W3",
+      "role": "verifier",
+      "objective": "Test role matrix, cross-tenant reads/writes, unauthorized device use and invite replay",
+      "requires": [
+        "P117-W2"
+      ]
+    },
+    {
+      "id": "P117-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P117-W3"
+      ]
+    }
+  ]
+}

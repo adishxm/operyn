@@ -1,0 +1,36 @@
+{
+  "phase": "P104",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P104-W1",
+      "role": "planner",
+      "objective": "Scope Task Leases, Persistent Job State and Duplicate-Action Prevention",
+      "requires": []
+    },
+    {
+      "id": "P104-W2",
+      "role": "implementation",
+      "objective": "Durable task leases, atomic job transitions and idempotency keys",
+      "requires": [
+        "P104-W1"
+      ]
+    },
+    {
+      "id": "P104-W3",
+      "role": "verifier",
+      "objective": "Concurrent claims and crash scenarios result in one owner/action, stale lease rejected",
+      "requires": [
+        "P104-W2"
+      ]
+    },
+    {
+      "id": "P104-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P104-W3"
+      ]
+    }
+  ]
+}

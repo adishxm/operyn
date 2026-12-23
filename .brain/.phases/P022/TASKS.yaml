@@ -1,0 +1,36 @@
+{
+  "phase": "P022",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P022-W1",
+      "role": "planner",
+      "objective": "Scope Persistent Project Database with Versioned Schema Migrations",
+      "requires": []
+    },
+    {
+      "id": "P022-W2",
+      "role": "implementation",
+      "objective": "Choose local DB, version schema, migrations and transactional access",
+      "requires": [
+        "P022-W1"
+      ]
+    },
+    {
+      "id": "P022-W3",
+      "role": "verifier",
+      "objective": "Fresh install, migration twice, rollback/recovery on disposable DB and integrity check",
+      "requires": [
+        "P022-W2"
+      ]
+    },
+    {
+      "id": "P022-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P022-W3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P151",
+  "criteria": [
+    {
+      "id": "P151-A1",
+      "description": "Usability study, prioritized fixes and accessibility results; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P151-A2",
+      "description": "Task completion, keyboard/screen-reader checks, repeat after fixes; clearly distinguish simulated and real feedback"
+    },
+    {
+      "id": "P151-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P151-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": true
+}

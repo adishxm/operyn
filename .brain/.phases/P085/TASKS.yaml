@@ -1,0 +1,36 @@
+{
+  "phase": "P085",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P085-W1",
+      "role": "planner",
+      "objective": "Scope GPU-Eligible Task Routing and Controlled Device Access",
+      "requires": []
+    },
+    {
+      "id": "P085-W2",
+      "role": "implementation",
+      "objective": "Route only GPU-compatible jobs to opted-in devices with scoped access",
+      "requires": [
+        "P085-W1"
+      ]
+    },
+    {
+      "id": "P085-W3",
+      "role": "verifier",
+      "objective": "Reject incompatible or unauthorized GPU job; execute benign allowed workload",
+      "requires": [
+        "P085-W2"
+      ]
+    },
+    {
+      "id": "P085-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P085-W3"
+      ]
+    }
+  ]
+}

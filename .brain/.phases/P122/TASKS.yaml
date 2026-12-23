@@ -1,0 +1,36 @@
+{
+  "phase": "P122",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P122-W1",
+      "role": "planner",
+      "objective": "Scope Network Health, Bandwidth Limits and Locality-Aware Transfer",
+      "requires": []
+    },
+    {
+      "id": "P122-W2",
+      "role": "implementation",
+      "objective": "Measure network health, cap bandwidth and choose data-local transfers",
+      "requires": [
+        "P122-W1"
+      ]
+    },
+    {
+      "id": "P122-W3",
+      "role": "verifier",
+      "objective": "Inject slow/lossy link; throttle and retry without corrupt or duplicate transfer",
+      "requires": [
+        "P122-W2"
+      ]
+    },
+    {
+      "id": "P122-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P122-W3"
+      ]
+    }
+  ]
+}

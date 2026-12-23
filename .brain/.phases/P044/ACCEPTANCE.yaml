@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P044",
+  "criteria": [
+    {
+      "id": "P044-A1",
+      "description": "Output validator, retry caps and cost instrumentation; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P044-A2",
+      "description": "Malformed tool call rejected; retries stop at limit, usage reconciles with mock/provider reports"
+    },
+    {
+      "id": "P044-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P044-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

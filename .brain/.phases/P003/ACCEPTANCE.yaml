@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P003",
+  "criteria": [
+    {
+      "id": "P003-A1",
+      "description": "Provenance, license and dependency inventory; reproducible startup evidence or documented unavailable source; reuse decision; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P003-A2",
+      "description": "Run clean setup/build/smoke where source exists; prove fallback clean-room route if originals inaccessible"
+    },
+    {
+      "id": "P003-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P003-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P100",
+  "criteria": [
+    {
+      "id": "P100-A1",
+      "description": "Human handoff UI and session state; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P100-A2",
+      "description": "Simulated challenge pauses automated actions; owner takeover completes or cancels, no credential capture"
+    },
+    {
+      "id": "P100-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P100-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

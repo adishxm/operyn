@@ -1,0 +1,36 @@
+{
+  "phase": "P051",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P051-W1",
+      "role": "planner",
+      "objective": "Scope Master Planner and Dependency-Aware Task Decomposition",
+      "requires": []
+    },
+    {
+      "id": "P051-W2",
+      "role": "implementation",
+      "objective": "Break project into dependency DAG and task contracts with measurable criteria",
+      "requires": [
+        "P051-W1"
+      ]
+    },
+    {
+      "id": "P051-W3",
+      "role": "verifier",
+      "objective": "Reject cycles, missing dependencies, overlapping ownership and ambiguous criteria",
+      "requires": [
+        "P051-W2"
+      ]
+    },
+    {
+      "id": "P051-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P051-W3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "P120",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P120-W1",
+      "role": "planner",
+      "objective": "Scope Same-Wi-Fi and Wired-LAN Connectivity",
+      "requires": []
+    },
+    {
+      "id": "P120-W2",
+      "role": "implementation",
+      "objective": "Support same Wi-Fi and wired LAN in actual permitted environment",
+      "requires": [
+        "P120-W1"
+      ]
+    },
+    {
+      "id": "P120-W3",
+      "role": "verifier",
+      "objective": "Transfer harmless fixture LAN file with verified hash; network/no route errors handled",
+      "requires": [
+        "P120-W2"
+      ]
+    },
+    {
+      "id": "P120-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P120-W3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P133",
+  "criteria": [
+    {
+      "id": "P133-A1",
+      "description": "Cross-node finalizer with trusted evidence and integration branch; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P133-A2",
+      "description": "Detect corrupt/stale artifact; integrate verified branches, run system suite; no unauthorized main push"
+    },
+    {
+      "id": "P133-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P133-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "P103",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P103-W1",
+      "role": "planner",
+      "objective": "Scope Personal Browser and Email Account Security Acceptance",
+      "requires": []
+    },
+    {
+      "id": "P103-W2",
+      "role": "implementation",
+      "objective": "Verify browser, email, account creation and credential isolation behavior",
+      "requires": [
+        "P103-W1"
+      ]
+    },
+    {
+      "id": "P103-W3",
+      "role": "verifier",
+      "objective": "Run profile isolation, injection, expired tokens and approval tests; no real external side effects",
+      "requires": [
+        "P103-W2"
+      ]
+    },
+    {
+      "id": "P103-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P103-W3"
+      ]
+    }
+  ]
+}

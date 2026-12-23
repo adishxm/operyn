@@ -1,0 +1,36 @@
+{
+  "phase": "P155",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P155-W1",
+      "role": "planner",
+      "objective": "Scope Release Candidate Full Acceptance Matrix and Independent Go-No-Go",
+      "requires": []
+    },
+    {
+      "id": "P155-W2",
+      "role": "implementation",
+      "objective": "Run full release candidate matrix, independent go/no-go and artifact identity",
+      "requires": [
+        "P155-W1"
+      ]
+    },
+    {
+      "id": "P155-W3",
+      "role": "verifier",
+      "objective": "All mandatory gates pass on exact candidate; missing real evidence yields NO-GO, never synthetic approval",
+      "requires": [
+        "P155-W2"
+      ]
+    },
+    {
+      "id": "P155-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P155-W3"
+      ]
+    }
+  ]
+}

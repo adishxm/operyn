@@ -1,0 +1,36 @@
+{
+  "phase": "P146",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P146-W1",
+      "role": "planner",
+      "objective": "Scope Incident Response, Emergency Stop and Restore Drill",
+      "requires": []
+    },
+    {
+      "id": "P146-W2",
+      "role": "implementation",
+      "objective": "Rehearse incident response, emergency stop, restore and revoke compromised device",
+      "requires": [
+        "P146-W1"
+      ]
+    },
+    {
+      "id": "P146-W3",
+      "role": "verifier",
+      "objective": "Simulate leak or rogue node, stop/revoke, restore clean data; document recovery and communication approvals",
+      "requires": [
+        "P146-W2"
+      ]
+    },
+    {
+      "id": "P146-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P146-W3"
+      ]
+    }
+  ]
+}

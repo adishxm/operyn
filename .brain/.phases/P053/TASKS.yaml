@@ -1,0 +1,36 @@
+{
+  "phase": "P053",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P053-W1",
+      "role": "planner",
+      "objective": "Scope Replaceable Planner Integration, Including Supported Manus-Like Providers",
+      "requires": []
+    },
+    {
+      "id": "P053-W2",
+      "role": "implementation",
+      "objective": "Support interchangeable planner adapters including optional supported Manus-like integration",
+      "requires": [
+        "P053-W1"
+      ]
+    },
+    {
+      "id": "P053-W3",
+      "role": "verifier",
+      "objective": "Swap planner with same plan schema; unavailable external integration remains optional, no unsupported automation",
+      "requires": [
+        "P053-W2"
+      ]
+    },
+    {
+      "id": "P053-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P053-W3"
+      ]
+    }
+  ]
+}

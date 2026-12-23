@@ -1,0 +1,36 @@
+{
+  "phase": "P123",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P123-W1",
+      "role": "planner",
+      "objective": "Scope Project State and Artifact Synchronization with Integrity Verification",
+      "requires": []
+    },
+    {
+      "id": "P123-W2",
+      "role": "implementation",
+      "objective": "Synchronize versioned project state and artifacts with integrity checks",
+      "requires": [
+        "P123-W1"
+      ]
+    },
+    {
+      "id": "P123-W3",
+      "role": "verifier",
+      "objective": "Interrupt sync, resume; corrupt chunk rejected, stale revision not overwritten",
+      "requires": [
+        "P123-W2"
+      ]
+    },
+    {
+      "id": "P123-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P123-W3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "P042",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P042-W1",
+      "role": "planner",
+      "objective": "Scope Context/Output Limit Recovery and Rate-Limit Backoff",
+      "requires": []
+    },
+    {
+      "id": "P042-W2",
+      "role": "implementation",
+      "objective": "Handle context/output lengths, backoff and transient/nonretryable failures",
+      "requires": [
+        "P042-W1"
+      ]
+    },
+    {
+      "id": "P042-W3",
+      "role": "verifier",
+      "objective": "Inject 429, context overflow, invalid credentials and timeout; verify capped, nonbusy retries",
+      "requires": [
+        "P042-W2"
+      ]
+    },
+    {
+      "id": "P042-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P042-W3"
+      ]
+    }
+  ]
+}

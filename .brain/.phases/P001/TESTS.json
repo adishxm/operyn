@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "phase": "P001",
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p001-charter-and-traceability",
+      "argv": [
+        "python",
+        "tests/phases/P001/test_p001_charter.py"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": [
+        "P001-A1",
+        "P001-A2",
+        "P001-A3"
+      ]
+    }
+  ],
+  "instructions": "Executes real unittest assertions covering deliverables/reproducibility (A1), requirement traceability/feasibility/measurability (A2), and negative/adversarial, secret-hygiene, and brain.py validate regression checks (A3)."
+}

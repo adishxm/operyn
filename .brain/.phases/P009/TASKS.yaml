@@ -1,0 +1,36 @@
+{
+  "phase": "P009",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P009-W1",
+      "role": "planner",
+      "objective": "Scope Local CPU/RAM Capacity and RTX 4050 GPU Compatibility Spike",
+      "requires": []
+    },
+    {
+      "id": "P009-W2",
+      "role": "implementation",
+      "objective": "Measure Baymax idle and representative load; detect GPU and available VRAM",
+      "requires": [
+        "P009-W1"
+      ]
+    },
+    {
+      "id": "P009-W3",
+      "role": "verifier",
+      "objective": "Compare CPU-only vs GPU-supported task, observe RAM/thermal and reject GPU-alone VM claim",
+      "requires": [
+        "P009-W2"
+      ]
+    },
+    {
+      "id": "P009-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P009-W3"
+      ]
+    }
+  ]
+}

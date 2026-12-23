@@ -1,0 +1,36 @@
+{
+  "phase": "P079",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P079-W1",
+      "role": "planner",
+      "objective": "Scope Live Virtual Desktop Streaming and Workspace Selection",
+      "requires": []
+    },
+    {
+      "id": "P079-W2",
+      "role": "implementation",
+      "objective": "Stream approved virtual desktop view and show selected workspace",
+      "requires": [
+        "P079-W1"
+      ]
+    },
+    {
+      "id": "P079-W3",
+      "role": "verifier",
+      "objective": "View two isolated workspaces; reject cross-user viewing, recover stream disconnect",
+      "requires": [
+        "P079-W2"
+      ]
+    },
+    {
+      "id": "P079-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P079-W3"
+      ]
+    }
+  ]
+}

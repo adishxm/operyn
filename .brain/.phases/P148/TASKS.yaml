@@ -1,0 +1,36 @@
+{
+  "phase": "P148",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P148-W1",
+      "role": "planner",
+      "objective": "Scope Performance and Resource Optimization Across Supported Hardware",
+      "requires": []
+    },
+    {
+      "id": "P148-W2",
+      "role": "implementation",
+      "objective": "Profile and optimize CPU/RAM/GPU/storage/latency without scope reduction",
+      "requires": [
+        "P148-W1"
+      ]
+    },
+    {
+      "id": "P148-W3",
+      "role": "verifier",
+      "objective": "Repeat identical workloads, show improvements and regressions; no unsafe quota changes",
+      "requires": [
+        "P148-W2"
+      ]
+    },
+    {
+      "id": "P148-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P148-W3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "P128",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P128-W1",
+      "role": "planner",
+      "objective": "Scope Workload Compatibility, Data Locality and Fairness Policies",
+      "requires": []
+    },
+    {
+      "id": "P128-W2",
+      "role": "implementation",
+      "objective": "Add workload compatibility, locality, privacy and fairness decisions",
+      "requires": [
+        "P128-W1"
+      ]
+    },
+    {
+      "id": "P128-W3",
+      "role": "verifier",
+      "objective": "Do not transfer private data to unauthorized node; avoid starvation and incompatible placements",
+      "requires": [
+        "P128-W2"
+      ]
+    },
+    {
+      "id": "P128-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P128-W3"
+      ]
+    }
+  ]
+}

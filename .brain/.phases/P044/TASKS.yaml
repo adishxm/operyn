@@ -1,0 +1,36 @@
+{
+  "phase": "P044",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P044-W1",
+      "role": "planner",
+      "objective": "Scope Model Output Validation, Retry Bounds and Cost/Token Instrumentation",
+      "requires": []
+    },
+    {
+      "id": "P044-W2",
+      "role": "implementation",
+      "objective": "Validate schema, tool arguments and bounded retries; log costs with provenance",
+      "requires": [
+        "P044-W1"
+      ]
+    },
+    {
+      "id": "P044-W3",
+      "role": "verifier",
+      "objective": "Malformed tool call rejected; retries stop at limit, usage reconciles with mock/provider reports",
+      "requires": [
+        "P044-W2"
+      ]
+    },
+    {
+      "id": "P044-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P044-W3"
+      ]
+    }
+  ]
+}

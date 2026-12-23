@@ -1,0 +1,36 @@
+{
+  "phase": "P028",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P028-W1",
+      "role": "planner",
+      "objective": "Scope Durable Message History and Event-Sourced Task Checkpoints",
+      "requires": []
+    },
+    {
+      "id": "P028-W2",
+      "role": "implementation",
+      "objective": "Persist messages/events and write atomic task checkpoints",
+      "requires": [
+        "P028-W1"
+      ]
+    },
+    {
+      "id": "P028-W3",
+      "role": "verifier",
+      "objective": "Crash between write steps, restart, replay deterministically without duplicate events",
+      "requires": [
+        "P028-W2"
+      ]
+    },
+    {
+      "id": "P028-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P028-W3"
+      ]
+    }
+  ]
+}

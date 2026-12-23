@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P013",
+  "criteria": [
+    {
+      "id": "P013-A1",
+      "description": "Source shell, locked dependencies, local build script and executable; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P013-A2",
+      "description": "Build on clean checkout; launch, close and relaunch without external service"
+    },
+    {
+      "id": "P013-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P013-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

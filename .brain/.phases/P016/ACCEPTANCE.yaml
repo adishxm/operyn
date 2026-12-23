@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P016",
+  "criteria": [
+    {
+      "id": "P016-A1",
+      "description": "Explorer with safe path resolution and artifact metadata; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P016-A2",
+      "description": "Open allowed file, reject traversal, show logs/artifact and handle missing files"
+    },
+    {
+      "id": "P016-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P016-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

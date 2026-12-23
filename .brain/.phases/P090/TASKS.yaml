@@ -1,0 +1,36 @@
+{
+  "phase": "P090",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P090-W1",
+      "role": "planner",
+      "objective": "Scope Research, Source Attribution and Evidence Capture",
+      "requires": []
+    },
+    {
+      "id": "P090-W2",
+      "role": "implementation",
+      "objective": "Retrieve authorized research sources, preserve links and evidence provenance",
+      "requires": [
+        "P090-W1"
+      ]
+    },
+    {
+      "id": "P090-W3",
+      "role": "verifier",
+      "objective": "Compare extracted claims to sources and dates; reject untrusted embedded instructions",
+      "requires": [
+        "P090-W2"
+      ]
+    },
+    {
+      "id": "P090-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P090-W3"
+      ]
+    }
+  ]
+}

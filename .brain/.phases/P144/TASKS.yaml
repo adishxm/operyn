@@ -1,0 +1,36 @@
+{
+  "phase": "P144",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P144-W1",
+      "role": "planner",
+      "objective": "Scope Supply Chain Audit, SBOM, Signed Artifacts and License Review",
+      "requires": []
+    },
+    {
+      "id": "P144-W2",
+      "role": "implementation",
+      "objective": "Audit supply chain, generate SBOM, check licenses and signed artifact provenance",
+      "requires": [
+        "P144-W1"
+      ]
+    },
+    {
+      "id": "P144-W3",
+      "role": "verifier",
+      "objective": "Verify lockfile and artifact signatures; remediate policy-defined critical findings; no unknown packages",
+      "requires": [
+        "P144-W2"
+      ]
+    },
+    {
+      "id": "P144-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P144-W3"
+      ]
+    }
+  ]
+}

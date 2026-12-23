@@ -1,0 +1,36 @@
+{
+  "phase": "P035",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P035-W1",
+      "role": "planner",
+      "objective": "Scope Memory Conflict, Staleness and User Correction Handling",
+      "requires": []
+    },
+    {
+      "id": "P035-W2",
+      "role": "implementation",
+      "objective": "Handle conflicting memories, stale versions and explicit user correction",
+      "requires": [
+        "P035-W1"
+      ]
+    },
+    {
+      "id": "P035-W3",
+      "role": "verifier",
+      "objective": "Override only affected fact, preserve provenance, prevent stale retrieval after correction",
+      "requires": [
+        "P035-W2"
+      ]
+    },
+    {
+      "id": "P035-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P035-W3"
+      ]
+    }
+  ]
+}

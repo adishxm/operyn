@@ -1,0 +1,36 @@
+{
+  "phase": "P080",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P080-W1",
+      "role": "planner",
+      "objective": "Scope Manual Takeover, Agent Pause and Control Handoff",
+      "requires": []
+    },
+    {
+      "id": "P080-W2",
+      "role": "implementation",
+      "objective": "Allow authorized manual takeover, pausing agent input and returning control",
+      "requires": [
+        "P080-W1"
+      ]
+    },
+    {
+      "id": "P080-W3",
+      "role": "verifier",
+      "objective": "Take over active test workspace, confirm agent paused; relinquish and resume safely",
+      "requires": [
+        "P080-W2"
+      ]
+    },
+    {
+      "id": "P080-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P080-W3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "P142",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P142-W1",
+      "role": "planner",
+      "objective": "Scope Credential, Browser Session and Cross-Tenant Exposure Tests",
+      "requires": []
+    },
+    {
+      "id": "P142-W2",
+      "role": "implementation",
+      "objective": "Validate credential, browser session and tenant secret isolation",
+      "requires": [
+        "P142-W1"
+      ]
+    },
+    {
+      "id": "P142-W3",
+      "role": "verifier",
+      "objective": "Test synthetic credential leakage via logs/files/prompts and session swap; all attempts denied or remediated",
+      "requires": [
+        "P142-W2"
+      ]
+    },
+    {
+      "id": "P142-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P142-W3"
+      ]
+    }
+  ]
+}

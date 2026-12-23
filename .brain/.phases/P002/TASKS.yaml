@@ -1,0 +1,36 @@
+{
+  "phase": "P002",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P002-W1",
+      "role": "planner",
+      "objective": "Scope Desktop-First Scope, Target Operating Systems and Hardware Baseline",
+      "requires": []
+    },
+    {
+      "id": "P002-W2",
+      "role": "implementation",
+      "objective": "Choose Windows-first support matrix; document Baymax CPU, RAM, disk, GPU and fallback assumptions",
+      "requires": [
+        "P002-W1"
+      ]
+    },
+    {
+      "id": "P002-W3",
+      "role": "verifier",
+      "objective": "Inspect actual hardware or mark unmeasured; confirm CPU-only path and no mandatory web prototype",
+      "requires": [
+        "P002-W2"
+      ]
+    },
+    {
+      "id": "P002-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P002-W3"
+      ]
+    }
+  ]
+}

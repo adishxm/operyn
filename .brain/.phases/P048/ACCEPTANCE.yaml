@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P048",
+  "criteria": [
+    {
+      "id": "P048-A1",
+      "description": "Command runner, log/artifact transport and safe process control; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P048-A2",
+      "description": "Build benign fixture, capture exit, timeout and cancellation; deny unapproved command scope"
+    },
+    {
+      "id": "P048-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P048-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

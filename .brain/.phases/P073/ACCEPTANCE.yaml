@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P073",
+  "criteria": [
+    {
+      "id": "P073-A1",
+      "description": "Runner handshake, local device registry and revocation; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P073-A2",
+      "description": "Register trusted runner, reject unauthorized or revoked token, reconnect securely"
+    },
+    {
+      "id": "P073-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P073-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "P094",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P094-W1",
+      "role": "planner",
+      "objective": "Scope Personal Assistant Practical Workflow Acceptance",
+      "requires": []
+    },
+    {
+      "id": "P094-W2",
+      "role": "implementation",
+      "objective": "Verify real personal assistant workflows with authorized safe tools",
+      "requires": [
+        "P094-W1"
+      ]
+    },
+    {
+      "id": "P094-W3",
+      "role": "verifier",
+      "objective": "Run representative tasks through desktop, confirm permissions and outcomes, report gaps",
+      "requires": [
+        "P094-W2"
+      ]
+    },
+    {
+      "id": "P094-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P094-W3"
+      ]
+    }
+  ]
+}

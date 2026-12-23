@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P146",
+  "criteria": [
+    {
+      "id": "P146-A1",
+      "description": "Runbook, incident drill and recovery metrics; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P146-A2",
+      "description": "Simulate leak or rogue node, stop/revoke, restore clean data; document recovery and communication approvals"
+    },
+    {
+      "id": "P146-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P146-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": true
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "P067",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P067-W1",
+      "role": "planner",
+      "objective": "Scope Browser-Based UI and Cross-Component End-to-End Testing",
+      "requires": []
+    },
+    {
+      "id": "P067-W2",
+      "role": "implementation",
+      "objective": "Run authorized browser UI and API/system cross-component tests",
+      "requires": [
+        "P067-W1"
+      ]
+    },
+    {
+      "id": "P067-W3",
+      "role": "verifier",
+      "objective": "Verify core UI interactions, API mismatch failure, responsive smoke and no sensitive capture",
+      "requires": [
+        "P067-W2"
+      ]
+    },
+    {
+      "id": "P067-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P067-W3"
+      ]
+    }
+  ]
+}

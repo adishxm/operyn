@@ -1,0 +1,36 @@
+{
+  "phase": "P025",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P025-W1",
+      "role": "planner",
+      "objective": "Scope Audit Events, Revocation, Account Recovery and Data Export/Deletion",
+      "requires": []
+    },
+    {
+      "id": "P025-W2",
+      "role": "implementation",
+      "objective": "Implement audit events, device/session revocation and export/deletion flows",
+      "requires": [
+        "P025-W1"
+      ]
+    },
+    {
+      "id": "P025-W3",
+      "role": "verifier",
+      "objective": "Revoke active session, simulate deletion and export scoped data; no secrets or other-user data",
+      "requires": [
+        "P025-W2"
+      ]
+    },
+    {
+      "id": "P025-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P025-W3"
+      ]
+    }
+  ]
+}

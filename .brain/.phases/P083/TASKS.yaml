@@ -1,0 +1,36 @@
+{
+  "phase": "P083",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P083-W1",
+      "role": "planner",
+      "objective": "Scope GPU Driver and Runtime Compatibility Validation",
+      "requires": []
+    },
+    {
+      "id": "P083-W2",
+      "role": "implementation",
+      "objective": "Detect supported GPU drivers/runtime and validate minimal compatible workload",
+      "requires": [
+        "P083-W1"
+      ]
+    },
+    {
+      "id": "P083-W3",
+      "role": "verifier",
+      "objective": "Run benign GPU probe when hardware available; unsupported driver disables GPU, CPU still works",
+      "requires": [
+        "P083-W2"
+      ]
+    },
+    {
+      "id": "P083-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P083-W3"
+      ]
+    }
+  ]
+}

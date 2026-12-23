@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P054",
+  "criteria": [
+    {
+      "id": "P054-A1",
+      "description": "Orchestrator service, queue persistence and status API; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P054-A2",
+      "description": "Tasks start only if dependencies passed; crash/reclaim without duplicate work"
+    },
+    {
+      "id": "P054-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P054-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

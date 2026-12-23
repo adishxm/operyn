@@ -1,0 +1,36 @@
+{
+  "phase": "P118",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P118-W1",
+      "role": "planner",
+      "objective": "Scope LAN Device Discovery and Explicit Secure Pairing",
+      "requires": []
+    },
+    {
+      "id": "P118-W2",
+      "role": "implementation",
+      "objective": "Discover nearby nodes without implicit trust and pair with explicit owner",
+      "requires": [
+        "P118-W1"
+      ]
+    },
+    {
+      "id": "P118-W3",
+      "role": "verifier",
+      "objective": "Find eligible device, ignore spoofed node, require proof and consent",
+      "requires": [
+        "P118-W2"
+      ]
+    },
+    {
+      "id": "P118-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P118-W3"
+      ]
+    }
+  ]
+}

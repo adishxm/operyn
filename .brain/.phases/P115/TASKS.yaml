@@ -1,0 +1,36 @@
+{
+  "phase": "P115",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P115-W1",
+      "role": "planner",
+      "objective": "Scope Shared Progress Board, Artifacts and Authorized Workspace Visibility",
+      "requires": []
+    },
+    {
+      "id": "P115-W2",
+      "role": "implementation",
+      "objective": "Show shared artifacts and progress according to role/workspace permissions",
+      "requires": [
+        "P115-W1"
+      ]
+    },
+    {
+      "id": "P115-W3",
+      "role": "verifier",
+      "objective": "Owner/member views differ correctly; unauthorized workspace cannot be viewed/downloaded",
+      "requires": [
+        "P115-W2"
+      ]
+    },
+    {
+      "id": "P115-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P115-W3"
+      ]
+    }
+  ]
+}

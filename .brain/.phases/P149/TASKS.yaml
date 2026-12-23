@@ -1,0 +1,36 @@
+{
+  "phase": "P149",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P149-W1",
+      "role": "planner",
+      "objective": "Scope Token, Request, Latency and Cost-per-Completed-Task Evaluation",
+      "requires": []
+    },
+    {
+      "id": "P149-W2",
+      "role": "implementation",
+      "objective": "Measure tokens, requests, latencies and cost per verified task across models",
+      "requires": [
+        "P149-W1"
+      ]
+    },
+    {
+      "id": "P149-W3",
+      "role": "verifier",
+      "objective": "Compare identical task success, full overhead and retries; validate billable usage, report assumptions",
+      "requires": [
+        "P149-W2"
+      ]
+    },
+    {
+      "id": "P149-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P149-W3"
+      ]
+    }
+  ]
+}

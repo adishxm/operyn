@@ -1,0 +1,36 @@
+{
+  "phase": "P015",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P015-W1",
+      "role": "planner",
+      "objective": "Scope Chat and Task Workbench with Streaming Responses",
+      "requires": []
+    },
+    {
+      "id": "P015-W2",
+      "role": "implementation",
+      "objective": "Implement chat composer, streaming transcript and task controls",
+      "requires": [
+        "P015-W1"
+      ]
+    },
+    {
+      "id": "P015-W3",
+      "role": "verifier",
+      "objective": "Send test prompt, stream partial output, cancel, retry and preserve transcript",
+      "requires": [
+        "P015-W2"
+      ]
+    },
+    {
+      "id": "P015-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P015-W3"
+      ]
+    }
+  ]
+}

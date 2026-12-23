@@ -1,0 +1,36 @@
+{
+  "phase": "P071",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P071-W1",
+      "role": "planner",
+      "objective": "Scope Protected Main, Release Approvals, Rollback and Provenance",
+      "requires": []
+    },
+    {
+      "id": "P071-W2",
+      "role": "implementation",
+      "objective": "Enforce reviewed protected main, authorized push/merge and rollback/provenance",
+      "requires": [
+        "P071-W1"
+      ]
+    },
+    {
+      "id": "P071-W3",
+      "role": "verifier",
+      "objective": "Mock protected merge rejection; prove rollback to known commit and independent gate evidence",
+      "requires": [
+        "P071-W2"
+      ]
+    },
+    {
+      "id": "P071-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P071-W3"
+      ]
+    }
+  ]
+}

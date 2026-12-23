@@ -1,0 +1,36 @@
+{
+  "phase": "P109",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P109-W1",
+      "role": "planner",
+      "objective": "Scope Encrypted Backups, Restore Drills and Crash/Fault Injection",
+      "requires": []
+    },
+    {
+      "id": "P109-W2",
+      "role": "implementation",
+      "objective": "Make encrypted backups and restore on isolated environment; inject crashes",
+      "requires": [
+        "P109-W1"
+      ]
+    },
+    {
+      "id": "P109-W3",
+      "role": "verifier",
+      "objective": "Restore known dataset and task state, verify hashes; reject corrupt backup; preserve encryption keys securely",
+      "requires": [
+        "P109-W2"
+      ]
+    },
+    {
+      "id": "P109-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P109-W3"
+      ]
+    }
+  ]
+}

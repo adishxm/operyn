@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P097",
+  "criteria": [
+    {
+      "id": "P097-A1",
+      "description": "Email identity connection flow and sample read-only adapter; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P097-A2",
+      "description": "Sandbox email mock read, revoke and deny outside scope; no password leakage"
+    },
+    {
+      "id": "P097-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P097-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

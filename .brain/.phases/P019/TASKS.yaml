@@ -1,0 +1,36 @@
+{
+  "phase": "P019",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P019-W1",
+      "role": "planner",
+      "objective": "Scope Desktop Baseline Smoke and Installer Verification",
+      "requires": []
+    },
+    {
+      "id": "P019-W2",
+      "role": "implementation",
+      "objective": "Package baseline desktop and test clean install/uninstall",
+      "requires": [
+        "P019-W1"
+      ]
+    },
+    {
+      "id": "P019-W3",
+      "role": "verifier",
+      "objective": "Install on clean authorized Windows VM, launch, offline smoke, uninstall cleanly",
+      "requires": [
+        "P019-W2"
+      ]
+    },
+    {
+      "id": "P019-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P019-W3"
+      ]
+    }
+  ]
+}

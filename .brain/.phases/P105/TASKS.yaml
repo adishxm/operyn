@@ -1,0 +1,36 @@
+{
+  "phase": "P105",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P105-W1",
+      "role": "planner",
+      "objective": "Scope Model, Agent, Tool and Workspace Failure Classification",
+      "requires": []
+    },
+    {
+      "id": "P105-W2",
+      "role": "implementation",
+      "objective": "Classify provider, worker, tool, network and host failures and recovery choices",
+      "requires": [
+        "P105-W1"
+      ]
+    },
+    {
+      "id": "P105-W3",
+      "role": "verifier",
+      "objective": "Inject each failure; correct retry/pause/fail escalation and safe diagnostics",
+      "requires": [
+        "P105-W2"
+      ]
+    },
+    {
+      "id": "P105-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P105-W3"
+      ]
+    }
+  ]
+}

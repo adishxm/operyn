@@ -1,0 +1,36 @@
+{
+  "phase": "P072",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P072-W1",
+      "role": "planner",
+      "objective": "Scope Parallel-Builder versus Single-Agent Quality, Time and Token Benchmark",
+      "requires": []
+    },
+    {
+      "id": "P072-W2",
+      "role": "implementation",
+      "objective": "Compare single-agent and parallel builder on identical tasks and budgets",
+      "requires": [
+        "P072-W1"
+      ]
+    },
+    {
+      "id": "P072-W3",
+      "role": "verifier",
+      "objective": "Run repeated comparable tasks; report all failures and overhead, no claim parallel always better",
+      "requires": [
+        "P072-W2"
+      ]
+    },
+    {
+      "id": "P072-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P072-W3"
+      ]
+    }
+  ]
+}

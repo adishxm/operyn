@@ -1,0 +1,36 @@
+{
+  "phase": "P046",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P046-W1",
+      "role": "planner",
+      "objective": "Scope Single-Agent Prompt-to-Requirements and Clarification Flow",
+      "requires": []
+    },
+    {
+      "id": "P046-W2",
+      "role": "implementation",
+      "objective": "Translate user prompt to spec and ask only material blocking questions",
+      "requires": [
+        "P046-W1"
+      ]
+    },
+    {
+      "id": "P046-W3",
+      "role": "verifier",
+      "objective": "Unambiguous prompt generates valid spec; ambiguity prompts decision without guessing consequential intent",
+      "requires": [
+        "P046-W2"
+      ]
+    },
+    {
+      "id": "P046-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P046-W3"
+      ]
+    }
+  ]
+}

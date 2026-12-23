@@ -1,0 +1,36 @@
+{
+  "phase": "P092",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P092-W1",
+      "role": "planner",
+      "objective": "Scope Scheduled Tasks, Reminders, Progress Notifications and Cancellation",
+      "requires": []
+    },
+    {
+      "id": "P092-W2",
+      "role": "implementation",
+      "objective": "Add durable schedules, reminders, progress events and cancellation",
+      "requires": [
+        "P092-W1"
+      ]
+    },
+    {
+      "id": "P092-W3",
+      "role": "verifier",
+      "objective": "Simulated time trigger/resume/cancel; no duplicate notification; verify timezone",
+      "requires": [
+        "P092-W2"
+      ]
+    },
+    {
+      "id": "P092-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P092-W3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "P091",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P091-W1",
+      "role": "planner",
+      "objective": "Scope Documents, Spreadsheets, Presentations and File Artifact Tools",
+      "requires": []
+    },
+    {
+      "id": "P091-W2",
+      "role": "implementation",
+      "objective": "Create documents, sheets, presentations and artifacts from approved input",
+      "requires": [
+        "P091-W1"
+      ]
+    },
+    {
+      "id": "P091-W3",
+      "role": "verifier",
+      "objective": "Generate representative files, verify contents and safe paths; no cross-user exposure",
+      "requires": [
+        "P091-W2"
+      ]
+    },
+    {
+      "id": "P091-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P091-W3"
+      ]
+    }
+  ]
+}

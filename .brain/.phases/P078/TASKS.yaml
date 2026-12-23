@@ -1,0 +1,36 @@
+{
+  "phase": "P078",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P078-W1",
+      "role": "planner",
+      "objective": "Scope Adaptive Workspace Count, Concurrency and Resource Reservations",
+      "requires": []
+    },
+    {
+      "id": "P078-W2",
+      "role": "implementation",
+      "objective": "Adapt workspace count based on measured available resources and limits",
+      "requires": [
+        "P078-W1"
+      ]
+    },
+    {
+      "id": "P078-W3",
+      "role": "verifier",
+      "objective": "Simulate low memory/high load and recovery; queue jobs instead of overallocating",
+      "requires": [
+        "P078-W2"
+      ]
+    },
+    {
+      "id": "P078-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P078-W3"
+      ]
+    }
+  ]
+}

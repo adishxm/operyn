@@ -1,0 +1,36 @@
+{
+  "phase": "P133",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P133-W1",
+      "role": "planner",
+      "objective": "Scope Cross-Node Finalizer and Integrated Product Verification",
+      "requires": []
+    },
+    {
+      "id": "P133-W2",
+      "role": "implementation",
+      "objective": "Integrate worker branches/artifacts across nodes and verify product centrally",
+      "requires": [
+        "P133-W1"
+      ]
+    },
+    {
+      "id": "P133-W3",
+      "role": "verifier",
+      "objective": "Detect corrupt/stale artifact; integrate verified branches, run system suite; no unauthorized main push",
+      "requires": [
+        "P133-W2"
+      ]
+    },
+    {
+      "id": "P133-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P133-W3"
+      ]
+    }
+  ]
+}

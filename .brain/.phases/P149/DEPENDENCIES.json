@@ -1,0 +1,7 @@
+{
+  "phase": "P149",
+  "requires": [
+    "P148"
+  ],
+  "parallel_tasks": "Only independent scoped tasks within this phase unless a reviewed roadmap amendment allows otherwise."
+}

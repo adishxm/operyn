@@ -1,0 +1,36 @@
+{
+  "phase": "P102",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P102-W1",
+      "role": "planner",
+      "objective": "Scope Web/Email Prompt-Injection Defense and Sensitive Data Redaction",
+      "requires": []
+    },
+    {
+      "id": "P102-W2",
+      "role": "implementation",
+      "objective": "Treat web/email content as untrusted; redact secrets and enforce tool authorization",
+      "requires": [
+        "P102-W1"
+      ]
+    },
+    {
+      "id": "P102-W3",
+      "role": "verifier",
+      "objective": "Hostile page asks to leak files or send messages; deny and log safe evidence, legitimate task still works",
+      "requires": [
+        "P102-W2"
+      ]
+    },
+    {
+      "id": "P102-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P102-W3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "P016",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P016-W1",
+      "role": "planner",
+      "objective": "Scope Project Explorer, File Viewer, Build Logs and Artifact Panel",
+      "requires": []
+    },
+    {
+      "id": "P016-W2",
+      "role": "implementation",
+      "objective": "Implement project tree, text viewer, log stream and artifact list",
+      "requires": [
+        "P016-W1"
+      ]
+    },
+    {
+      "id": "P016-W3",
+      "role": "verifier",
+      "objective": "Open allowed file, reject traversal, show logs/artifact and handle missing files",
+      "requires": [
+        "P016-W2"
+      ]
+    },
+    {
+      "id": "P016-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P016-W3"
+      ]
+    }
+  ]
+}

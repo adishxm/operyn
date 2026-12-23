@@ -1,0 +1,36 @@
+{
+  "phase": "P147",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P147-W1",
+      "role": "planner",
+      "objective": "Scope Independent Security and Architecture Review",
+      "requires": []
+    },
+    {
+      "id": "P147-W2",
+      "role": "implementation",
+      "objective": "Obtain independent architecture and security reviewer decision",
+      "requires": [
+        "P147-W1"
+      ]
+    },
+    {
+      "id": "P147-W3",
+      "role": "verifier",
+      "objective": "Reviewer examines reproducible evidence; fixes/retests findings; no self-issued approval",
+      "requires": [
+        "P147-W2"
+      ]
+    },
+    {
+      "id": "P147-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P147-W3"
+      ]
+    }
+  ]
+}

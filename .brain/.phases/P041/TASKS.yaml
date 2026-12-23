@@ -1,0 +1,36 @@
+{
+  "phase": "P041",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P041-W1",
+      "role": "planner",
+      "objective": "Scope Model Selection by Capability, Latency, Quality and Budget",
+      "requires": []
+    },
+    {
+      "id": "P041-W2",
+      "role": "implementation",
+      "objective": "Route tasks by capability, privacy, latency, budget and measured performance",
+      "requires": [
+        "P041-W1"
+      ]
+    },
+    {
+      "id": "P041-W3",
+      "role": "verifier",
+      "objective": "Fixture matrix selects eligible model, rejects privacy mismatch and overbudget routing",
+      "requires": [
+        "P041-W2"
+      ]
+    },
+    {
+      "id": "P041-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P041-W3"
+      ]
+    }
+  ]
+}

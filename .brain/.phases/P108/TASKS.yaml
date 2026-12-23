@@ -1,0 +1,36 @@
+{
+  "phase": "P108",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P108-W1",
+      "role": "planner",
+      "objective": "Scope Structured Logs, Trace IDs, Health Metrics and Cost Telemetry",
+      "requires": []
+    },
+    {
+      "id": "P108-W2",
+      "role": "implementation",
+      "objective": "Instrument structured redacted logs, trace IDs, health and cost summaries",
+      "requires": [
+        "P108-W1"
+      ]
+    },
+    {
+      "id": "P108-W3",
+      "role": "verifier",
+      "objective": "Follow fixture trace across modules; redact credentials; detect unhealthy worker and missing metrics",
+      "requires": [
+        "P108-W2"
+      ]
+    },
+    {
+      "id": "P108-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P108-W3"
+      ]
+    }
+  ]
+}

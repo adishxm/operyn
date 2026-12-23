@@ -1,0 +1,36 @@
+{
+  "phase": "P113",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P113-W1",
+      "role": "planner",
+      "objective": "Scope Team Roles, Per-Project Permissions and Shared .brain State",
+      "requires": []
+    },
+    {
+      "id": "P113-W2",
+      "role": "implementation",
+      "objective": "Implement team roles, per-project access and .brain shared-state permissions",
+      "requires": [
+        "P113-W1"
+      ]
+    },
+    {
+      "id": "P113-W3",
+      "role": "verifier",
+      "objective": "Member reads allowed project, cannot access another or elevate role; role changes audited",
+      "requires": [
+        "P113-W2"
+      ]
+    },
+    {
+      "id": "P113-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P113-W3"
+      ]
+    }
+  ]
+}

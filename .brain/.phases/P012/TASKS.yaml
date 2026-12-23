@@ -1,0 +1,36 @@
+{
+  "phase": "P012",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P012-W1",
+      "role": "planner",
+      "objective": "Scope LAN, Cross-Network Pairing and NAT Feasibility Spike",
+      "requires": []
+    },
+    {
+      "id": "P012-W2",
+      "role": "implementation",
+      "objective": "Probe LAN discovery and encrypted cross-network connectivity with consent",
+      "requires": [
+        "P012-W1"
+      ]
+    },
+    {
+      "id": "P012-W3",
+      "role": "verifier",
+      "objective": "Test same LAN and simulated isolated networks; reject unauthorized pairing, measure relay fallback or document limitation",
+      "requires": [
+        "P012-W2"
+      ]
+    },
+    {
+      "id": "P012-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P012-W3"
+      ]
+    }
+  ]
+}

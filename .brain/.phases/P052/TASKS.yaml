@@ -1,0 +1,36 @@
+{
+  "phase": "P052",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P052-W1",
+      "role": "planner",
+      "objective": "Scope Structured Worker Planning Files with Acceptance Criteria and Interface Contracts",
+      "requires": []
+    },
+    {
+      "id": "P052-W2",
+      "role": "implementation",
+      "objective": "Generate worker plan files with allowed paths, interfaces and acceptance checks",
+      "requires": [
+        "P052-W1"
+      ]
+    },
+    {
+      "id": "P052-W3",
+      "role": "verifier",
+      "objective": "Validate against schema, reject path expansion and missing criteria; round-trip human-readable plan",
+      "requires": [
+        "P052-W2"
+      ]
+    },
+    {
+      "id": "P052-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P052-W3"
+      ]
+    }
+  ]
+}

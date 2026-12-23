@@ -1,0 +1,36 @@
+# Operyn Elite repository ignore rules
+# Preserve local scaffold archive without committing duplicate payload
+Operyn_Elite_brain_P001-P156.zip
+
+# Secrets, credentials, and private keys
+.env
+.env.*
+credentials.*
+secrets.*
+secret.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.kdbx
+
+# Python and build artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+dist/
+build/
+coverage/
+.next/
+target/
+.gradle/
+*.tmp
+
+# OS metadata
+.DS_Store
+Thumbs.db

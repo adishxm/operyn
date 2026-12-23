@@ -1,0 +1,36 @@
+{
+  "phase": "P101",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P101-W1",
+      "role": "planner",
+      "objective": "Scope Draft-Review-Approve External Actions and Idempotent Submission",
+      "requires": []
+    },
+    {
+      "id": "P101-W2",
+      "role": "implementation",
+      "objective": "Draft external email/forms/actions and bind approval to exact destination/content",
+      "requires": [
+        "P101-W1"
+      ]
+    },
+    {
+      "id": "P101-W3",
+      "role": "verifier",
+      "objective": "Reject changed recipient or content after approval; crash/retry sends at most once in fixture",
+      "requires": [
+        "P101-W2"
+      ]
+    },
+    {
+      "id": "P101-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P101-W3"
+      ]
+    }
+  ]
+}

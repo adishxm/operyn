@@ -1,0 +1,36 @@
+{
+  "phase": "P096",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P096-W1",
+      "role": "planner",
+      "objective": "Scope Browser Interaction, Downloads, Uploads and Navigation Controls",
+      "requires": []
+    },
+    {
+      "id": "P096-W2",
+      "role": "implementation",
+      "objective": "Implement authorized navigation, forms, uploads/downloads and screenshot tools",
+      "requires": [
+        "P096-W1"
+      ]
+    },
+    {
+      "id": "P096-W3",
+      "role": "verifier",
+      "objective": "Navigate fixture, transfer permitted file, deny unrestricted host path or private unapproved upload",
+      "requires": [
+        "P096-W2"
+      ]
+    },
+    {
+      "id": "P096-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P096-W3"
+      ]
+    }
+  ]
+}

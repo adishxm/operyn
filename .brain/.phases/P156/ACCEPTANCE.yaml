@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P156",
+  "criteria": [
+    {
+      "id": "P156-A1",
+      "description": "Approved release record, monitoring and rollback triggers; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P156-A2",
+      "description": "Confirm signed approved artifact, staged rollout and health; pause/rollback on trigger, no public launch without owner"
+    },
+    {
+      "id": "P156-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P156-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": true
+}

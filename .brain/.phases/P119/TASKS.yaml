@@ -1,0 +1,36 @@
+{
+  "phase": "P119",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P119-W1",
+      "role": "planner",
+      "objective": "Scope Device Key Identity and Authenticated Encrypted Communication",
+      "requires": []
+    },
+    {
+      "id": "P119-W2",
+      "role": "implementation",
+      "objective": "Provision per-device keypair and authenticated encrypted channel",
+      "requires": [
+        "P119-W1"
+      ]
+    },
+    {
+      "id": "P119-W3",
+      "role": "verifier",
+      "objective": "Reject unknown/revoked certificate, replay and MITM fixture; secure reconnect",
+      "requires": [
+        "P119-W2"
+      ]
+    },
+    {
+      "id": "P119-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P119-W3"
+      ]
+    }
+  ]
+}

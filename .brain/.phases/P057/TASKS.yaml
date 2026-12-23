@@ -1,0 +1,36 @@
+{
+  "phase": "P057",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P057-W1",
+      "role": "planner",
+      "objective": "Scope Shared Progress Board, Heartbeats, Dependencies and Blocker Management",
+      "requires": []
+    },
+    {
+      "id": "P057-W2",
+      "role": "implementation",
+      "objective": "Show live progress, heartbeats, dependency graph and exact blockers",
+      "requires": [
+        "P057-W1"
+      ]
+    },
+    {
+      "id": "P057-W3",
+      "role": "verifier",
+      "objective": "Simulate slow, stalled and completed worker; display correct health and blockers",
+      "requires": [
+        "P057-W2"
+      ]
+    },
+    {
+      "id": "P057-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P057-W3"
+      ]
+    }
+  ]
+}

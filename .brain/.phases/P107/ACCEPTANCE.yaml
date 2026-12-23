@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P107",
+  "criteria": [
+    {
+      "id": "P107-A1",
+      "description": "Execution policy and cancellation controller; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P107-A2",
+      "description": "Kill hung fixture, cancel parallel tasks, verify processes terminate and final status accurate"
+    },
+    {
+      "id": "P107-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P107-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P109",
+  "criteria": [
+    {
+      "id": "P109-A1",
+      "description": "Backup/restore tool, version manifest and fault drill; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P109-A2",
+      "description": "Restore known dataset and task state, verify hashes; reject corrupt backup; preserve encryption keys securely"
+    },
+    {
+      "id": "P109-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P109-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

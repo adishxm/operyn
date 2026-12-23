@@ -1,0 +1,36 @@
+{
+  "phase": "P099",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P099-W1",
+      "role": "planner",
+      "objective": "Scope User-Approved Account Creation and Authorized Session Management",
+      "requires": []
+    },
+    {
+      "id": "P099-W2",
+      "role": "implementation",
+      "objective": "Support approved site account creation under site policies, with manual steps",
+      "requires": [
+        "P099-W1"
+      ]
+    },
+    {
+      "id": "P099-W3",
+      "role": "verifier",
+      "objective": "Fixture signup only after explicit approval; retry reconciles outcome, no unauthorized registration",
+      "requires": [
+        "P099-W2"
+      ]
+    },
+    {
+      "id": "P099-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P099-W3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "P110",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P110-W1",
+      "role": "planner",
+      "objective": "Scope Long-Running Task and Host-Restart Reliability Gate",
+      "requires": []
+    },
+    {
+      "id": "P110-W2",
+      "role": "implementation",
+      "objective": "Prove long-running task durability across application/host restart",
+      "requires": [
+        "P110-W1"
+      ]
+    },
+    {
+      "id": "P110-W3",
+      "role": "verifier",
+      "objective": "Interrupt multi-step workload at various boundaries, resume and audit no duplicate actions",
+      "requires": [
+        "P110-W2"
+      ]
+    },
+    {
+      "id": "P110-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P110-W3"
+      ]
+    }
+  ]
+}

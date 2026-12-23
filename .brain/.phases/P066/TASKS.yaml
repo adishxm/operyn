@@ -1,0 +1,36 @@
+{
+  "phase": "P066",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P066-W1",
+      "role": "planner",
+      "objective": "Scope Unit, Lint, Build and API Contract Test Automation",
+      "requires": []
+    },
+    {
+      "id": "P066-W2",
+      "role": "implementation",
+      "objective": "Run deterministic unit, lint, build and contract test commands",
+      "requires": [
+        "P066-W1"
+      ]
+    },
+    {
+      "id": "P066-W3",
+      "role": "verifier",
+      "objective": "Run passing/failing/skipped fixtures; detect zero-test and masked failure; verify logs/hashes",
+      "requires": [
+        "P066-W2"
+      ]
+    },
+    {
+      "id": "P066-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P066-W3"
+      ]
+    }
+  ]
+}

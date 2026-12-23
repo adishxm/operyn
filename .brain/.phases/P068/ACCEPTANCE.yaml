@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P068",
+  "criteria": [
+    {
+      "id": "P068-A1",
+      "description": "Bounded repair loop, cause/evidence and no-test-tampering guard; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P068-A2",
+      "description": "Inject regression; demonstrate fix or block; prove failing assertions not disabled"
+    },
+    {
+      "id": "P068-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P068-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

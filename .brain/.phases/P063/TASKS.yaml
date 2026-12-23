@@ -1,0 +1,36 @@
+{
+  "phase": "P063",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P063-W1",
+      "role": "planner",
+      "objective": "Scope Scoped Patch Generation, Reviewable Diffs and Safe File Operations",
+      "requires": []
+    },
+    {
+      "id": "P063-W2",
+      "role": "implementation",
+      "objective": "Generate small scoped patches, show review diffs and safe file changes",
+      "requires": [
+        "P063-W1"
+      ]
+    },
+    {
+      "id": "P063-W3",
+      "role": "verifier",
+      "objective": "Reject outside-file or binary overwrite; apply/revert fixture patch without losing unrelated edits",
+      "requires": [
+        "P063-W2"
+      ]
+    },
+    {
+      "id": "P063-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P063-W3"
+      ]
+    }
+  ]
+}

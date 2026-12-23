@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "contract_id": "P001-PRODUCT-SCOPE",
+  "version": "1.0.0",
+  "status": "ACTIVE_BASELINE",
+  "owner": "Aditya Kumar Sharma",
+  "source_phase": "P001",
+  "impacted_phases": "P002-P156",
+  "invariants": {
+    "founder_full_name": "Aditya Kumar Sharma",
+    "historical_name": "Forge",
+    "platform_first": "Windows-first desktop-first",
+    "data_posture": "local-first cloud-optional",
+    "mandatory_separate_web_app": false,
+    "intended_repository_unverified": "https://github.com/adishxm/operyn",
+    "device_sharing_requires_separate_owner_consent": true,
+    "external_actions_require_explicit_approval": true,
+    "independent_review_cannot_be_self_approved": true
+  },
+  "forbidden_claims": [
+    "unlimited_tokens",
+    "quota_evasion",
+    "fused_gpus_across_devices",
+    "gpu_as_general_purpose_os",
+    "train_frontier_model",
+    "captcha_or_mfa_bypass",
+    "unconsented_device_sharing",
+    "arbitrary_remote_shell",
+    "mandatory_separate_web_app",
+    "fake_pass_or_self_approved_review"
+  ],
+  "traceability_artifact": "docs/product/P001-REQUIREMENTS-TRACEABILITY.json",
+  "charter_artifact": "docs/product/P001-PRODUCT-CHARTER.md",
+  "use_cases_artifact": "docs/product/P001-USE-CASES-AND-METRICS.md",
+  "secrets_allowed": false
+}

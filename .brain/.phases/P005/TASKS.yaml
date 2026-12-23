@@ -1,0 +1,36 @@
+{
+  "phase": "P005",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P005-W1",
+      "role": "planner",
+      "objective": "Scope Project .brain Contracts, Ownership and Phase-Gate Workflow",
+      "requires": []
+    },
+    {
+      "id": "P005-W2",
+      "role": "implementation",
+      "objective": "Establish .brain canonical contracts, phase ownership, status, report, Git and reviewer rules",
+      "requires": [
+        "P005-W1"
+      ]
+    },
+    {
+      "id": "P005-W3",
+      "role": "verifier",
+      "objective": "Validate all IDs and DAG; reject missing evidence, failed test, stale checkpoint and fabricated advancement",
+      "requires": [
+        "P005-W2"
+      ]
+    },
+    {
+      "id": "P005-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P005-W3"
+      ]
+    }
+  ]
+}

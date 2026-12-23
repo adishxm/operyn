@@ -1,0 +1,36 @@
+{
+  "phase": "P010",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P010-W1",
+      "role": "planner",
+      "objective": "Scope Hosted and Local Model Tool-Calling Compatibility Spike",
+      "requires": []
+    },
+    {
+      "id": "P010-W2",
+      "role": "implementation",
+      "objective": "Probe selected authorized hosted and local model APIs with a harmless tool schema",
+      "requires": [
+        "P010-W1"
+      ]
+    },
+    {
+      "id": "P010-W3",
+      "role": "verifier",
+      "objective": "Validate structured responses and tool arguments, timeouts and unsupported models; no key exposure",
+      "requires": [
+        "P010-W2"
+      ]
+    },
+    {
+      "id": "P010-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P010-W3"
+      ]
+    }
+  ]
+}

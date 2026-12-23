@@ -1,0 +1,36 @@
+{
+  "phase": "P014",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P014-W1",
+      "role": "planner",
+      "objective": "Scope Design System, Window Layout and Workspace Navigation",
+      "requires": []
+    },
+    {
+      "id": "P014-W2",
+      "role": "implementation",
+      "objective": "Define visual tokens, window regions, reusable accessible components and navigation",
+      "requires": [
+        "P014-W1"
+      ]
+    },
+    {
+      "id": "P014-W3",
+      "role": "verifier",
+      "objective": "Keyboard traversal, resize, focus visibility, no clipping on target display",
+      "requires": [
+        "P014-W2"
+      ]
+    },
+    {
+      "id": "P014-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P014-W3"
+      ]
+    }
+  ]
+}

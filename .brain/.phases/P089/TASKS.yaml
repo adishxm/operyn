@@ -1,0 +1,36 @@
+{
+  "phase": "P089",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P089-W1",
+      "role": "planner",
+      "objective": "Scope General Task Planning and Multi-Step Tool Execution",
+      "requires": []
+    },
+    {
+      "id": "P089-W2",
+      "role": "implementation",
+      "objective": "Plan general user tasks with scoped tool invocation and safe completion",
+      "requires": [
+        "P089-W1"
+      ]
+    },
+    {
+      "id": "P089-W3",
+      "role": "verifier",
+      "objective": "Execute benign multi-step workflow, ask material clarification, block unauthorized step",
+      "requires": [
+        "P089-W2"
+      ]
+    },
+    {
+      "id": "P089-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P089-W3"
+      ]
+    }
+  ]
+}

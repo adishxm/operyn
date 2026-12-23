@@ -1,0 +1,36 @@
+{
+  "phase": "P054",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P054-W1",
+      "role": "planner",
+      "objective": "Scope Operyn Orchestrator and Durable Worker Job Queue",
+      "requires": []
+    },
+    {
+      "id": "P054-W2",
+      "role": "implementation",
+      "objective": "Implement persistent worker queue, leases, states and dependency transitions",
+      "requires": [
+        "P054-W1"
+      ]
+    },
+    {
+      "id": "P054-W3",
+      "role": "verifier",
+      "objective": "Tasks start only if dependencies passed; crash/reclaim without duplicate work",
+      "requires": [
+        "P054-W2"
+      ]
+    },
+    {
+      "id": "P054-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P054-W3"
+      ]
+    }
+  ]
+}

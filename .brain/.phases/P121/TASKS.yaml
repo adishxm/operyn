@@ -1,0 +1,36 @@
+{
+  "phase": "P121",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P121-W1",
+      "role": "planner",
+      "objective": "Scope Cross-Network Encrypted Overlay, NAT Traversal and Relay Fallback",
+      "requires": []
+    },
+    {
+      "id": "P121-W2",
+      "role": "implementation",
+      "objective": "Build encrypted overlay/NAT traversal and relay fallback with authorized nodes",
+      "requires": [
+        "P121-W1"
+      ]
+    },
+    {
+      "id": "P121-W3",
+      "role": "verifier",
+      "objective": "Simulate separate networks/direct connection failure; authenticated relay works or records blocker; no raw public exposure",
+      "requires": [
+        "P121-W2"
+      ]
+    },
+    {
+      "id": "P121-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P121-W3"
+      ]
+    }
+  ]
+}

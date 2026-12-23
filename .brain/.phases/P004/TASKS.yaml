@@ -1,0 +1,36 @@
+{
+  "phase": "P004",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P004-W1",
+      "role": "planner",
+      "objective": "Scope Architecture, Trust Boundaries and Technology Decision Records",
+      "requires": []
+    },
+    {
+      "id": "P004-W2",
+      "role": "implementation",
+      "objective": "Design modular desktop, local runner, kernel, state, model, browser and mesh boundaries; choose stack via ADRs",
+      "requires": [
+        "P004-W1"
+      ]
+    },
+    {
+      "id": "P004-W3",
+      "role": "verifier",
+      "objective": "Trace representative action end to end; review boundary violations, dependencies and rationales",
+      "requires": [
+        "P004-W2"
+      ]
+    },
+    {
+      "id": "P004-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P004-W3"
+      ]
+    }
+  ]
+}

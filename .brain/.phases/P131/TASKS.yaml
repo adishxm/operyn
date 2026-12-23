@@ -1,0 +1,36 @@
+{
+  "phase": "P131",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P131-W1",
+      "role": "planner",
+      "objective": "Scope Distributed Virtual Workspace Viewer and Authorized Manual Takeover",
+      "requires": []
+    },
+    {
+      "id": "P131-W2",
+      "role": "implementation",
+      "objective": "Enable authorized viewer and manual takeover on remote workspace",
+      "requires": [
+        "P131-W1"
+      ]
+    },
+    {
+      "id": "P131-W3",
+      "role": "verifier",
+      "objective": "Reject viewer without grant; owner pauses agent, controls workspace and resumes securely",
+      "requires": [
+        "P131-W2"
+      ]
+    },
+    {
+      "id": "P131-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P131-W3"
+      ]
+    }
+  ]
+}

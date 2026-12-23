@@ -1,0 +1,36 @@
+{
+  "phase": "P032",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P032-W1",
+      "role": "planner",
+      "objective": "Scope Dependency-Aware File and Symbol Retrieval",
+      "requires": []
+    },
+    {
+      "id": "P032-W2",
+      "role": "implementation",
+      "objective": "Retrieve exact paths, symbols and dependency neighbors using hybrid search",
+      "requires": [
+        "P032-W1"
+      ]
+    },
+    {
+      "id": "P032-W3",
+      "role": "verifier",
+      "objective": "Ask cross-file questions; compare recall against ground-truth symbol/file set, deny unrelated project",
+      "requires": [
+        "P032-W2"
+      ]
+    },
+    {
+      "id": "P032-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P032-W3"
+      ]
+    }
+  ]
+}

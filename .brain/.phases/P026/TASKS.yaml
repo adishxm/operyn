@@ -1,0 +1,36 @@
+{
+  "phase": "P026",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P026-W1",
+      "role": "planner",
+      "objective": "Scope Identity and Local Data Security Acceptance",
+      "requires": []
+    },
+    {
+      "id": "P026-W2",
+      "role": "implementation",
+      "objective": "Exercise identity, data, credentials and policy end to end",
+      "requires": [
+        "P026-W1"
+      ]
+    },
+    {
+      "id": "P026-W3",
+      "role": "verifier",
+      "objective": "Run cross-user, expiry, vault and approval suite; any exposure is no-go",
+      "requires": [
+        "P026-W2"
+      ]
+    },
+    {
+      "id": "P026-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P026-W3"
+      ]
+    }
+  ]
+}

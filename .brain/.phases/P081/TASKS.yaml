@@ -1,0 +1,36 @@
+{
+  "phase": "P081",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P081-W1",
+      "role": "planner",
+      "objective": "Scope Workspace Snapshot, Restore and Idle Resource Cleanup",
+      "requires": []
+    },
+    {
+      "id": "P081-W2",
+      "role": "implementation",
+      "objective": "Snapshot files/task state, restore and reclaim idle compute",
+      "requires": [
+        "P081-W1"
+      ]
+    },
+    {
+      "id": "P081-W3",
+      "role": "verifier",
+      "objective": "Recover workspace from snapshot; verify hashes, no stale process or data deletion outside boundary",
+      "requires": [
+        "P081-W2"
+      ]
+    },
+    {
+      "id": "P081-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P081-W3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "P097",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P097-W1",
+      "role": "planner",
+      "objective": "Scope Dedicated User-Provided Email Identity and Scoped Provider Connections",
+      "requires": []
+    },
+    {
+      "id": "P097-W2",
+      "role": "implementation",
+      "objective": "Connect dedicated user-supplied email through scoped approved provider",
+      "requires": [
+        "P097-W1"
+      ]
+    },
+    {
+      "id": "P097-W3",
+      "role": "verifier",
+      "objective": "Sandbox email mock read, revoke and deny outside scope; no password leakage",
+      "requires": [
+        "P097-W2"
+      ]
+    },
+    {
+      "id": "P097-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P097-W3"
+      ]
+    }
+  ]
+}

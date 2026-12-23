@@ -1,0 +1,36 @@
+{
+  "phase": "P007",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P007-W1",
+      "role": "planner",
+      "objective": "Scope Release Strategy, Test Strategy and Evidence Standards",
+      "requires": []
+    },
+    {
+      "id": "P007-W2",
+      "role": "implementation",
+      "objective": "Set test layers, build reproducibility, release gates, artifact provenance and no-go criteria",
+      "requires": [
+        "P007-W1"
+      ]
+    },
+    {
+      "id": "P007-W3",
+      "role": "verifier",
+      "objective": "Map each high-risk requirement to deterministic positive and negative tests; check review and rollback flow",
+      "requires": [
+        "P007-W2"
+      ]
+    },
+    {
+      "id": "P007-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P007-W3"
+      ]
+    }
+  ]
+}

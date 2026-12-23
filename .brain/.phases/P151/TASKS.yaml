@@ -1,0 +1,36 @@
+{
+  "phase": "P151",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P151-W1",
+      "role": "planner",
+      "objective": "Scope Accessibility, Usability and Owner/Teammate Pilot Feedback",
+      "requires": []
+    },
+    {
+      "id": "P151-W2",
+      "role": "implementation",
+      "objective": "Collect owner/team pilot feedback on accessibility and usability",
+      "requires": [
+        "P151-W1"
+      ]
+    },
+    {
+      "id": "P151-W3",
+      "role": "verifier",
+      "objective": "Task completion, keyboard/screen-reader checks, repeat after fixes; clearly distinguish simulated and real feedback",
+      "requires": [
+        "P151-W2"
+      ]
+    },
+    {
+      "id": "P151-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P151-W3"
+      ]
+    }
+  ]
+}

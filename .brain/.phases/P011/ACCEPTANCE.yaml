@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P011",
+  "criteria": [
+    {
+      "id": "P011-A1",
+      "description": "IPC contract, runner stub, stream/cancel demo; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P011-A2",
+      "description": "Reject unauthorized local client; stream ordered chunks, cancel, disconnect and reconnect"
+    },
+    {
+      "id": "P011-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P011-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

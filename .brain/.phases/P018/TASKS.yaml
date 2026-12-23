@@ -1,0 +1,36 @@
+{
+  "phase": "P018",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P018-W1",
+      "role": "planner",
+      "objective": "Scope Local Service Lifecycle and Desktop Crash Recovery",
+      "requires": []
+    },
+    {
+      "id": "P018-W2",
+      "role": "implementation",
+      "objective": "Supervise local service process, graceful shutdown and restart",
+      "requires": [
+        "P018-W1"
+      ]
+    },
+    {
+      "id": "P018-W3",
+      "role": "verifier",
+      "objective": "Simulate service termination mid-task, restart without duplicate service or corruption",
+      "requires": [
+        "P018-W2"
+      ]
+    },
+    {
+      "id": "P018-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P018-W3"
+      ]
+    }
+  ]
+}

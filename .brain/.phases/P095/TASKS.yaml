@@ -1,0 +1,36 @@
+{
+  "phase": "P095",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P095-W1",
+      "role": "planner",
+      "objective": "Scope Per-User Browser Profile and Isolated Browser Execution",
+      "requires": []
+    },
+    {
+      "id": "P095-W2",
+      "role": "implementation",
+      "objective": "Create per-user persistent browser profile with process isolation",
+      "requires": [
+        "P095-W1"
+      ]
+    },
+    {
+      "id": "P095-W3",
+      "role": "verifier",
+      "objective": "Two test profiles cannot access each other's cookies/storage; session logout works",
+      "requires": [
+        "P095-W2"
+      ]
+    },
+    {
+      "id": "P095-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P095-W3"
+      ]
+    }
+  ]
+}

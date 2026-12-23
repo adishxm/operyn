@@ -1,0 +1,36 @@
+{
+  "phase": "P013",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P013-W1",
+      "role": "planner",
+      "objective": "Scope Native Desktop Shell and Application Build Pipeline",
+      "requires": []
+    },
+    {
+      "id": "P013-W2",
+      "role": "implementation",
+      "objective": "Create minimal native Windows desktop shell, app lifecycle and reproducible build",
+      "requires": [
+        "P013-W1"
+      ]
+    },
+    {
+      "id": "P013-W3",
+      "role": "verifier",
+      "objective": "Build on clean checkout; launch, close and relaunch without external service",
+      "requires": [
+        "P013-W2"
+      ]
+    },
+    {
+      "id": "P013-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P013-W3"
+      ]
+    }
+  ]
+}

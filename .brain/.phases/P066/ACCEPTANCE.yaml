@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P066",
+  "criteria": [
+    {
+      "id": "P066-A1",
+      "description": "Test runner, captured exits, logs, evidence manifests; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P066-A2",
+      "description": "Run passing/failing/skipped fixtures; detect zero-test and masked failure; verify logs/hashes"
+    },
+    {
+      "id": "P066-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P066-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

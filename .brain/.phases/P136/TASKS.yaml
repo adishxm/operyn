@@ -1,0 +1,36 @@
+{
+  "phase": "P136",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P136-W1",
+      "role": "planner",
+      "objective": "Scope Judging Criteria, Problem Statement and Impact Traceability",
+      "requires": []
+    },
+    {
+      "id": "P136-W2",
+      "role": "implementation",
+      "objective": "Map problem statement and judging rubric to product features and evidence",
+      "requires": [
+        "P136-W1"
+      ]
+    },
+    {
+      "id": "P136-W3",
+      "role": "verifier",
+      "objective": "Each criterion maps to test/demo proof or explicit gap; no fabricated achievements",
+      "requires": [
+        "P136-W2"
+      ]
+    },
+    {
+      "id": "P136-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P136-W3"
+      ]
+    }
+  ]
+}

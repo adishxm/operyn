@@ -1,0 +1,36 @@
+{
+  "phase": "P138",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P138-W1",
+      "role": "planner",
+      "objective": "Scope Evidence Vault, Reproducible Demo Bundle and Presentation Handoff",
+      "requires": []
+    },
+    {
+      "id": "P138-W2",
+      "role": "implementation",
+      "objective": "Collect safe screenshots, logs, citations, demo and presentation assets",
+      "requires": [
+        "P138-W1"
+      ]
+    },
+    {
+      "id": "P138-W3",
+      "role": "verifier",
+      "objective": "Fresh checkout reproduces demo; checksum validation, no private credentials or PII",
+      "requires": [
+        "P138-W2"
+      ]
+    },
+    {
+      "id": "P138-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P138-W3"
+      ]
+    }
+  ]
+}

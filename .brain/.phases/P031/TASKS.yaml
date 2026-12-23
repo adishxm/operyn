@@ -1,0 +1,36 @@
+{
+  "phase": "P031",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P031-W1",
+      "role": "planner",
+      "objective": "Scope Hierarchical Memory and Incremental Project Indexing",
+      "requires": []
+    },
+    {
+      "id": "P031-W2",
+      "role": "implementation",
+      "objective": "Index project files incrementally and distinguish working/task/project/user layers",
+      "requires": [
+        "P031-W1"
+      ]
+    },
+    {
+      "id": "P031-W3",
+      "role": "verifier",
+      "objective": "Create/modify/delete files, reindex only changed entries, verify project scope",
+      "requires": [
+        "P031-W2"
+      ]
+    },
+    {
+      "id": "P031-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P031-W3"
+      ]
+    }
+  ]
+}

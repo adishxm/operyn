@@ -1,0 +1,36 @@
+{
+  "phase": "P034",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P034-W1",
+      "role": "planner",
+      "objective": "Scope Context Compaction with Provenance and Critical-Fact Retention",
+      "requires": []
+    },
+    {
+      "id": "P034-W2",
+      "role": "implementation",
+      "objective": "Compact long narrative into sourced summaries without losing decisions or artifacts",
+      "requires": [
+        "P034-W1"
+      ]
+    },
+    {
+      "id": "P034-W3",
+      "role": "verifier",
+      "objective": "Replay long history; retain mandatory facts, original evidence accessible, detect conflicting summaries",
+      "requires": [
+        "P034-W2"
+      ]
+    },
+    {
+      "id": "P034-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P034-W3"
+      ]
+    }
+  ]
+}

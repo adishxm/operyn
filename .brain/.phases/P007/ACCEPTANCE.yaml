@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P007",
+  "criteria": [
+    {
+      "id": "P007-A1",
+      "description": "Testing matrix, release policy and evidence template; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P007-A2",
+      "description": "Map each high-risk requirement to deterministic positive and negative tests; check review and rollback flow"
+    },
+    {
+      "id": "P007-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P007-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": true
+}

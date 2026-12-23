@@ -1,0 +1,2034 @@
+{
+  "schema_version": 1,
+  "project": "Operyn Elite",
+  "founder": "Aditya Kumar Sharma",
+  "baseline": "P001–P156; needs-based, not a fixed limit",
+  "phases": [
+    {
+      "id": "P001",
+      "number": 1,
+      "title": "Operyn Elite Product Vision, Use Cases and Success Criteria",
+      "stage": "Product scope and execution governance",
+      "dependencies": [],
+      "plan": ".phases/P001/PLAN.md",
+      "acceptance": ".phases/P001/ACCEPTANCE.yaml",
+      "tests": ".phases/P001/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P002",
+      "number": 2,
+      "title": "Desktop-First Scope, Target Operating Systems and Hardware Baseline",
+      "stage": "Product scope and execution governance",
+      "dependencies": [
+        "P001"
+      ],
+      "plan": ".phases/P002/PLAN.md",
+      "acceptance": ".phases/P002/ACCEPTANCE.yaml",
+      "tests": ".phases/P002/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P003",
+      "number": 3,
+      "title": "Forge Prototype Recovery, Reproduction and Reusable-Code Audit",
+      "stage": "Product scope and execution governance",
+      "dependencies": [
+        "P002"
+      ],
+      "plan": ".phases/P003/PLAN.md",
+      "acceptance": ".phases/P003/ACCEPTANCE.yaml",
+      "tests": ".phases/P003/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P004",
+      "number": 4,
+      "title": "Architecture, Trust Boundaries and Technology Decision Records",
+      "stage": "Product scope and execution governance",
+      "dependencies": [
+        "P003"
+      ],
+      "plan": ".phases/P004/PLAN.md",
+      "acceptance": ".phases/P004/ACCEPTANCE.yaml",
+      "tests": ".phases/P004/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P005",
+      "number": 5,
+      "title": "Project .brain Contracts, Ownership and Phase-Gate Workflow",
+      "stage": "Product scope and execution governance",
+      "dependencies": [
+        "P004"
+      ],
+      "plan": ".phases/P005/PLAN.md",
+      "acceptance": ".phases/P005/ACCEPTANCE.yaml",
+      "tests": ".phases/P005/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P006",
+      "number": 6,
+      "title": "Threat Model, Privacy Requirements and Risk Register",
+      "stage": "Product scope and execution governance",
+      "dependencies": [
+        "P005"
+      ],
+      "plan": ".phases/P006/PLAN.md",
+      "acceptance": ".phases/P006/ACCEPTANCE.yaml",
+      "tests": ".phases/P006/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P007",
+      "number": 7,
+      "title": "Release Strategy, Test Strategy and Evidence Standards",
+      "stage": "Product scope and execution governance",
+      "dependencies": [
+        "P006"
+      ],
+      "plan": ".phases/P007/PLAN.md",
+      "acceptance": ".phases/P007/ACCEPTANCE.yaml",
+      "tests": ".phases/P007/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P008",
+      "number": 8,
+      "title": "Windows Virtualization and Lightweight Sandbox Feasibility Spike",
+      "stage": "Prove the risky foundations",
+      "dependencies": [
+        "P007"
+      ],
+      "plan": ".phases/P008/PLAN.md",
+      "acceptance": ".phases/P008/ACCEPTANCE.yaml",
+      "tests": ".phases/P008/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P009",
+      "number": 9,
+      "title": "Local CPU/RAM Capacity and RTX 4050 GPU Compatibility Spike",
+      "stage": "Prove the risky foundations",
+      "dependencies": [
+        "P008"
+      ],
+      "plan": ".phases/P009/PLAN.md",
+      "acceptance": ".phases/P009/ACCEPTANCE.yaml",
+      "tests": ".phases/P009/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P010",
+      "number": 10,
+      "title": "Hosted and Local Model Tool-Calling Compatibility Spike",
+      "stage": "Prove the risky foundations",
+      "dependencies": [
+        "P009"
+      ],
+      "plan": ".phases/P010/PLAN.md",
+      "acceptance": ".phases/P010/ACCEPTANCE.yaml",
+      "tests": ".phases/P010/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P011",
+      "number": 11,
+      "title": "Desktop-to-Local-Runner Communication and Streaming Spike",
+      "stage": "Prove the risky foundations",
+      "dependencies": [
+        "P010"
+      ],
+      "plan": ".phases/P011/PLAN.md",
+      "acceptance": ".phases/P011/ACCEPTANCE.yaml",
+      "tests": ".phases/P011/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P012",
+      "number": 12,
+      "title": "LAN, Cross-Network Pairing and NAT Feasibility Spike",
+      "stage": "Prove the risky foundations",
+      "dependencies": [
+        "P011"
+      ],
+      "plan": ".phases/P012/PLAN.md",
+      "acceptance": ".phases/P012/ACCEPTANCE.yaml",
+      "tests": ".phases/P012/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P013",
+      "number": 13,
+      "title": "Native Desktop Shell and Application Build Pipeline",
+      "stage": "Desktop product foundation",
+      "dependencies": [
+        "P012"
+      ],
+      "plan": ".phases/P013/PLAN.md",
+      "acceptance": ".phases/P013/ACCEPTANCE.yaml",
+      "tests": ".phases/P013/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P014",
+      "number": 14,
+      "title": "Design System, Window Layout and Workspace Navigation",
+      "stage": "Desktop product foundation",
+      "dependencies": [
+        "P013"
+      ],
+      "plan": ".phases/P014/PLAN.md",
+      "acceptance": ".phases/P014/ACCEPTANCE.yaml",
+      "tests": ".phases/P014/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P015",
+      "number": 15,
+      "title": "Chat and Task Workbench with Streaming Responses",
+      "stage": "Desktop product foundation",
+      "dependencies": [
+        "P014"
+      ],
+      "plan": ".phases/P015/PLAN.md",
+      "acceptance": ".phases/P015/ACCEPTANCE.yaml",
+      "tests": ".phases/P015/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P016",
+      "number": 16,
+      "title": "Project Explorer, File Viewer, Build Logs and Artifact Panel",
+      "stage": "Desktop product foundation",
+      "dependencies": [
+        "P015"
+      ],
+      "plan": ".phases/P016/PLAN.md",
+      "acceptance": ".phases/P016/ACCEPTANCE.yaml",
+      "tests": ".phases/P016/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P017",
+      "number": 17,
+      "title": "Application Settings, Accessibility and Keyboard Controls",
+      "stage": "Desktop product foundation",
+      "dependencies": [
+        "P016"
+      ],
+      "plan": ".phases/P017/PLAN.md",
+      "acceptance": ".phases/P017/ACCEPTANCE.yaml",
+      "tests": ".phases/P017/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P018",
+      "number": 18,
+      "title": "Local Service Lifecycle and Desktop Crash Recovery",
+      "stage": "Desktop product foundation",
+      "dependencies": [
+        "P017"
+      ],
+      "plan": ".phases/P018/PLAN.md",
+      "acceptance": ".phases/P018/ACCEPTANCE.yaml",
+      "tests": ".phases/P018/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P019",
+      "number": 19,
+      "title": "Desktop Baseline Smoke and Installer Verification",
+      "stage": "Desktop product foundation",
+      "dependencies": [
+        "P018"
+      ],
+      "plan": ".phases/P019/PLAN.md",
+      "acceptance": ".phases/P019/ACCEPTANCE.yaml",
+      "tests": ".phases/P019/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P020",
+      "number": 20,
+      "title": "User and Device Identity, Assistant Profiles and Session Lifecycle",
+      "stage": "Identity, permissions and storage",
+      "dependencies": [
+        "P019"
+      ],
+      "plan": ".phases/P020/PLAN.md",
+      "acceptance": ".phases/P020/ACCEPTANCE.yaml",
+      "tests": ".phases/P020/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P021",
+      "number": 21,
+      "title": "Per-User Workspace and Data Isolation",
+      "stage": "Identity, permissions and storage",
+      "dependencies": [
+        "P020"
+      ],
+      "plan": ".phases/P021/PLAN.md",
+      "acceptance": ".phases/P021/ACCEPTANCE.yaml",
+      "tests": ".phases/P021/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P022",
+      "number": 22,
+      "title": "Persistent Project Database with Versioned Schema Migrations",
+      "stage": "Identity, permissions and storage",
+      "dependencies": [
+        "P021"
+      ],
+      "plan": ".phases/P022/PLAN.md",
+      "acceptance": ".phases/P022/ACCEPTANCE.yaml",
+      "tests": ".phases/P022/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P023",
+      "number": 23,
+      "title": "Encrypted Credential Vault and Key Rotation",
+      "stage": "Identity, permissions and storage",
+      "dependencies": [
+        "P022"
+      ],
+      "plan": ".phases/P023/PLAN.md",
+      "acceptance": ".phases/P023/ACCEPTANCE.yaml",
+      "tests": ".phases/P023/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P024",
+      "number": 24,
+      "title": "Permission Center, Action Scopes and Approval Records",
+      "stage": "Identity, permissions and storage",
+      "dependencies": [
+        "P023"
+      ],
+      "plan": ".phases/P024/PLAN.md",
+      "acceptance": ".phases/P024/ACCEPTANCE.yaml",
+      "tests": ".phases/P024/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P025",
+      "number": 25,
+      "title": "Audit Events, Revocation, Account Recovery and Data Export/Deletion",
+      "stage": "Identity, permissions and storage",
+      "dependencies": [
+        "P024"
+      ],
+      "plan": ".phases/P025/PLAN.md",
+      "acceptance": ".phases/P025/ACCEPTANCE.yaml",
+      "tests": ".phases/P025/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P026",
+      "number": 26,
+      "title": "Identity and Local Data Security Acceptance",
+      "stage": "Identity, permissions and storage",
+      "dependencies": [
+        "P025"
+      ],
+      "plan": ".phases/P026/PLAN.md",
+      "acceptance": ".phases/P026/ACCEPTANCE.yaml",
+      "tests": ".phases/P026/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P027",
+      "number": 27,
+      "title": "Canonical Conversation, Specification and Task State Schema",
+      "stage": "Continuous context engine",
+      "dependencies": [
+        "P026"
+      ],
+      "plan": ".phases/P027/PLAN.md",
+      "acceptance": ".phases/P027/ACCEPTANCE.yaml",
+      "tests": ".phases/P027/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P028",
+      "number": 28,
+      "title": "Durable Message History and Event-Sourced Task Checkpoints",
+      "stage": "Continuous context engine",
+      "dependencies": [
+        "P027"
+      ],
+      "plan": ".phases/P028/PLAN.md",
+      "acceptance": ".phases/P028/ACCEPTANCE.yaml",
+      "tests": ".phases/P028/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P029",
+      "number": 29,
+      "title": "Project File, Artifact and Revision Registry",
+      "stage": "Continuous context engine",
+      "dependencies": [
+        "P028"
+      ],
+      "plan": ".phases/P029/PLAN.md",
+      "acceptance": ".phases/P029/ACCEPTANCE.yaml",
+      "tests": ".phases/P029/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P030",
+      "number": 30,
+      "title": "Decision Ledger and User Preference Memory",
+      "stage": "Continuous context engine",
+      "dependencies": [
+        "P029"
+      ],
+      "plan": ".phases/P030/PLAN.md",
+      "acceptance": ".phases/P030/ACCEPTANCE.yaml",
+      "tests": ".phases/P030/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P031",
+      "number": 31,
+      "title": "Hierarchical Memory and Incremental Project Indexing",
+      "stage": "Continuous context engine",
+      "dependencies": [
+        "P030"
+      ],
+      "plan": ".phases/P031/PLAN.md",
+      "acceptance": ".phases/P031/ACCEPTANCE.yaml",
+      "tests": ".phases/P031/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P032",
+      "number": 32,
+      "title": "Dependency-Aware File and Symbol Retrieval",
+      "stage": "Continuous context engine",
+      "dependencies": [
+        "P031"
+      ],
+      "plan": ".phases/P032/PLAN.md",
+      "acceptance": ".phases/P032/ACCEPTANCE.yaml",
+      "tests": ".phases/P032/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P033",
+      "number": 33,
+      "title": "Task-Scoped Context Packing and Token Budget Estimation",
+      "stage": "Continuous context engine",
+      "dependencies": [
+        "P032"
+      ],
+      "plan": ".phases/P033/PLAN.md",
+      "acceptance": ".phases/P033/ACCEPTANCE.yaml",
+      "tests": ".phases/P033/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P034",
+      "number": 34,
+      "title": "Context Compaction with Provenance and Critical-Fact Retention",
+      "stage": "Continuous context engine",
+      "dependencies": [
+        "P033"
+      ],
+      "plan": ".phases/P034/PLAN.md",
+      "acceptance": ".phases/P034/ACCEPTANCE.yaml",
+      "tests": ".phases/P034/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P035",
+      "number": 35,
+      "title": "Memory Conflict, Staleness and User Correction Handling",
+      "stage": "Continuous context engine",
+      "dependencies": [
+        "P034"
+      ],
+      "plan": ".phases/P035/PLAN.md",
+      "acceptance": ".phases/P035/ACCEPTANCE.yaml",
+      "tests": ".phases/P035/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P036",
+      "number": 36,
+      "title": "Long-Session Context Accuracy and Restart Recovery Tests",
+      "stage": "Continuous context engine",
+      "dependencies": [
+        "P035"
+      ],
+      "plan": ".phases/P036/PLAN.md",
+      "acceptance": ".phases/P036/ACCEPTANCE.yaml",
+      "tests": ".phases/P036/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P037",
+      "number": 37,
+      "title": "Unified Model Adapter and Structured Tool-Calling Contract",
+      "stage": "Provider-independent model runtime",
+      "dependencies": [
+        "P036"
+      ],
+      "plan": ".phases/P037/PLAN.md",
+      "acceptance": ".phases/P037/ACCEPTANCE.yaml",
+      "tests": ".phases/P037/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P038",
+      "number": 38,
+      "title": "Authorized Nemotron and Additional Hosted Provider Integration",
+      "stage": "Provider-independent model runtime",
+      "dependencies": [
+        "P037"
+      ],
+      "plan": ".phases/P038/PLAN.md",
+      "acceptance": ".phases/P038/ACCEPTANCE.yaml",
+      "tests": ".phases/P038/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P039",
+      "number": 39,
+      "title": "Local Model Runtime Adapter and Capability Registry",
+      "stage": "Provider-independent model runtime",
+      "dependencies": [
+        "P038"
+      ],
+      "plan": ".phases/P039/PLAN.md",
+      "acceptance": ".phases/P039/ACCEPTANCE.yaml",
+      "tests": ".phases/P039/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P040",
+      "number": 40,
+      "title": "API Credential Isolation and Provider-Aware Quota Accounting",
+      "stage": "Provider-independent model runtime",
+      "dependencies": [
+        "P039"
+      ],
+      "plan": ".phases/P040/PLAN.md",
+      "acceptance": ".phases/P040/ACCEPTANCE.yaml",
+      "tests": ".phases/P040/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P041",
+      "number": 41,
+      "title": "Model Selection by Capability, Latency, Quality and Budget",
+      "stage": "Provider-independent model runtime",
+      "dependencies": [
+        "P040"
+      ],
+      "plan": ".phases/P041/PLAN.md",
+      "acceptance": ".phases/P041/ACCEPTANCE.yaml",
+      "tests": ".phases/P041/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P042",
+      "number": 42,
+      "title": "Context/Output Limit Recovery and Rate-Limit Backoff",
+      "stage": "Provider-independent model runtime",
+      "dependencies": [
+        "P041"
+      ],
+      "plan": ".phases/P042/PLAN.md",
+      "acceptance": ".phases/P042/ACCEPTANCE.yaml",
+      "tests": ".phases/P042/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P043",
+      "number": 43,
+      "title": "Checkpointed Cross-Provider Failover and Safe All-Models-Unavailable Pause",
+      "stage": "Provider-independent model runtime",
+      "dependencies": [
+        "P042"
+      ],
+      "plan": ".phases/P043/PLAN.md",
+      "acceptance": ".phases/P043/ACCEPTANCE.yaml",
+      "tests": ".phases/P043/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P044",
+      "number": 44,
+      "title": "Model Output Validation, Retry Bounds and Cost/Token Instrumentation",
+      "stage": "Provider-independent model runtime",
+      "dependencies": [
+        "P043"
+      ],
+      "plan": ".phases/P044/PLAN.md",
+      "acceptance": ".phases/P044/ACCEPTANCE.yaml",
+      "tests": ".phases/P044/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P045",
+      "number": 45,
+      "title": "Provider Switch and Token-Efficiency Acceptance Benchmarks",
+      "stage": "Provider-independent model runtime",
+      "dependencies": [
+        "P044"
+      ],
+      "plan": ".phases/P045/PLAN.md",
+      "acceptance": ".phases/P045/ACCEPTANCE.yaml",
+      "tests": ".phases/P045/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P046",
+      "number": 46,
+      "title": "Single-Agent Prompt-to-Requirements and Clarification Flow",
+      "stage": "First working vertical slice",
+      "dependencies": [
+        "P045"
+      ],
+      "plan": ".phases/P046/PLAN.md",
+      "acceptance": ".phases/P046/ACCEPTANCE.yaml",
+      "tests": ".phases/P046/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P047",
+      "number": 47,
+      "title": "Local Project File Creation, Editing and Git Revision Checkpoints",
+      "stage": "First working vertical slice",
+      "dependencies": [
+        "P046"
+      ],
+      "plan": ".phases/P047/PLAN.md",
+      "acceptance": ".phases/P047/ACCEPTANCE.yaml",
+      "tests": ".phases/P047/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P048",
+      "number": 48,
+      "title": "Controlled Terminal Execution, Build/Test Logs and Artifact Delivery",
+      "stage": "First working vertical slice",
+      "dependencies": [
+        "P047"
+      ],
+      "plan": ".phases/P048/PLAN.md",
+      "acceptance": ".phases/P048/ACCEPTANCE.yaml",
+      "tests": ".phases/P048/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P049",
+      "number": 49,
+      "title": "Simple Build-Test-Fix Loop with Verified User Outcome",
+      "stage": "First working vertical slice",
+      "dependencies": [
+        "P048"
+      ],
+      "plan": ".phases/P049/PLAN.md",
+      "acceptance": ".phases/P049/ACCEPTANCE.yaml",
+      "tests": ".phases/P049/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P050",
+      "number": 50,
+      "title": "Single-Agent Desktop Builder End-to-End Gate",
+      "stage": "First working vertical slice",
+      "dependencies": [
+        "P049"
+      ],
+      "plan": ".phases/P050/PLAN.md",
+      "acceptance": ".phases/P050/ACCEPTANCE.yaml",
+      "tests": ".phases/P050/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P051",
+      "number": 51,
+      "title": "Master Planner and Dependency-Aware Task Decomposition",
+      "stage": "Master Planner and multi-agent .brain",
+      "dependencies": [
+        "P050"
+      ],
+      "plan": ".phases/P051/PLAN.md",
+      "acceptance": ".phases/P051/ACCEPTANCE.yaml",
+      "tests": ".phases/P051/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P052",
+      "number": 52,
+      "title": "Structured Worker Planning Files with Acceptance Criteria and Interface Contracts",
+      "stage": "Master Planner and multi-agent .brain",
+      "dependencies": [
+        "P051"
+      ],
+      "plan": ".phases/P052/PLAN.md",
+      "acceptance": ".phases/P052/ACCEPTANCE.yaml",
+      "tests": ".phases/P052/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P053",
+      "number": 53,
+      "title": "Replaceable Planner Integration, Including Supported Manus-Like Providers",
+      "stage": "Master Planner and multi-agent .brain",
+      "dependencies": [
+        "P052"
+      ],
+      "plan": ".phases/P053/PLAN.md",
+      "acceptance": ".phases/P053/ACCEPTANCE.yaml",
+      "tests": ".phases/P053/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P054",
+      "number": 54,
+      "title": "Operyn Orchestrator and Durable Worker Job Queue",
+      "stage": "Master Planner and multi-agent .brain",
+      "dependencies": [
+        "P053"
+      ],
+      "plan": ".phases/P054/PLAN.md",
+      "acceptance": ".phases/P054/ACCEPTANCE.yaml",
+      "tests": ".phases/P054/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P055",
+      "number": 55,
+      "title": "Adaptive Model-to-Task Assignment and Parallel Worker Scheduling",
+      "stage": "Master Planner and multi-agent .brain",
+      "dependencies": [
+        "P054"
+      ],
+      "plan": ".phases/P055/PLAN.md",
+      "acceptance": ".phases/P055/ACCEPTANCE.yaml",
+      "tests": ".phases/P055/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P056",
+      "number": 56,
+      "title": "Scoped Worker Context and Exclusive File/Branch Ownership",
+      "stage": "Master Planner and multi-agent .brain",
+      "dependencies": [
+        "P055"
+      ],
+      "plan": ".phases/P056/PLAN.md",
+      "acceptance": ".phases/P056/ACCEPTANCE.yaml",
+      "tests": ".phases/P056/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P057",
+      "number": 57,
+      "title": "Shared Progress Board, Heartbeats, Dependencies and Blocker Management",
+      "stage": "Master Planner and multi-agent .brain",
+      "dependencies": [
+        "P056"
+      ],
+      "plan": ".phases/P057/PLAN.md",
+      "acceptance": ".phases/P057/ACCEPTANCE.yaml",
+      "tests": ".phases/P057/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P058",
+      "number": 58,
+      "title": "Mid-Task Spec Changes, Impact Analysis and Replanning",
+      "stage": "Master Planner and multi-agent .brain",
+      "dependencies": [
+        "P057"
+      ],
+      "plan": ".phases/P058/PLAN.md",
+      "acceptance": ".phases/P058/ACCEPTANCE.yaml",
+      "tests": ".phases/P058/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P059",
+      "number": 59,
+      "title": "Worker Failure, Reassignment, Retry and Checkpoint Recovery",
+      "stage": "Master Planner and multi-agent .brain",
+      "dependencies": [
+        "P058"
+      ],
+      "plan": ".phases/P059/PLAN.md",
+      "acceptance": ".phases/P059/ACCEPTANCE.yaml",
+      "tests": ".phases/P059/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P060",
+      "number": 60,
+      "title": "Parallel Worker Execution and .brain Consistency Acceptance",
+      "stage": "Master Planner and multi-agent .brain",
+      "dependencies": [
+        "P059"
+      ],
+      "plan": ".phases/P060/PLAN.md",
+      "acceptance": ".phases/P060/ACCEPTANCE.yaml",
+      "tests": ".phases/P060/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P061",
+      "number": 61,
+      "title": "Repository Import, Authorized Git Access and Workspace Preparation",
+      "stage": "Engineering tools and Finalizer",
+      "dependencies": [
+        "P060"
+      ],
+      "plan": ".phases/P061/PLAN.md",
+      "acceptance": ".phases/P061/ACCEPTANCE.yaml",
+      "tests": ".phases/P061/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P062",
+      "number": 62,
+      "title": "Language/Framework Discovery and Project Scaffold Tools",
+      "stage": "Engineering tools and Finalizer",
+      "dependencies": [
+        "P061"
+      ],
+      "plan": ".phases/P062/PLAN.md",
+      "acceptance": ".phases/P062/ACCEPTANCE.yaml",
+      "tests": ".phases/P062/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P063",
+      "number": 63,
+      "title": "Scoped Patch Generation, Reviewable Diffs and Safe File Operations",
+      "stage": "Engineering tools and Finalizer",
+      "dependencies": [
+        "P062"
+      ],
+      "plan": ".phases/P063/PLAN.md",
+      "acceptance": ".phases/P063/ACCEPTANCE.yaml",
+      "tests": ".phases/P063/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P064",
+      "number": 64,
+      "title": "Dependency Claim Verification and Controlled Package Installation",
+      "stage": "Engineering tools and Finalizer",
+      "dependencies": [
+        "P063"
+      ],
+      "plan": ".phases/P064/PLAN.md",
+      "acceptance": ".phases/P064/ACCEPTANCE.yaml",
+      "tests": ".phases/P064/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P065",
+      "number": 65,
+      "title": "Independent Git Branches, Worktrees and Worker Handoffs",
+      "stage": "Engineering tools and Finalizer",
+      "dependencies": [
+        "P064"
+      ],
+      "plan": ".phases/P065/PLAN.md",
+      "acceptance": ".phases/P065/ACCEPTANCE.yaml",
+      "tests": ".phases/P065/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P066",
+      "number": 66,
+      "title": "Unit, Lint, Build and API Contract Test Automation",
+      "stage": "Engineering tools and Finalizer",
+      "dependencies": [
+        "P065"
+      ],
+      "plan": ".phases/P066/PLAN.md",
+      "acceptance": ".phases/P066/ACCEPTANCE.yaml",
+      "tests": ".phases/P066/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P067",
+      "number": 67,
+      "title": "Browser-Based UI and Cross-Component End-to-End Testing",
+      "stage": "Engineering tools and Finalizer",
+      "dependencies": [
+        "P066"
+      ],
+      "plan": ".phases/P067/PLAN.md",
+      "acceptance": ".phases/P067/ACCEPTANCE.yaml",
+      "tests": ".phases/P067/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P068",
+      "number": 68,
+      "title": "Evidence-Based Diagnose-Fix-Retest and Regression Protection",
+      "stage": "Engineering tools and Finalizer",
+      "dependencies": [
+        "P067"
+      ],
+      "plan": ".phases/P068/PLAN.md",
+      "acceptance": ".phases/P068/ACCEPTANCE.yaml",
+      "tests": ".phases/P068/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P069",
+      "number": 69,
+      "title": "Finalizer Integration Branch and Conflict Resolution",
+      "stage": "Engineering tools and Finalizer",
+      "dependencies": [
+        "P068"
+      ],
+      "plan": ".phases/P069/PLAN.md",
+      "acceptance": ".phases/P069/ACCEPTANCE.yaml",
+      "tests": ".phases/P069/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P070",
+      "number": 70,
+      "title": "Pipeline, Interface and Full-System Verification",
+      "stage": "Engineering tools and Finalizer",
+      "dependencies": [
+        "P069"
+      ],
+      "plan": ".phases/P070/PLAN.md",
+      "acceptance": ".phases/P070/ACCEPTANCE.yaml",
+      "tests": ".phases/P070/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P071",
+      "number": 71,
+      "title": "Protected Main, Release Approvals, Rollback and Provenance",
+      "stage": "Engineering tools and Finalizer",
+      "dependencies": [
+        "P070"
+      ],
+      "plan": ".phases/P071/PLAN.md",
+      "acceptance": ".phases/P071/ACCEPTANCE.yaml",
+      "tests": ".phases/P071/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P072",
+      "number": 72,
+      "title": "Parallel-Builder versus Single-Agent Quality, Time and Token Benchmark",
+      "stage": "Engineering tools and Finalizer",
+      "dependencies": [
+        "P071"
+      ],
+      "plan": ".phases/P072/PLAN.md",
+      "acceptance": ".phases/P072/ACCEPTANCE.yaml",
+      "tests": ".phases/P072/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P073",
+      "number": 73,
+      "title": "Authenticated Desktop Runner and Local Node Enrollment",
+      "stage": "Local virtual computer runtime",
+      "dependencies": [
+        "P072"
+      ],
+      "plan": ".phases/P073/PLAN.md",
+      "acceptance": ".phases/P073/ACCEPTANCE.yaml",
+      "tests": ".phases/P073/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P074",
+      "number": 74,
+      "title": "Hardware Inventory and Live CPU/RAM/Storage/GPU Capacity Detection",
+      "stage": "Local virtual computer runtime",
+      "dependencies": [
+        "P073"
+      ],
+      "plan": ".phases/P074/PLAN.md",
+      "acceptance": ".phases/P074/ACCEPTANCE.yaml",
+      "tests": ".phases/P074/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P075",
+      "number": 75,
+      "title": "Sandbox or VM Provisioning with Per-Workspace Files and Process Isolation",
+      "stage": "Local virtual computer runtime",
+      "dependencies": [
+        "P074"
+      ],
+      "plan": ".phases/P075/PLAN.md",
+      "acceptance": ".phases/P075/ACCEPTANCE.yaml",
+      "tests": ".phases/P075/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P076",
+      "number": 76,
+      "title": "Network Egress, Tool Permissions and Host Filesystem Protection",
+      "stage": "Local virtual computer runtime",
+      "dependencies": [
+        "P075"
+      ],
+      "plan": ".phases/P076/PLAN.md",
+      "acceptance": ".phases/P076/ACCEPTANCE.yaml",
+      "tests": ".phases/P076/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P077",
+      "number": 77,
+      "title": "Per-Workspace CPU/RAM/Disk/Runtime Limits",
+      "stage": "Local virtual computer runtime",
+      "dependencies": [
+        "P076"
+      ],
+      "plan": ".phases/P077/PLAN.md",
+      "acceptance": ".phases/P077/ACCEPTANCE.yaml",
+      "tests": ".phases/P077/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P078",
+      "number": 78,
+      "title": "Adaptive Workspace Count, Concurrency and Resource Reservations",
+      "stage": "Local virtual computer runtime",
+      "dependencies": [
+        "P077"
+      ],
+      "plan": ".phases/P078/PLAN.md",
+      "acceptance": ".phases/P078/ACCEPTANCE.yaml",
+      "tests": ".phases/P078/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P079",
+      "number": 79,
+      "title": "Live Virtual Desktop Streaming and Workspace Selection",
+      "stage": "Local virtual computer runtime",
+      "dependencies": [
+        "P078"
+      ],
+      "plan": ".phases/P079/PLAN.md",
+      "acceptance": ".phases/P079/ACCEPTANCE.yaml",
+      "tests": ".phases/P079/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P080",
+      "number": 80,
+      "title": "Manual Takeover, Agent Pause and Control Handoff",
+      "stage": "Local virtual computer runtime",
+      "dependencies": [
+        "P079"
+      ],
+      "plan": ".phases/P080/PLAN.md",
+      "acceptance": ".phases/P080/ACCEPTANCE.yaml",
+      "tests": ".phases/P080/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P081",
+      "number": 81,
+      "title": "Workspace Snapshot, Restore and Idle Resource Cleanup",
+      "stage": "Local virtual computer runtime",
+      "dependencies": [
+        "P080"
+      ],
+      "plan": ".phases/P081/PLAN.md",
+      "acceptance": ".phases/P081/ACCEPTANCE.yaml",
+      "tests": ".phases/P081/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P082",
+      "number": 82,
+      "title": "Crash, Cancellation and Sandbox Isolation Acceptance",
+      "stage": "Local virtual computer runtime",
+      "dependencies": [
+        "P081"
+      ],
+      "plan": ".phases/P082/PLAN.md",
+      "acceptance": ".phases/P082/ACCEPTANCE.yaml",
+      "tests": ".phases/P082/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P083",
+      "number": 83,
+      "title": "GPU Driver and Runtime Compatibility Validation",
+      "stage": "GPU as an optional execution capability",
+      "dependencies": [
+        "P082"
+      ],
+      "plan": ".phases/P083/PLAN.md",
+      "acceptance": ".phases/P083/ACCEPTANCE.yaml",
+      "tests": ".phases/P083/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P084",
+      "number": 84,
+      "title": "Local Inference and Quantized Model VRAM Budgeting",
+      "stage": "GPU as an optional execution capability",
+      "dependencies": [
+        "P083"
+      ],
+      "plan": ".phases/P084/PLAN.md",
+      "acceptance": ".phases/P084/ACCEPTANCE.yaml",
+      "tests": ".phases/P084/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P085",
+      "number": 85,
+      "title": "GPU-Eligible Task Routing and Controlled Device Access",
+      "stage": "GPU as an optional execution capability",
+      "dependencies": [
+        "P084"
+      ],
+      "plan": ".phases/P085/PLAN.md",
+      "acceptance": ".phases/P085/ACCEPTANCE.yaml",
+      "tests": ".phases/P085/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P086",
+      "number": 86,
+      "title": "GPU Scheduling, Contention Limits and CPU-Only Fallback",
+      "stage": "GPU as an optional execution capability",
+      "dependencies": [
+        "P085"
+      ],
+      "plan": ".phases/P086/PLAN.md",
+      "acceptance": ".phases/P086/ACCEPTANCE.yaml",
+      "tests": ".phases/P086/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P087",
+      "number": 87,
+      "title": "Multi-Workspace CPU/GPU Load, Stability and Thermal Verification",
+      "stage": "GPU as an optional execution capability",
+      "dependencies": [
+        "P086"
+      ],
+      "plan": ".phases/P087/PLAN.md",
+      "acceptance": ".phases/P087/ACCEPTANCE.yaml",
+      "tests": ".phases/P087/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P088",
+      "number": 88,
+      "title": "Persistent Personal Assistant Identity and Cross-Project Session Management",
+      "stage": "Personal assistant platform",
+      "dependencies": [
+        "P087"
+      ],
+      "plan": ".phases/P088/PLAN.md",
+      "acceptance": ".phases/P088/ACCEPTANCE.yaml",
+      "tests": ".phases/P088/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P089",
+      "number": 89,
+      "title": "General Task Planning and Multi-Step Tool Execution",
+      "stage": "Personal assistant platform",
+      "dependencies": [
+        "P088"
+      ],
+      "plan": ".phases/P089/PLAN.md",
+      "acceptance": ".phases/P089/ACCEPTANCE.yaml",
+      "tests": ".phases/P089/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P090",
+      "number": 90,
+      "title": "Research, Source Attribution and Evidence Capture",
+      "stage": "Personal assistant platform",
+      "dependencies": [
+        "P089"
+      ],
+      "plan": ".phases/P090/PLAN.md",
+      "acceptance": ".phases/P090/ACCEPTANCE.yaml",
+      "tests": ".phases/P090/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P091",
+      "number": 91,
+      "title": "Documents, Spreadsheets, Presentations and File Artifact Tools",
+      "stage": "Personal assistant platform",
+      "dependencies": [
+        "P090"
+      ],
+      "plan": ".phases/P091/PLAN.md",
+      "acceptance": ".phases/P091/ACCEPTANCE.yaml",
+      "tests": ".phases/P091/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P092",
+      "number": 92,
+      "title": "Scheduled Tasks, Reminders, Progress Notifications and Cancellation",
+      "stage": "Personal assistant platform",
+      "dependencies": [
+        "P091"
+      ],
+      "plan": ".phases/P092/PLAN.md",
+      "acceptance": ".phases/P092/ACCEPTANCE.yaml",
+      "tests": ".phases/P092/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P093",
+      "number": 93,
+      "title": "Personal Preferences, Explicit Memory Controls and User Corrections",
+      "stage": "Personal assistant platform",
+      "dependencies": [
+        "P092"
+      ],
+      "plan": ".phases/P093/PLAN.md",
+      "acceptance": ".phases/P093/ACCEPTANCE.yaml",
+      "tests": ".phases/P093/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P094",
+      "number": 94,
+      "title": "Personal Assistant Practical Workflow Acceptance",
+      "stage": "Personal assistant platform",
+      "dependencies": [
+        "P093"
+      ],
+      "plan": ".phases/P094/PLAN.md",
+      "acceptance": ".phases/P094/ACCEPTANCE.yaml",
+      "tests": ".phases/P094/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P095",
+      "number": 95,
+      "title": "Per-User Browser Profile and Isolated Browser Execution",
+      "stage": "Browser, email and authorized accounts",
+      "dependencies": [
+        "P094"
+      ],
+      "plan": ".phases/P095/PLAN.md",
+      "acceptance": ".phases/P095/ACCEPTANCE.yaml",
+      "tests": ".phases/P095/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P096",
+      "number": 96,
+      "title": "Browser Interaction, Downloads, Uploads and Navigation Controls",
+      "stage": "Browser, email and authorized accounts",
+      "dependencies": [
+        "P095"
+      ],
+      "plan": ".phases/P096/PLAN.md",
+      "acceptance": ".phases/P096/ACCEPTANCE.yaml",
+      "tests": ".phases/P096/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P097",
+      "number": 97,
+      "title": "Dedicated User-Provided Email Identity and Scoped Provider Connections",
+      "stage": "Browser, email and authorized accounts",
+      "dependencies": [
+        "P096"
+      ],
+      "plan": ".phases/P097/PLAN.md",
+      "acceptance": ".phases/P097/ACCEPTANCE.yaml",
+      "tests": ".phases/P097/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P098",
+      "number": 98,
+      "title": "Secure OAuth, Credential Delegation and Website Sign-In",
+      "stage": "Browser, email and authorized accounts",
+      "dependencies": [
+        "P097"
+      ],
+      "plan": ".phases/P098/PLAN.md",
+      "acceptance": ".phases/P098/ACCEPTANCE.yaml",
+      "tests": ".phases/P098/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P099",
+      "number": 99,
+      "title": "User-Approved Account Creation and Authorized Session Management",
+      "stage": "Browser, email and authorized accounts",
+      "dependencies": [
+        "P098"
+      ],
+      "plan": ".phases/P099/PLAN.md",
+      "acceptance": ".phases/P099/ACCEPTANCE.yaml",
+      "tests": ".phases/P099/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P100",
+      "number": 100,
+      "title": "MFA, CAPTCHA and Human Takeover Boundaries",
+      "stage": "Browser, email and authorized accounts",
+      "dependencies": [
+        "P099"
+      ],
+      "plan": ".phases/P100/PLAN.md",
+      "acceptance": ".phases/P100/ACCEPTANCE.yaml",
+      "tests": ".phases/P100/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P101",
+      "number": 101,
+      "title": "Draft-Review-Approve External Actions and Idempotent Submission",
+      "stage": "Browser, email and authorized accounts",
+      "dependencies": [
+        "P100"
+      ],
+      "plan": ".phases/P101/PLAN.md",
+      "acceptance": ".phases/P101/ACCEPTANCE.yaml",
+      "tests": ".phases/P101/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P102",
+      "number": 102,
+      "title": "Web/Email Prompt-Injection Defense and Sensitive Data Redaction",
+      "stage": "Browser, email and authorized accounts",
+      "dependencies": [
+        "P101"
+      ],
+      "plan": ".phases/P102/PLAN.md",
+      "acceptance": ".phases/P102/ACCEPTANCE.yaml",
+      "tests": ".phases/P102/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P103",
+      "number": 103,
+      "title": "Personal Browser and Email Account Security Acceptance",
+      "stage": "Browser, email and authorized accounts",
+      "dependencies": [
+        "P102"
+      ],
+      "plan": ".phases/P103/PLAN.md",
+      "acceptance": ".phases/P103/ACCEPTANCE.yaml",
+      "tests": ".phases/P103/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P104",
+      "number": 104,
+      "title": "Task Leases, Persistent Job State and Duplicate-Action Prevention",
+      "stage": "Durable execution and recovery",
+      "dependencies": [
+        "P103"
+      ],
+      "plan": ".phases/P104/PLAN.md",
+      "acceptance": ".phases/P104/ACCEPTANCE.yaml",
+      "tests": ".phases/P104/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P105",
+      "number": 105,
+      "title": "Model, Agent, Tool and Workspace Failure Classification",
+      "stage": "Durable execution and recovery",
+      "dependencies": [
+        "P104"
+      ],
+      "plan": ".phases/P105/PLAN.md",
+      "acceptance": ".phases/P105/ACCEPTANCE.yaml",
+      "tests": ".phases/P105/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P106",
+      "number": 106,
+      "title": "Offline Local Mode, Reconnection and Safe Resume",
+      "stage": "Durable execution and recovery",
+      "dependencies": [
+        "P105"
+      ],
+      "plan": ".phases/P106/PLAN.md",
+      "acceptance": ".phases/P106/ACCEPTANCE.yaml",
+      "tests": ".phases/P106/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P107",
+      "number": 107,
+      "title": "Bounded Retries, Timeout Policies and Cancellation Propagation",
+      "stage": "Durable execution and recovery",
+      "dependencies": [
+        "P106"
+      ],
+      "plan": ".phases/P107/PLAN.md",
+      "acceptance": ".phases/P107/ACCEPTANCE.yaml",
+      "tests": ".phases/P107/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P108",
+      "number": 108,
+      "title": "Structured Logs, Trace IDs, Health Metrics and Cost Telemetry",
+      "stage": "Durable execution and recovery",
+      "dependencies": [
+        "P107"
+      ],
+      "plan": ".phases/P108/PLAN.md",
+      "acceptance": ".phases/P108/ACCEPTANCE.yaml",
+      "tests": ".phases/P108/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P109",
+      "number": 109,
+      "title": "Encrypted Backups, Restore Drills and Crash/Fault Injection",
+      "stage": "Durable execution and recovery",
+      "dependencies": [
+        "P108"
+      ],
+      "plan": ".phases/P109/PLAN.md",
+      "acceptance": ".phases/P109/ACCEPTANCE.yaml",
+      "tests": ".phases/P109/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P110",
+      "number": 110,
+      "title": "Long-Running Task and Host-Restart Reliability Gate",
+      "stage": "Durable execution and recovery",
+      "dependencies": [
+        "P109"
+      ],
+      "plan": ".phases/P110/PLAN.md",
+      "acceptance": ".phases/P110/ACCEPTANCE.yaml",
+      "tests": ".phases/P110/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P111",
+      "number": 111,
+      "title": "Team Creation, Unique Team ID and Expiring Invitation Codes",
+      "stage": "Team onboarding and collaboration",
+      "dependencies": [
+        "P110"
+      ],
+      "plan": ".phases/P111/PLAN.md",
+      "acceptance": ".phases/P111/ACCEPTANCE.yaml",
+      "tests": ".phases/P111/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P112",
+      "number": 112,
+      "title": "Join Requests, Owner Approval and Membership Lifecycle",
+      "stage": "Team onboarding and collaboration",
+      "dependencies": [
+        "P111"
+      ],
+      "plan": ".phases/P112/PLAN.md",
+      "acceptance": ".phases/P112/ACCEPTANCE.yaml",
+      "tests": ".phases/P112/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P113",
+      "number": 113,
+      "title": "Team Roles, Per-Project Permissions and Shared .brain State",
+      "stage": "Team onboarding and collaboration",
+      "dependencies": [
+        "P112"
+      ],
+      "plan": ".phases/P113/PLAN.md",
+      "acceptance": ".phases/P113/ACCEPTANCE.yaml",
+      "tests": ".phases/P113/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P114",
+      "number": 114,
+      "title": "Separate Device Compute-Sharing Opt-In and Resource Reservations",
+      "stage": "Team onboarding and collaboration",
+      "dependencies": [
+        "P113"
+      ],
+      "plan": ".phases/P114/PLAN.md",
+      "acceptance": ".phases/P114/ACCEPTANCE.yaml",
+      "tests": ".phases/P114/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P115",
+      "number": 115,
+      "title": "Shared Progress Board, Artifacts and Authorized Workspace Visibility",
+      "stage": "Team onboarding and collaboration",
+      "dependencies": [
+        "P114"
+      ],
+      "plan": ".phases/P115/PLAN.md",
+      "acceptance": ".phases/P115/ACCEPTANCE.yaml",
+      "tests": ".phases/P115/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P116",
+      "number": 116,
+      "title": "Member and Device Revocation with Audit Trail",
+      "stage": "Team onboarding and collaboration",
+      "dependencies": [
+        "P115"
+      ],
+      "plan": ".phases/P116/PLAN.md",
+      "acceptance": ".phases/P116/ACCEPTANCE.yaml",
+      "tests": ".phases/P116/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P117",
+      "number": 117,
+      "title": "Multi-User Team Access and Tenant Isolation Acceptance",
+      "stage": "Team onboarding and collaboration",
+      "dependencies": [
+        "P116"
+      ],
+      "plan": ".phases/P117/PLAN.md",
+      "acceptance": ".phases/P117/ACCEPTANCE.yaml",
+      "tests": ".phases/P117/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P118",
+      "number": 118,
+      "title": "LAN Device Discovery and Explicit Secure Pairing",
+      "stage": "Elite networking and secure pairing",
+      "dependencies": [
+        "P117"
+      ],
+      "plan": ".phases/P118/PLAN.md",
+      "acceptance": ".phases/P118/ACCEPTANCE.yaml",
+      "tests": ".phases/P118/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P119",
+      "number": 119,
+      "title": "Device Key Identity and Authenticated Encrypted Communication",
+      "stage": "Elite networking and secure pairing",
+      "dependencies": [
+        "P118"
+      ],
+      "plan": ".phases/P119/PLAN.md",
+      "acceptance": ".phases/P119/ACCEPTANCE.yaml",
+      "tests": ".phases/P119/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P120",
+      "number": 120,
+      "title": "Same-Wi-Fi and Wired-LAN Connectivity",
+      "stage": "Elite networking and secure pairing",
+      "dependencies": [
+        "P119"
+      ],
+      "plan": ".phases/P120/PLAN.md",
+      "acceptance": ".phases/P120/ACCEPTANCE.yaml",
+      "tests": ".phases/P120/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P121",
+      "number": 121,
+      "title": "Cross-Network Encrypted Overlay, NAT Traversal and Relay Fallback",
+      "stage": "Elite networking and secure pairing",
+      "dependencies": [
+        "P120"
+      ],
+      "plan": ".phases/P121/PLAN.md",
+      "acceptance": ".phases/P121/ACCEPTANCE.yaml",
+      "tests": ".phases/P121/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P122",
+      "number": 122,
+      "title": "Network Health, Bandwidth Limits and Locality-Aware Transfer",
+      "stage": "Elite networking and secure pairing",
+      "dependencies": [
+        "P121"
+      ],
+      "plan": ".phases/P122/PLAN.md",
+      "acceptance": ".phases/P122/ACCEPTANCE.yaml",
+      "tests": ".phases/P122/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P123",
+      "number": 123,
+      "title": "Project State and Artifact Synchronization with Integrity Verification",
+      "stage": "Elite networking and secure pairing",
+      "dependencies": [
+        "P122"
+      ],
+      "plan": ".phases/P123/PLAN.md",
+      "acceptance": ".phases/P123/ACCEPTANCE.yaml",
+      "tests": ".phases/P123/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P124",
+      "number": 124,
+      "title": "Disconnect, Rejoin, Revocation and Network Security Acceptance",
+      "stage": "Elite networking and secure pairing",
+      "dependencies": [
+        "P123"
+      ],
+      "plan": ".phases/P124/PLAN.md",
+      "acceptance": ".phases/P124/ACCEPTANCE.yaml",
+      "tests": ".phases/P124/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P125",
+      "number": 125,
+      "title": "Team Node Capability Registry and Capacity Heartbeats",
+      "stage": "Elite distributed compute scheduler",
+      "dependencies": [
+        "P124"
+      ],
+      "plan": ".phases/P125/PLAN.md",
+      "acceptance": ".phases/P125/ACCEPTANCE.yaml",
+      "tests": ".phases/P125/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P126",
+      "number": 126,
+      "title": "Adaptive Workspace Scaling and Owner Workload Protection",
+      "stage": "Elite distributed compute scheduler",
+      "dependencies": [
+        "P125"
+      ],
+      "plan": ".phases/P126/PLAN.md",
+      "acceptance": ".phases/P126/ACCEPTANCE.yaml",
+      "tests": ".phases/P126/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P127",
+      "number": 127,
+      "title": "CPU/GPU/VRAM/RAM-Aware Job Placement",
+      "stage": "Elite distributed compute scheduler",
+      "dependencies": [
+        "P126"
+      ],
+      "plan": ".phases/P127/PLAN.md",
+      "acceptance": ".phases/P127/ACCEPTANCE.yaml",
+      "tests": ".phases/P127/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P128",
+      "number": 128,
+      "title": "Workload Compatibility, Data Locality and Fairness Policies",
+      "stage": "Elite distributed compute scheduler",
+      "dependencies": [
+        "P127"
+      ],
+      "plan": ".phases/P128/PLAN.md",
+      "acceptance": ".phases/P128/ACCEPTANCE.yaml",
+      "tests": ".phases/P128/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P129",
+      "number": 129,
+      "title": "Dependency-Aware Multi-Node Worker Execution",
+      "stage": "Elite distributed compute scheduler",
+      "dependencies": [
+        "P128"
+      ],
+      "plan": ".phases/P129/PLAN.md",
+      "acceptance": ".phases/P129/ACCEPTANCE.yaml",
+      "tests": ".phases/P129/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P130",
+      "number": 130,
+      "title": "Checkpoint Transfer and Compatible Task Reassignment Across Nodes",
+      "stage": "Elite distributed compute scheduler",
+      "dependencies": [
+        "P129"
+      ],
+      "plan": ".phases/P130/PLAN.md",
+      "acceptance": ".phases/P130/ACCEPTANCE.yaml",
+      "tests": ".phases/P130/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P131",
+      "number": 131,
+      "title": "Distributed Virtual Workspace Viewer and Authorized Manual Takeover",
+      "stage": "Elite distributed compute scheduler",
+      "dependencies": [
+        "P130"
+      ],
+      "plan": ".phases/P131/PLAN.md",
+      "acceptance": ".phases/P131/ACCEPTANCE.yaml",
+      "tests": ".phases/P131/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P132",
+      "number": 132,
+      "title": "Graceful Node Pause, Resource Reclaim and Failure Recovery",
+      "stage": "Elite distributed compute scheduler",
+      "dependencies": [
+        "P131"
+      ],
+      "plan": ".phases/P132/PLAN.md",
+      "acceptance": ".phases/P132/ACCEPTANCE.yaml",
+      "tests": ".phases/P132/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P133",
+      "number": 133,
+      "title": "Cross-Node Finalizer and Integrated Product Verification",
+      "stage": "Elite distributed compute scheduler",
+      "dependencies": [
+        "P132"
+      ],
+      "plan": ".phases/P133/PLAN.md",
+      "acceptance": ".phases/P133/ACCEPTANCE.yaml",
+      "tests": ".phases/P133/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P134",
+      "number": 134,
+      "title": "Five-Device Elite Team Pilot: Mixed Hardware and Network Conditions",
+      "stage": "Elite distributed compute scheduler",
+      "dependencies": [
+        "P133"
+      ],
+      "plan": ".phases/P134/PLAN.md",
+      "acceptance": ".phases/P134/ACCEPTANCE.yaml",
+      "tests": ".phases/P134/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P135",
+      "number": 135,
+      "title": "Critical Path and Live Integration Radar",
+      "stage": "Hackathon-focused .brain extensions",
+      "dependencies": [
+        "P134"
+      ],
+      "plan": ".phases/P135/PLAN.md",
+      "acceptance": ".phases/P135/ACCEPTANCE.yaml",
+      "tests": ".phases/P135/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P136",
+      "number": 136,
+      "title": "Judging Criteria, Problem Statement and Impact Traceability",
+      "stage": "Hackathon-focused .brain extensions",
+      "dependencies": [
+        "P135"
+      ],
+      "plan": ".phases/P136/PLAN.md",
+      "acceptance": ".phases/P136/ACCEPTANCE.yaml",
+      "tests": ".phases/P136/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P137",
+      "number": 137,
+      "title": "Judge Mode, Adversarial Q&A and Demo Rehearsal",
+      "stage": "Hackathon-focused .brain extensions",
+      "dependencies": [
+        "P136"
+      ],
+      "plan": ".phases/P137/PLAN.md",
+      "acceptance": ".phases/P137/ACCEPTANCE.yaml",
+      "tests": ".phases/P137/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P138",
+      "number": 138,
+      "title": "Evidence Vault, Reproducible Demo Bundle and Presentation Handoff",
+      "stage": "Hackathon-focused .brain extensions",
+      "dependencies": [
+        "P137"
+      ],
+      "plan": ".phases/P138/PLAN.md",
+      "acceptance": ".phases/P138/ACCEPTANCE.yaml",
+      "tests": ".phases/P138/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P139",
+      "number": 139,
+      "title": "Time-Boxed Hackathon Team Simulation and Acceptance",
+      "stage": "Hackathon-focused .brain extensions",
+      "dependencies": [
+        "P138"
+      ],
+      "plan": ".phases/P139/PLAN.md",
+      "acceptance": ".phases/P139/ACCEPTANCE.yaml",
+      "tests": ".phases/P139/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P140",
+      "number": 140,
+      "title": "Full Threat Model Reassessment Across Desktop, Models and Mesh",
+      "stage": "Security and independent assurance",
+      "dependencies": [
+        "P139"
+      ],
+      "plan": ".phases/P140/PLAN.md",
+      "acceptance": ".phases/P140/ACCEPTANCE.yaml",
+      "tests": ".phases/P140/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P141",
+      "number": 141,
+      "title": "Host Sandbox, Network and Workspace Isolation Adversarial Tests",
+      "stage": "Security and independent assurance",
+      "dependencies": [
+        "P140"
+      ],
+      "plan": ".phases/P141/PLAN.md",
+      "acceptance": ".phases/P141/ACCEPTANCE.yaml",
+      "tests": ".phases/P141/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P142",
+      "number": 142,
+      "title": "Credential, Browser Session and Cross-Tenant Exposure Tests",
+      "stage": "Security and independent assurance",
+      "dependencies": [
+        "P141"
+      ],
+      "plan": ".phases/P142/PLAN.md",
+      "acceptance": ".phases/P142/ACCEPTANCE.yaml",
+      "tests": ".phases/P142/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P143",
+      "number": 143,
+      "title": "External Action Approval, Privilege Escalation and Recovery Tests",
+      "stage": "Security and independent assurance",
+      "dependencies": [
+        "P142"
+      ],
+      "plan": ".phases/P143/PLAN.md",
+      "acceptance": ".phases/P143/ACCEPTANCE.yaml",
+      "tests": ".phases/P143/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P144",
+      "number": 144,
+      "title": "Supply Chain Audit, SBOM, Signed Artifacts and License Review",
+      "stage": "Security and independent assurance",
+      "dependencies": [
+        "P143"
+      ],
+      "plan": ".phases/P144/PLAN.md",
+      "acceptance": ".phases/P144/ACCEPTANCE.yaml",
+      "tests": ".phases/P144/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P145",
+      "number": 145,
+      "title": "Privacy, Data Retention, Provider Terms and Consent Review",
+      "stage": "Security and independent assurance",
+      "dependencies": [
+        "P144"
+      ],
+      "plan": ".phases/P145/PLAN.md",
+      "acceptance": ".phases/P145/ACCEPTANCE.yaml",
+      "tests": ".phases/P145/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P146",
+      "number": 146,
+      "title": "Incident Response, Emergency Stop and Restore Drill",
+      "stage": "Security and independent assurance",
+      "dependencies": [
+        "P145"
+      ],
+      "plan": ".phases/P146/PLAN.md",
+      "acceptance": ".phases/P146/ACCEPTANCE.yaml",
+      "tests": ".phases/P146/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P147",
+      "number": 147,
+      "title": "Independent Security and Architecture Review",
+      "stage": "Security and independent assurance",
+      "dependencies": [
+        "P146"
+      ],
+      "plan": ".phases/P147/PLAN.md",
+      "acceptance": ".phases/P147/ACCEPTANCE.yaml",
+      "tests": ".phases/P147/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P148",
+      "number": 148,
+      "title": "Performance and Resource Optimization Across Supported Hardware",
+      "stage": "Elite release engineering and readiness",
+      "dependencies": [
+        "P147"
+      ],
+      "plan": ".phases/P148/PLAN.md",
+      "acceptance": ".phases/P148/ACCEPTANCE.yaml",
+      "tests": ".phases/P148/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P149",
+      "number": 149,
+      "title": "Token, Request, Latency and Cost-per-Completed-Task Evaluation",
+      "stage": "Elite release engineering and readiness",
+      "dependencies": [
+        "P148"
+      ],
+      "plan": ".phases/P149/PLAN.md",
+      "acceptance": ".phases/P149/ACCEPTANCE.yaml",
+      "tests": ".phases/P149/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P150",
+      "number": 150,
+      "title": "Cross-Network Reliability and Multi-Workspace Stress Tests",
+      "stage": "Elite release engineering and readiness",
+      "dependencies": [
+        "P149"
+      ],
+      "plan": ".phases/P150/PLAN.md",
+      "acceptance": ".phases/P150/ACCEPTANCE.yaml",
+      "tests": ".phases/P150/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P151",
+      "number": 151,
+      "title": "Accessibility, Usability and Owner/Teammate Pilot Feedback",
+      "stage": "Elite release engineering and readiness",
+      "dependencies": [
+        "P150"
+      ],
+      "plan": ".phases/P151/PLAN.md",
+      "acceptance": ".phases/P151/ACCEPTANCE.yaml",
+      "tests": ".phases/P151/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P152",
+      "number": 152,
+      "title": "Signed Desktop Installer and Secure Auto-Update/Rollback",
+      "stage": "Elite release engineering and readiness",
+      "dependencies": [
+        "P151"
+      ],
+      "plan": ".phases/P152/PLAN.md",
+      "acceptance": ".phases/P152/ACCEPTANCE.yaml",
+      "tests": ".phases/P152/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P153",
+      "number": 153,
+      "title": "Clean Installation, Schema Migration and Version Compatibility",
+      "stage": "Elite release engineering and readiness",
+      "dependencies": [
+        "P152"
+      ],
+      "plan": ".phases/P153/PLAN.md",
+      "acceptance": ".phases/P153/ACCEPTANCE.yaml",
+      "tests": ".phases/P153/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P154",
+      "number": 154,
+      "title": "User Documentation, Operational Runbooks and Support Workflow",
+      "stage": "Elite release engineering and readiness",
+      "dependencies": [
+        "P153"
+      ],
+      "plan": ".phases/P154/PLAN.md",
+      "acceptance": ".phases/P154/ACCEPTANCE.yaml",
+      "tests": ".phases/P154/TESTS.json",
+      "requires_independent_review": false
+    },
+    {
+      "id": "P155",
+      "number": 155,
+      "title": "Release Candidate Full Acceptance Matrix and Independent Go-No-Go",
+      "stage": "Elite release engineering and readiness",
+      "dependencies": [
+        "P154"
+      ],
+      "plan": ".phases/P155/PLAN.md",
+      "acceptance": ".phases/P155/ACCEPTANCE.yaml",
+      "tests": ".phases/P155/TESTS.json",
+      "requires_independent_review": true
+    },
+    {
+      "id": "P156",
+      "number": 156,
+      "title": "Controlled Operyn Elite Release and Post-Launch Monitoring",
+      "stage": "Elite release engineering and readiness",
+      "dependencies": [
+        "P155"
+      ],
+      "plan": ".phases/P156/PLAN.md",
+      "acceptance": ".phases/P156/ACCEPTANCE.yaml",
+      "tests": ".phases/P156/TESTS.json",
+      "requires_independent_review": true
+    }
+  ]
+}

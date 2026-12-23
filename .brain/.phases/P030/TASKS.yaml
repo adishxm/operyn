@@ -1,0 +1,36 @@
+{
+  "phase": "P030",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P030-W1",
+      "role": "planner",
+      "objective": "Scope Decision Ledger and User Preference Memory",
+      "requires": []
+    },
+    {
+      "id": "P030-W2",
+      "role": "implementation",
+      "objective": "Persist decisions and approved preference memory with provenance",
+      "requires": [
+        "P030-W1"
+      ]
+    },
+    {
+      "id": "P030-W3",
+      "role": "verifier",
+      "objective": "Record user decision, supersede and query history; no cross-user memory",
+      "requires": [
+        "P030-W2"
+      ]
+    },
+    {
+      "id": "P030-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P030-W3"
+      ]
+    }
+  ]
+}

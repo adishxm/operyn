@@ -1,0 +1,36 @@
+{
+  "phase": "P124",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P124-W1",
+      "role": "planner",
+      "objective": "Scope Disconnect, Rejoin, Revocation and Network Security Acceptance",
+      "requires": []
+    },
+    {
+      "id": "P124-W2",
+      "role": "implementation",
+      "objective": "Verify disconnect,rejoin, revoke and transport security",
+      "requires": [
+        "P124-W1"
+      ]
+    },
+    {
+      "id": "P124-W3",
+      "role": "verifier",
+      "objective": "Reconnect valid node; reject revoked/unknown node and replay; verify artifact integrity",
+      "requires": [
+        "P124-W2"
+      ]
+    },
+    {
+      "id": "P124-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P124-W3"
+      ]
+    }
+  ]
+}

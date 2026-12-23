@@ -1,0 +1,36 @@
+{
+  "phase": "P020",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P020-W1",
+      "role": "planner",
+      "objective": "Scope User and Device Identity, Assistant Profiles and Session Lifecycle",
+      "requires": []
+    },
+    {
+      "id": "P020-W2",
+      "role": "implementation",
+      "objective": "Define local user, device ID, assistant profile and session expiry/revocation",
+      "requires": [
+        "P020-W1"
+      ]
+    },
+    {
+      "id": "P020-W3",
+      "role": "verifier",
+      "objective": "Create two identities, expire and revoke sessions, reject replay and role escalation",
+      "requires": [
+        "P020-W2"
+      ]
+    },
+    {
+      "id": "P020-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P020-W3"
+      ]
+    }
+  ]
+}

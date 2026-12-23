@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P134",
+  "criteria": [
+    {
+      "id": "P134-A1",
+      "description": "Measured pilot report, fairness, cost, reliability and no-go gaps; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P134-A2",
+      "description": "Run live consented or clearly labeled simulated nodes first; real five-device acceptance only when available"
+    },
+    {
+      "id": "P134-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P134-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": true
+}

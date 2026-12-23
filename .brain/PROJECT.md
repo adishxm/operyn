@@ -1,0 +1,4 @@
+# Operyn Elite
+Founder: **Aditya Kumar Sharma**. Historical name: Forge; reported prototype not independently audited. Intended Git remote: https://github.com/adishxm/operyn (existence, access and visibility must be verified; never assume authorization).
+Desktop-first Windows-first software. Local-first, cloud optional. No separate mandatory web app. UI technologies may be reused inside desktop shell. Baseline hardware user reports: Baymax Intel Core i5, 16 GB DDR5, RTX 4050 6 GB VRAM, 512 GB SSD. Measure real capacity; GPU accelerates compatible workloads, not an independent general-purpose OS.
+Core vision: personal user-owned assistant, autonomous software building, continuous context, replaceable models, scoped parallel workers, verified integration, opt-in team compute mesh. Initial release can progress in validated increments; Elite is the complete roadmap, not an MVP promise.

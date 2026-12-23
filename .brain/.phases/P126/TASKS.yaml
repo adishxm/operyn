@@ -1,0 +1,36 @@
+{
+  "phase": "P126",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P126-W1",
+      "role": "planner",
+      "objective": "Scope Adaptive Workspace Scaling and Owner Workload Protection",
+      "requires": []
+    },
+    {
+      "id": "P126-W2",
+      "role": "implementation",
+      "objective": "Scale workspace count and protect owner CPU/RAM/GPU reserves",
+      "requires": [
+        "P126-W1"
+      ]
+    },
+    {
+      "id": "P126-W3",
+      "role": "verifier",
+      "objective": "Increase/decrease simulated load; pause/queue work without exceeding owner limits",
+      "requires": [
+        "P126-W2"
+      ]
+    },
+    {
+      "id": "P126-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P126-W3"
+      ]
+    }
+  ]
+}

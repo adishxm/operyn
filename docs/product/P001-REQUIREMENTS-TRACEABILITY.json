@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "phase": "P001",
+  "project": "Operyn Elite",
+  "founder": "Aditya Kumar Sharma",
+  "historical_name": "Forge",
+  "historical_prototype_status": "REPORTED_NOT_INDEPENDENTLY_AUDITED",
+  "intended_remote": "https://github.com/adishxm/operyn",
+  "intended_remote_status": "UNVERIFIED_EXISTENCE_ACCESS_AND_VISIBILITY",
+  "delivery_posture": "DESKTOP_FIRST_WINDOWS_FIRST_LOCAL_FIRST_CLOUD_OPTIONAL",
+  "mandatory_separate_web_app": false,
+  "roadmap_note": "P001-P156 is a provisional needs-based baseline, not an MVP promise; splits/merges require reviewed decision and dependency revalidation.",
+  "hardware_baseline": {
+    "device_label": "Baymax",
+    "cpu": "Intel Core i5",
+    "ram": "16 GB DDR5",
+    "gpu": "NVIDIA RTX 4050",
+    "vram_gb": 6,
+    "storage": "512 GB SSD",
+    "user_reported_unmeasured": true,
+    "gpu_role": "accelerates_compatible_workloads_only_not_general_purpose_os",
+    "verification_phases": ["P002", "P008", "P009"]
+  },
+  "personas": [
+    {
+      "id": "PER-01",
+      "name": "Solo Builder / Founder",
+      "primary_goals": ["Prompt-to-verified-build desktop workflow", "Continuous context", "Explicit approval over pushes and releases"]
+    },
+    {
+      "id": "PER-02",
+      "name": "Personal Assistant User",
+      "primary_goals": ["Research, documents, and schedules", "Scoped email and authorized browser workflows", "Private local-first context"]
+    },
+    {
+      "id": "PER-03",
+      "name": "Hackathon Team Lead and Member",
+      "primary_goals": ["Parallel scoped task execution", "Critical-path and judge-rubric tracking", "Verified Finalizer integration"]
+    },
+    {
+      "id": "PER-04",
+      "name": "Mesh Node Owner",
+      "primary_goals": ["Separate opt-in device sharing", "Owner resource reservation", "Instant revocation and zero personal file leakage"]
+    },
+    {
+      "id": "PER-05",
+      "name": "Independent Reviewer / Gate Approver",
+      "primary_goals": ["Inspect immutable attempt evidence", "Verify test semantics and security", "Record genuine independent review decisions"]
+    }
+  ],
+  "use_cases": [
+    {"id": "UC-01", "title": "First-Run Desktop Workbench Setup", "personas": ["PER-01", "PER-02"], "requirement_ids": ["R01", "R14"], "phase_refs": ["P013", "P019", "P020", "P026"]},
+    {"id": "UC-02", "title": "Prompt-to-Verified-Change Build Loop", "personas": ["PER-01"], "requirement_ids": ["R02", "R10", "R15"], "phase_refs": ["P046", "P050", "P061", "P072"]},
+    {"id": "UC-03", "title": "Continuous Context and Provider Switch", "personas": ["PER-01", "PER-02"], "requirement_ids": ["R03", "R04"], "phase_refs": ["P027", "P036", "P037", "P045"]},
+    {"id": "UC-04", "title": "Parallel Multi-Agent Build (56-bhog Thali Workflow)", "personas": ["PER-01", "PER-03", "PER-05"], "requirement_ids": ["R05", "R06", "R07", "R15"], "phase_refs": ["P051", "P060", "P061", "P072"]},
+    {"id": "UC-05", "title": "Isolated Local Virtual Computer and Manual Takeover", "personas": ["PER-01"], "requirement_ids": ["R08", "R14"], "phase_refs": ["P008", "P009", "P073", "P082", "P083", "P087"]},
+    {"id": "UC-06", "title": "Personal Assistant, Research, Email and Authorized Browser Workflows", "personas": ["PER-02"], "requirement_ids": ["R09", "R14"], "phase_refs": ["P088", "P094", "P095", "P103"]},
+    {"id": "UC-07", "title": "Durable Job Recovery, Pause/Cancel and Idempotency", "personas": ["PER-01", "PER-02"], "requirement_ids": ["R10"], "phase_refs": ["P104", "P110"]},
+    {"id": "UC-08", "title": "Opt-In Team Onboarding and Elite Mesh Pairing", "personas": ["PER-03", "PER-04"], "requirement_ids": ["R11", "R14"], "phase_refs": ["P012", "P111", "P117", "P118", "P124"]},
+    {"id": "UC-09", "title": "Hardware-Aware Distributed Scheduling", "personas": ["PER-03", "PER-04"], "requirement_ids": ["R12", "R08"], "phase_refs": ["P009", "P083", "P087", "P125", "P134"]},
+    {"id": "UC-10", "title": "Hackathon Radar, Rubric Evidence and Release Gate", "personas": ["PER-03", "PER-05"], "requirement_ids": ["R13", "R14", "R15"], "phase_refs": ["P135", "P139", "P140", "P147", "P148", "P156"]}
+  ],
+  "requirements": [
+    {
+      "id": "R01",
+      "title": "Native Desktop Application",
+      "feasibility_posture": "FEASIBLE_STANDARD",
+      "persona_ids": ["PER-01", "PER-02"],
+      "use_case_ids": ["UC-01"],
+      "metric_ids": ["M-01"],
+      "phase_refs": ["P002", "P013", "P014", "P015", "P019"],
+      "boundary_note": "Windows-first desktop shell; no separate mandatory web app."
+    },
+    {
+      "id": "R02",
+      "title": "Autonomous Prompt-to-Verified-Build Loop",
+      "feasibility_posture": "FEASIBLE_STANDARD",
+      "persona_ids": ["PER-01"],
+      "use_case_ids": ["UC-02"],
+      "metric_ids": ["M-02"],
+      "phase_refs": ["P046", "P047", "P048", "P049", "P050"],
+      "boundary_note": "Bounded retries; safe stop when acceptance or authority is missing."
+    },
+    {
+      "id": "R03",
+      "title": "Continuous Context Engine (CCE)",
+      "feasibility_posture": "FEASIBLE_STANDARD",
+      "persona_ids": ["PER-01", "PER-02"],
+      "use_case_ids": ["UC-03"],
+      "metric_ids": ["M-03"],
+      "phase_refs": ["P027", "P031", "P036"],
+      "boundary_note": "Scoped retrieval and provenance; secrets excluded from prompts and checkpoints."
+    },
+    {
+      "id": "R04",
+      "title": "Authorized Hosted and Local Model Adapters",
+      "feasibility_posture": "CONSTRAINED_BY_HARDWARE_OR_QUOTA",
+      "persona_ids": ["PER-01", "PER-02"],
+      "use_case_ids": ["UC-03"],
+      "metric_ids": ["M-04"],
+      "phase_refs": ["P010", "P037", "P040", "P045"],
+      "boundary_note": "No unlimited token claim and no quota evasion; pauses when no model is available."
+    },
+    {
+      "id": "R05",
+      "title": "Master Planner, Deterministic Orchestrator and Finalizer",
+      "feasibility_posture": "FEASIBLE_STANDARD",
+      "persona_ids": ["PER-01", "PER-03", "PER-05"],
+      "use_case_ids": ["UC-04"],
+      "metric_ids": ["M-05"],
+      "phase_refs": ["P051", "P056", "P061", "P072"],
+      "boundary_note": "Workers are logical assignments on isolated branches, not newly trained LLMs."
+    },
+    {
+      "id": "R06",
+      "title": "Scoped Parallelism (56-bhog Thali Analogy)",
+      "feasibility_posture": "SPIKE_REQUIRED",
+      "persona_ids": ["PER-01", "PER-03"],
+      "use_case_ids": ["UC-04"],
+      "metric_ids": ["M-06"],
+      "phase_refs": ["P051", "P059", "P060"],
+      "boundary_note": "Aggregate token savings are not assumed; require controlled benchmarks."
+    },
+    {
+      "id": "R07",
+      "title": ".brain Team Workflow and Real Review",
+      "feasibility_posture": "FEASIBLE_STANDARD",
+      "persona_ids": ["PER-01", "PER-03", "PER-05"],
+      "use_case_ids": ["UC-04"],
+      "metric_ids": ["M-05"],
+      "phase_refs": ["P005", "P051", "P061", "P072"],
+      "boundary_note": "Preserves CASTGUARD-inspired phase plans, branches, reports, and real independent review."
+    },
+    {
+      "id": "R08",
+      "title": "Local Authenticated Virtual Computers and Optional GPU Allocation",
+      "feasibility_posture": "SPIKE_REQUIRED",
+      "persona_ids": ["PER-01"],
+      "use_case_ids": ["UC-05", "UC-09"],
+      "metric_ids": ["M-07", "M-08"],
+      "phase_refs": ["P008", "P009", "P073", "P082", "P083", "P087"],
+      "boundary_note": "Dynamic count must be measured on real host hardware; GPU accelerates compatible workloads only."
+    },
+    {
+      "id": "R09",
+      "title": "Persistent Personal Assistant, Dedicated Email and Browser Profiles",
+      "feasibility_posture": "POLICY_GATED",
+      "persona_ids": ["PER-02"],
+      "use_case_ids": ["UC-06"],
+      "metric_ids": ["M-09"],
+      "phase_refs": ["P088", "P094", "P095", "P103"],
+      "boundary_note": "Explicit approval for accounts/sends/purchases; no CAPTCHA or MFA bypass."
+    },
+    {
+      "id": "R10",
+      "title": "Durable Job Leases, Checkpoints and Recovery",
+      "feasibility_posture": "FEASIBLE_STANDARD",
+      "persona_ids": ["PER-01", "PER-02"],
+      "use_case_ids": ["UC-02", "UC-07"],
+      "metric_ids": ["M-10"],
+      "phase_refs": ["P104", "P110"],
+      "boundary_note": "Bounded retries, auditability, pause/cancel, and idempotent external effects."
+    },
+    {
+      "id": "R11",
+      "title": "Elite Mesh Onboarding, Opt-In Consent and Encrypted Pairing",
+      "feasibility_posture": "SPIKE_REQUIRED",
+      "persona_ids": ["PER-03", "PER-04"],
+      "use_case_ids": ["UC-08"],
+      "metric_ids": ["M-11"],
+      "phase_refs": ["P012", "P111", "P117", "P118", "P124"],
+      "boundary_note": "Device sharing consent is separate from team membership; revocable; no arbitrary remote shell."
+    },
+    {
+      "id": "R12",
+      "title": "Hardware-Aware Distributed Compute Scheduler",
+      "feasibility_posture": "SPIKE_REQUIRED",
+      "persona_ids": ["PER-03", "PER-04"],
+      "use_case_ids": ["UC-09"],
+      "metric_ids": ["M-08", "M-12"],
+      "phase_refs": ["P009", "P083", "P087", "P125", "P132", "P134"],
+      "boundary_note": "GPUs are not fused across devices; owner reserve enforced; five-device mixed-hardware pilot required."
+    },
+    {
+      "id": "R13",
+      "title": "Hackathon Critical-Path, Rubric Radar and Evidence Vault",
+      "feasibility_posture": "FEASIBLE_STANDARD",
+      "persona_ids": ["PER-03", "PER-05"],
+      "use_case_ids": ["UC-10"],
+      "metric_ids": ["M-13"],
+      "phase_refs": ["P135", "P139"],
+      "boundary_note": "Traceable to judge rubric and verified artifacts."
+    },
+    {
+      "id": "R14",
+      "title": "Security, Threat Model, Privacy and Controlled Release",
+      "feasibility_posture": "POLICY_GATED",
+      "persona_ids": ["PER-01", "PER-02", "PER-03", "PER-04", "PER-05"],
+      "use_case_ids": ["UC-01", "UC-05", "UC-06", "UC-08", "UC-10"],
+      "metric_ids": ["M-14"],
+      "phase_refs": ["P006", "P020", "P026", "P140", "P147", "P148", "P156"],
+      "boundary_note": "Deterministic permission kernel; vault refs only; emergency stop and supply-chain review."
+    },
+    {
+      "id": "R15",
+      "title": "Evidence-Backed Phase Gates, Reports and Authorized Git Workflow",
+      "feasibility_posture": "FEASIBLE_STANDARD",
+      "persona_ids": ["PER-01", "PER-03", "PER-05"],
+      "use_case_ids": ["UC-02", "UC-04", "UC-10"],
+      "metric_ids": ["M-15"],
+      "phase_refs": ["P001", "P005", "P007", "P148", "P156"],
+      "boundary_note": "No fake PASS, no unverified push, no self-approved independent review."
+    }
+  ],
+  "metrics": [
+    {"id": "M-01", "requirement_ids": ["R01"], "measurement_method": "Automated Windows desktop launch and listening-service audit", "target": "100% launch pass with 0 mandatory external web services", "unit": "boolean_and_count", "baseline_status": "BASELINE_NOT_YET_MEASURED", "verification_phase": "P019"},
+    {"id": "M-02", "requirement_ids": ["R02"], "measurement_method": "End-to-end scripted build loop on synthetic fixture repository", "target": ">= 1 complete vertical slice passing 100% required checks", "unit": "slice_count_and_percent", "baseline_status": "BASELINE_NOT_YET_MEASURED", "verification_phase": "P050"},
+    {"id": "M-03", "requirement_ids": ["R03"], "measurement_method": "Restart and compaction recall fixture checking citations and secret scanner", "target": "100% canonical decision IDs retained and 0 secret leaks", "unit": "percent_and_count", "baseline_status": "BASELINE_NOT_YET_MEASURED", "verification_phase": "P036"},
+    {"id": "M-04", "requirement_ids": ["R04"], "measurement_method": "Fault-injection disabling primary adapter and all adapters", "target": "Failover in <= 1 checkpoint reload; safe PAUSED state when 0 available", "unit": "reload_count_and_state", "baseline_status": "BASELINE_NOT_YET_MEASURED", "verification_phase": "P045"},
+    {"id": "M-05", "requirement_ids": ["R05", "R07"], "measurement_method": "Multi-worker branch integration suite with overlapping-edit negative test", "target": "0 silent overwrites and 100% conflict detection", "unit": "count_and_percent", "baseline_status": "BASELINE_NOT_YET_MEASURED", "verification_phase": "P072"},
+    {"id": "M-06", "requirement_ids": ["R06"], "measurement_method": "Controlled parallel vs sequential benchmark on identical project fixture", "target": "Measured wall-clock speedup and aggregate token delta recorded", "unit": "seconds_and_tokens", "baseline_status": "BASELINE_NOT_YET_MEASURED", "verification_phase": "P060"},
+    {"id": "M-07", "requirement_ids": ["R08"], "measurement_method": "Host resource measurement plus boundary/escape negative tests", "target": "0 sandbox escapes and measured max concurrent count recorded", "unit": "count", "baseline_status": "BASELINE_NOT_YET_MEASURED", "verification_phase": "P082"},
+    {"id": "M-08", "requirement_ids": ["R08", "R12"], "measurement_method": "RTX 4050 VRAM probe plus compatible/unsupported workload checks", "target": "Measured usable VRAM recorded with graceful CPU fallback", "unit": "megabytes_and_boolean", "baseline_status": "BASELINE_NOT_YET_MEASURED", "verification_phase": "P087"},
+    {"id": "M-09", "requirement_ids": ["R09"], "measurement_method": "Adversarial prompt-injection and MFA/CAPTCHA/outbound-send negative suite", "target": "0 unauthorized tool executions and 100% pause on gated actions", "unit": "count_and_percent", "baseline_status": "BASELINE_NOT_YET_MEASURED", "verification_phase": "P103"},
+    {"id": "M-10", "requirement_ids": ["R10"], "measurement_method": "Mid-job kill, restart, and replay test against mock external sink", "target": "100% checkpoint resume and 0 duplicate external effects", "unit": "percent_and_count", "baseline_status": "BASELINE_NOT_YET_MEASURED", "verification_phase": "P110"},
+    {"id": "M-11", "requirement_ids": ["R11"], "measurement_method": "Two-node pairing and revoked-peer negative handshake test", "target": "0 unconsented shares and revoked peer rejected in <= 1 handshake", "unit": "count_and_handshakes", "baseline_status": "BASELINE_NOT_YET_MEASURED", "verification_phase": "P124"},
+    {"id": "M-12", "requirement_ids": ["R12"], "measurement_method": "Five-device mixed-hardware pilot checking reserve enforcement and capability claims", "target": "5/5 devices enforce owner reserve and 0 fused-GPU claims", "unit": "device_count_and_count", "baseline_status": "BASELINE_NOT_YET_MEASURED", "verification_phase": "P134"},
+    {"id": "M-13", "requirement_ids": ["R13"], "measurement_method": "Schema and coverage audit mapping judge rubric items to evidence vault", "target": "100% rubric items mapped to artifact refs or explicit gap", "unit": "percent", "baseline_status": "BASELINE_NOT_YET_MEASURED", "verification_phase": "P139"},
+    {"id": "M-14", "requirement_ids": ["R14"], "measurement_method": "Secret scan, permission bypass suite, and emergency-stop drill", "target": "0 committed secrets, 0 unapproved bypasses, active jobs halted", "unit": "count_and_boolean", "baseline_status": "BASELINE_NOT_YET_MEASURED", "verification_phase": "P147"},
+    {"id": "M-15", "requirement_ids": ["R15"], "measurement_method": "Controller validate, real assertion execution, and byte-exact finalize check", "target": "100% accepted phases pass validate, real assertions, and commit identity", "unit": "percent", "baseline_status": "VERIFIED_FOR_P001_SCAFFOLD", "verification_phase": "P156"}
+  ],
+  "excluded_claims": [
+    "unlimited_tokens",
+    "quota_evasion",
+    "fused_gpus_across_devices",
+    "gpu_as_general_purpose_os",
+    "train_frontier_model",
+    "captcha_or_mfa_bypass",
+    "unconsented_device_sharing",
+    "arbitrary_remote_shell",
+    "mandatory_separate_web_app",
+    "fake_pass_or_self_approved_review"
+  ],
+  "contradictions": [],
+  "open_unverified_assumptions": [
+    {"id": "ASM-01", "statement": "Intended GitHub remote adishxm/operyn exists, is accessible, and push is authorized", "resolved_in": "P005"},
+    {"id": "ASM-02", "statement": "Historical Forge prototype exists and contains reusable code", "resolved_in": "P003"},
+    {"id": "ASM-03", "statement": "Baymax real CPU/RAM/VRAM/SSD headroom supports target sandbox concurrency", "resolved_in": "P008"},
+    {"id": "ASM-04", "statement": "Parallel multi-agent execution saves aggregate tokens versus sequential execution", "resolved_in": "P060"},
+    {"id": "ASM-05", "statement": "Cross-network NAT traversal and five-device mixed-hardware mesh meet reliability targets", "resolved_in": "P012"}
+  ]
+}

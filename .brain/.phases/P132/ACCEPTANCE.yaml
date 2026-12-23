@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P132",
+  "criteria": [
+    {
+      "id": "P132-A1",
+      "description": "Drain protocol, cancellation and resource reclaim; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P132-A2",
+      "description": "Owner disables sharing mid-job; safe checkpoint/stop, no orphan processes; scheduler reroutes"
+    },
+    {
+      "id": "P132-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P132-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

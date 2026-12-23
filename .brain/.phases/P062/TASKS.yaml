@@ -1,0 +1,36 @@
+{
+  "phase": "P062",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P062-W1",
+      "role": "planner",
+      "objective": "Scope Language/Framework Discovery and Project Scaffold Tools",
+      "requires": []
+    },
+    {
+      "id": "P062-W2",
+      "role": "implementation",
+      "objective": "Detect stack and create framework scaffold from approved templates",
+      "requires": [
+        "P062-W1"
+      ]
+    },
+    {
+      "id": "P062-W3",
+      "role": "verifier",
+      "objective": "Recognize sample repo, build generated minimal projects; avoid untrusted arbitrary install",
+      "requires": [
+        "P062-W2"
+      ]
+    },
+    {
+      "id": "P062-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P062-W3"
+      ]
+    }
+  ]
+}

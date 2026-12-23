@@ -1,0 +1,36 @@
+{
+  "phase": "P008",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P008-W1",
+      "role": "planner",
+      "objective": "Scope Windows Virtualization and Lightweight Sandbox Feasibility Spike",
+      "requires": []
+    },
+    {
+      "id": "P008-W2",
+      "role": "implementation",
+      "objective": "Probe Windows virtualization/WSL or isolated process alternatives on authorized host",
+      "requires": [
+        "P008-W1"
+      ]
+    },
+    {
+      "id": "P008-W3",
+      "role": "verifier",
+      "objective": "Run benign process, deny out-of-scope host file, stop and clean sandbox; record measured costs",
+      "requires": [
+        "P008-W2"
+      ]
+    },
+    {
+      "id": "P008-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P008-W3"
+      ]
+    }
+  ]
+}

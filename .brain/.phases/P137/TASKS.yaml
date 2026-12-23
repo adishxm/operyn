@@ -1,0 +1,36 @@
+{
+  "phase": "P137",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P137-W1",
+      "role": "planner",
+      "objective": "Scope Judge Mode, Adversarial Q&A and Demo Rehearsal",
+      "requires": []
+    },
+    {
+      "id": "P137-W2",
+      "role": "implementation",
+      "objective": "Simulate judge questions and demo rehearsal using verified project claims",
+      "requires": [
+        "P137-W1"
+      ]
+    },
+    {
+      "id": "P137-W3",
+      "role": "verifier",
+      "objective": "Challenge unsupported claim and missing criterion; distinguish hypothesis from proof",
+      "requires": [
+        "P137-W2"
+      ]
+    },
+    {
+      "id": "P137-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P137-W3"
+      ]
+    }
+  ]
+}

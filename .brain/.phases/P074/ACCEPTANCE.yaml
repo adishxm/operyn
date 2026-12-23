@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P074",
+  "criteria": [
+    {
+      "id": "P074-A1",
+      "description": "Capability probe and health API; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P074-A2",
+      "description": "Compare reported values to OS fixtures; handle no GPU, unsupported driver and changing load"
+    },
+    {
+      "id": "P074-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P074-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "P134",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P134-W1",
+      "role": "planner",
+      "objective": "Scope Five-Device Elite Team Pilot: Mixed Hardware and Network Conditions",
+      "requires": []
+    },
+    {
+      "id": "P134-W2",
+      "role": "implementation",
+      "objective": "Run five-device pilot with mixed hardware and network conditions",
+      "requires": [
+        "P134-W1"
+      ]
+    },
+    {
+      "id": "P134-W3",
+      "role": "verifier",
+      "objective": "Run live consented or clearly labeled simulated nodes first; real five-device acceptance only when available",
+      "requires": [
+        "P134-W2"
+      ]
+    },
+    {
+      "id": "P134-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P134-W3"
+      ]
+    }
+  ]
+}

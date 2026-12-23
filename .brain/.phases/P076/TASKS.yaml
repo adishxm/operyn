@@ -1,0 +1,36 @@
+{
+  "phase": "P076",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P076-W1",
+      "role": "planner",
+      "objective": "Scope Network Egress, Tool Permissions and Host Filesystem Protection",
+      "requires": []
+    },
+    {
+      "id": "P076-W2",
+      "role": "implementation",
+      "objective": "Enforce network policy, tool scope and host filesystem protections",
+      "requires": [
+        "P076-W1"
+      ]
+    },
+    {
+      "id": "P076-W3",
+      "role": "verifier",
+      "objective": "Attempt disallowed domains, paths and sockets; deny; allowed test connection works",
+      "requires": [
+        "P076-W2"
+      ]
+    },
+    {
+      "id": "P076-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P076-W3"
+      ]
+    }
+  ]
+}

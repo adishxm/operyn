@@ -1,0 +1,36 @@
+{
+  "phase": "P069",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P069-W1",
+      "role": "planner",
+      "objective": "Scope Finalizer Integration Branch and Conflict Resolution",
+      "requires": []
+    },
+    {
+      "id": "P069-W2",
+      "role": "implementation",
+      "objective": "Integrate verified worker branches on separate finalizer branch; resolve compatible conflicts",
+      "requires": [
+        "P069-W1"
+      ]
+    },
+    {
+      "id": "P069-W3",
+      "role": "verifier",
+      "objective": "Reject stale/unapproved handoff; integrate two branches, resolve fixture conflict; main unchanged",
+      "requires": [
+        "P069-W2"
+      ]
+    },
+    {
+      "id": "P069-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P069-W3"
+      ]
+    }
+  ]
+}

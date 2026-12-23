@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P040",
+  "criteria": [
+    {
+      "id": "P040-A1",
+      "description": "Credential refs, quota ledger and usage accounting; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P040-A2",
+      "description": "Simulate shared capacity and exhaustion; no duplicate-key quota evasion or secret log"
+    },
+    {
+      "id": "P040-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P040-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

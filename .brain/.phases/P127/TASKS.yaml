@@ -1,0 +1,36 @@
+{
+  "phase": "P127",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P127-W1",
+      "role": "planner",
+      "objective": "Scope CPU/GPU/VRAM/RAM-Aware Job Placement",
+      "requires": []
+    },
+    {
+      "id": "P127-W2",
+      "role": "implementation",
+      "objective": "Place jobs using actual CPU/GPU/VRAM/RAM, storage and capabilities",
+      "requires": [
+        "P127-W1"
+      ]
+    },
+    {
+      "id": "P127-W3",
+      "role": "verifier",
+      "objective": "Mixed nodes choose correct job; CPU-only handles ordinary work; reject insufficient VRAM",
+      "requires": [
+        "P127-W2"
+      ]
+    },
+    {
+      "id": "P127-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P127-W3"
+      ]
+    }
+  ]
+}

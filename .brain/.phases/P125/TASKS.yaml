@@ -1,0 +1,36 @@
+{
+  "phase": "P125",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P125-W1",
+      "role": "planner",
+      "objective": "Scope Team Node Capability Registry and Capacity Heartbeats",
+      "requires": []
+    },
+    {
+      "id": "P125-W2",
+      "role": "implementation",
+      "objective": "Register approved devices with capacity and recent heartbeat",
+      "requires": [
+        "P125-W1"
+      ]
+    },
+    {
+      "id": "P125-W3",
+      "role": "verifier",
+      "objective": "Simulate online/offline nodes and stale resources; schedule only eligible active nodes",
+      "requires": [
+        "P125-W2"
+      ]
+    },
+    {
+      "id": "P125-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P125-W3"
+      ]
+    }
+  ]
+}

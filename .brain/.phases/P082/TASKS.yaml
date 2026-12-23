@@ -1,0 +1,36 @@
+{
+  "phase": "P082",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P082-W1",
+      "role": "planner",
+      "objective": "Scope Crash, Cancellation and Sandbox Isolation Acceptance",
+      "requires": []
+    },
+    {
+      "id": "P082-W2",
+      "role": "implementation",
+      "objective": "Verify isolation, cancellation and restart under fault conditions",
+      "requires": [
+        "P082-W1"
+      ]
+    },
+    {
+      "id": "P082-W3",
+      "role": "verifier",
+      "objective": "Force crash, cancel/background child process, attempt path escape; no data loss or host leakage",
+      "requires": [
+        "P082-W2"
+      ]
+    },
+    {
+      "id": "P082-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P082-W3"
+      ]
+    }
+  ]
+}

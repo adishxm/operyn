@@ -1,0 +1,36 @@
+{
+  "phase": "P150",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P150-W1",
+      "role": "planner",
+      "objective": "Scope Cross-Network Reliability and Multi-Workspace Stress Tests",
+      "requires": []
+    },
+    {
+      "id": "P150-W2",
+      "role": "implementation",
+      "objective": "Stress multidevice/network workspaces and recover loss/latency",
+      "requires": [
+        "P150-W1"
+      ]
+    },
+    {
+      "id": "P150-W3",
+      "role": "verifier",
+      "objective": "Inject churn/latency, saturation and restart; no data corruption or unauthorized execution",
+      "requires": [
+        "P150-W2"
+      ]
+    },
+    {
+      "id": "P150-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P150-W3"
+      ]
+    }
+  ]
+}

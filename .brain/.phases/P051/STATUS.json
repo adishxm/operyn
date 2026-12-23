@@ -1,0 +1,5 @@
+{
+  "phase": "P051",
+  "state": "NOT_STARTED",
+  "note": "Planning scaffold only; brain.py derives eligibility from accepted finalized evidence. Do not edit to force PASS."
+}

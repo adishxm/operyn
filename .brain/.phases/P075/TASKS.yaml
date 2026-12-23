@@ -1,0 +1,36 @@
+{
+  "phase": "P075",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P075-W1",
+      "role": "planner",
+      "objective": "Scope Sandbox or VM Provisioning with Per-Workspace Files and Process Isolation",
+      "requires": []
+    },
+    {
+      "id": "P075-W2",
+      "role": "implementation",
+      "objective": "Provision isolated workspace with per-project files, process boundary and safe cleanup",
+      "requires": [
+        "P075-W1"
+      ]
+    },
+    {
+      "id": "P075-W3",
+      "role": "verifier",
+      "objective": "Launch benign workload; deny host/other-workspace reads; tear down without touching host data",
+      "requires": [
+        "P075-W2"
+      ]
+    },
+    {
+      "id": "P075-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P075-W3"
+      ]
+    }
+  ]
+}

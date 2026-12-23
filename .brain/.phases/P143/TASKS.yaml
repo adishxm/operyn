@@ -1,0 +1,36 @@
+{
+  "phase": "P143",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P143-W1",
+      "role": "planner",
+      "objective": "Scope External Action Approval, Privilege Escalation and Recovery Tests",
+      "requires": []
+    },
+    {
+      "id": "P143-W2",
+      "role": "implementation",
+      "objective": "Verify external approvals, role escalation prevention and emergency recovery",
+      "requires": [
+        "P143-W1"
+      ]
+    },
+    {
+      "id": "P143-W3",
+      "role": "verifier",
+      "objective": "Mutate approval arguments, replay, revoke and crash; deny privilege escalation and duplicate action",
+      "requires": [
+        "P143-W2"
+      ]
+    },
+    {
+      "id": "P143-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P143-W3"
+      ]
+    }
+  ]
+}

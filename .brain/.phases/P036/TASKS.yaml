@@ -1,0 +1,36 @@
+{
+  "phase": "P036",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P036-W1",
+      "role": "planner",
+      "objective": "Scope Long-Session Context Accuracy and Restart Recovery Tests",
+      "requires": []
+    },
+    {
+      "id": "P036-W2",
+      "role": "implementation",
+      "objective": "Run long-session and restart accuracy evaluation",
+      "requires": [
+        "P036-W1"
+      ]
+    },
+    {
+      "id": "P036-W3",
+      "role": "verifier",
+      "objective": "Interrupt long task and restart; check continuity, constraints and project scope against held-out facts",
+      "requires": [
+        "P036-W2"
+      ]
+    },
+    {
+      "id": "P036-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P036-W3"
+      ]
+    }
+  ]
+}

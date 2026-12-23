@@ -1,0 +1,36 @@
+{
+  "phase": "P050",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P050-W1",
+      "role": "planner",
+      "objective": "Scope Single-Agent Desktop Builder End-to-End Gate",
+      "requires": []
+    },
+    {
+      "id": "P050-W2",
+      "role": "implementation",
+      "objective": "Demonstrate desktop prompt to working small project end to end",
+      "requires": [
+        "P050-W1"
+      ]
+    },
+    {
+      "id": "P050-W3",
+      "role": "verifier",
+      "objective": "Clean install, prompt, files, build, test and artifact view verified; no fake success",
+      "requires": [
+        "P050-W2"
+      ]
+    },
+    {
+      "id": "P050-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P050-W3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "P111",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P111-W1",
+      "role": "planner",
+      "objective": "Scope Team Creation, Unique Team ID and Expiring Invitation Codes",
+      "requires": []
+    },
+    {
+      "id": "P111-W2",
+      "role": "implementation",
+      "objective": "Create team, unique identifier and expiring invitation code",
+      "requires": [
+        "P111-W1"
+      ]
+    },
+    {
+      "id": "P111-W3",
+      "role": "verifier",
+      "objective": "Generate collision-resistant invite, enforce expiry, reuse policy and rate limits",
+      "requires": [
+        "P111-W2"
+      ]
+    },
+    {
+      "id": "P111-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P111-W3"
+      ]
+    }
+  ]
+}

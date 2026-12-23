@@ -1,0 +1,36 @@
+{
+  "phase": "P039",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P039-W1",
+      "role": "planner",
+      "objective": "Scope Local Model Runtime Adapter and Capability Registry",
+      "requires": []
+    },
+    {
+      "id": "P039-W2",
+      "role": "implementation",
+      "objective": "Integrate local inference runtime with model capability detection",
+      "requires": [
+        "P039-W1"
+      ]
+    },
+    {
+      "id": "P039-W3",
+      "role": "verifier",
+      "objective": "Load supported small model if available; test no GPU, unavailable runtime and structured output limitations",
+      "requires": [
+        "P039-W2"
+      ]
+    },
+    {
+      "id": "P039-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P039-W3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "P073",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P073-W1",
+      "role": "planner",
+      "objective": "Scope Authenticated Desktop Runner and Local Node Enrollment",
+      "requires": []
+    },
+    {
+      "id": "P073-W2",
+      "role": "implementation",
+      "objective": "Enroll local runner via authorized identity and authenticate channel",
+      "requires": [
+        "P073-W1"
+      ]
+    },
+    {
+      "id": "P073-W3",
+      "role": "verifier",
+      "objective": "Register trusted runner, reject unauthorized or revoked token, reconnect securely",
+      "requires": [
+        "P073-W2"
+      ]
+    },
+    {
+      "id": "P073-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P073-W3"
+      ]
+    }
+  ]
+}

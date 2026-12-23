@@ -1,0 +1,36 @@
+{
+  "phase": "P065",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P065-W1",
+      "role": "planner",
+      "objective": "Scope Independent Git Branches, Worktrees and Worker Handoffs",
+      "requires": []
+    },
+    {
+      "id": "P065-W2",
+      "role": "implementation",
+      "objective": "Create isolated branch/worktree for each assignment and structured handoff",
+      "requires": [
+        "P065-W1"
+      ]
+    },
+    {
+      "id": "P065-W3",
+      "role": "verifier",
+      "objective": "Two workers modify separate paths; conflict detected, no direct main push; handoff hash matches",
+      "requires": [
+        "P065-W2"
+      ]
+    },
+    {
+      "id": "P065-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P065-W3"
+      ]
+    }
+  ]
+}

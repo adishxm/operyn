@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P103",
+  "criteria": [
+    {
+      "id": "P103-A1",
+      "description": "Independent browser/identity acceptance packet; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P103-A2",
+      "description": "Run profile isolation, injection, expired tokens and approval tests; no real external side effects"
+    },
+    {
+      "id": "P103-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P103-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": true
+}

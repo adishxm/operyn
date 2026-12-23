@@ -1,0 +1,36 @@
+{
+  "phase": "P141",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P141-W1",
+      "role": "planner",
+      "objective": "Scope Host Sandbox, Network and Workspace Isolation Adversarial Tests",
+      "requires": []
+    },
+    {
+      "id": "P141-W2",
+      "role": "implementation",
+      "objective": "Run adversarial host/sandbox/network and workspace isolation tests on owned fixtures",
+      "requires": [
+        "P141-W1"
+      ]
+    },
+    {
+      "id": "P141-W3",
+      "role": "verifier",
+      "objective": "Attempt authorized cross-boundary fixture access, traversal and prohibited egress; no unauthorized exposure",
+      "requires": [
+        "P141-W2"
+      ]
+    },
+    {
+      "id": "P141-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P141-W3"
+      ]
+    }
+  ]
+}

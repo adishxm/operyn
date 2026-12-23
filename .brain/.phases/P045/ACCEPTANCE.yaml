@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P045",
+  "criteria": [
+    {
+      "id": "P045-A1",
+      "description": "Quality/time/token/cost report with baseline and sample size; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P045-A2",
+      "description": "Compare successful tasks and total costs, report regressions and unsupported providers honestly"
+    },
+    {
+      "id": "P045-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P045-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": true
+}

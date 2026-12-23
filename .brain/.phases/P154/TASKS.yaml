@@ -1,0 +1,36 @@
+{
+  "phase": "P154",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P154-W1",
+      "role": "planner",
+      "objective": "Scope User Documentation, Operational Runbooks and Support Workflow",
+      "requires": []
+    },
+    {
+      "id": "P154-W2",
+      "role": "implementation",
+      "objective": "Deliver user guides, setup instructions, troubleshooting and operational support",
+      "requires": [
+        "P154-W1"
+      ]
+    },
+    {
+      "id": "P154-W3",
+      "role": "verifier",
+      "objective": "New tester follows guide to run fixture, backup and troubleshoot; corrections incorporated",
+      "requires": [
+        "P154-W2"
+      ]
+    },
+    {
+      "id": "P154-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P154-W3"
+      ]
+    }
+  ]
+}

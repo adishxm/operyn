@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P037",
+  "criteria": [
+    {
+      "id": "P037-A1",
+      "description": "Provider adapter interface and mock provider; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P037-A2",
+      "description": "Run contract suite for tool calls, malformed output, cancel and streaming; no vendor-specific state leaks"
+    },
+    {
+      "id": "P037-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P037-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

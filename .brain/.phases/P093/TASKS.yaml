@@ -1,0 +1,36 @@
+{
+  "phase": "P093",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P093-W1",
+      "role": "planner",
+      "objective": "Scope Personal Preferences, Explicit Memory Controls and User Corrections",
+      "requires": []
+    },
+    {
+      "id": "P093-W2",
+      "role": "implementation",
+      "objective": "Expose explicit memory save/correct/delete, scoped user preferences and consent",
+      "requires": [
+        "P093-W1"
+      ]
+    },
+    {
+      "id": "P093-W3",
+      "role": "verifier",
+      "objective": "Correct/delete preference; ensure no stale retrieval and respect project isolation",
+      "requires": [
+        "P093-W2"
+      ]
+    },
+    {
+      "id": "P093-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P093-W3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "P040",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P040-W1",
+      "role": "planner",
+      "objective": "Scope API Credential Isolation and Provider-Aware Quota Accounting",
+      "requires": []
+    },
+    {
+      "id": "P040-W2",
+      "role": "implementation",
+      "objective": "Keep API keys isolated and track request/token quotas at provider/account level",
+      "requires": [
+        "P040-W1"
+      ]
+    },
+    {
+      "id": "P040-W3",
+      "role": "verifier",
+      "objective": "Simulate shared capacity and exhaustion; no duplicate-key quota evasion or secret log",
+      "requires": [
+        "P040-W2"
+      ]
+    },
+    {
+      "id": "P040-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P040-W3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P001",
+  "criteria": [
+    {
+      "id": "P001-A1",
+      "description": "Product charter, use-case journeys, requirement IDs and success metrics; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P001-A2",
+      "description": "Review each original vision feature against requirement IDs; no contradictory scope, unmeasurable acceptance or invented feasibility"
+    },
+    {
+      "id": "P001-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P001-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

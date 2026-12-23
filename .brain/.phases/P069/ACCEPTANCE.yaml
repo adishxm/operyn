@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "phase": "P069",
+  "criteria": [
+    {
+      "id": "P069-A1",
+      "description": "Integration plan, conflict record, combined commit candidate; inspect concrete output and reproducibility."
+    },
+    {
+      "id": "P069-A2",
+      "description": "Reject stale/unapproved handoff; integrate two branches, resolve fixture conflict; main unchanged"
+    },
+    {
+      "id": "P069-A3",
+      "description": "Relevant adverse/failure, permission and regression checks pass; no hidden skips."
+    },
+    {
+      "id": "P069-A4",
+      "description": "Report evidence, tested source identity, checksums and required independent review recorded."
+    }
+  ],
+  "review_required": false
+}

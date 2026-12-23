@@ -1,0 +1,36 @@
+{
+  "phase": "P003",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P003-W1",
+      "role": "planner",
+      "objective": "Scope Forge Prototype Recovery, Reproduction and Reusable-Code Audit",
+      "requires": []
+    },
+    {
+      "id": "P003-W2",
+      "role": "implementation",
+      "objective": "Inventory authorized Forge source, establish safe reproducible startup and assess reuse",
+      "requires": [
+        "P003-W1"
+      ]
+    },
+    {
+      "id": "P003-W3",
+      "role": "verifier",
+      "objective": "Run clean setup/build/smoke where source exists; prove fallback clean-room route if originals inaccessible",
+      "requires": [
+        "P003-W2"
+      ]
+    },
+    {
+      "id": "P003-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P003-W3"
+      ]
+    }
+  ]
+}

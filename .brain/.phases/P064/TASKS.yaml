@@ -1,0 +1,36 @@
+{
+  "phase": "P064",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P064-W1",
+      "role": "planner",
+      "objective": "Scope Dependency Claim Verification and Controlled Package Installation",
+      "requires": []
+    },
+    {
+      "id": "P064-W2",
+      "role": "implementation",
+      "objective": "Verify package necessity, license and provenance; lock dependency resolution",
+      "requires": [
+        "P064-W1"
+      ]
+    },
+    {
+      "id": "P064-W3",
+      "role": "verifier",
+      "objective": "Install allowed dependency in sandbox; reject malicious script/unapproved source; record lock changes",
+      "requires": [
+        "P064-W2"
+      ]
+    },
+    {
+      "id": "P064-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P064-W3"
+      ]
+    }
+  ]
+}

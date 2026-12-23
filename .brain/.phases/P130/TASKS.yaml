@@ -1,0 +1,36 @@
+{
+  "phase": "P130",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P130-W1",
+      "role": "planner",
+      "objective": "Scope Checkpoint Transfer and Compatible Task Reassignment Across Nodes",
+      "requires": []
+    },
+    {
+      "id": "P130-W2",
+      "role": "implementation",
+      "objective": "Transfer verified checkpoint for compatible nodes and recover work",
+      "requires": [
+        "P130-W1"
+      ]
+    },
+    {
+      "id": "P130-W3",
+      "role": "verifier",
+      "objective": "Disconnect assigned node, move task to authorized compatible node; retain state/hash and no duplicate action",
+      "requires": [
+        "P130-W2"
+      ]
+    },
+    {
+      "id": "P130-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P130-W3"
+      ]
+    }
+  ]
+}

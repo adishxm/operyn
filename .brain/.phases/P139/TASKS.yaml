@@ -1,0 +1,36 @@
+{
+  "phase": "P139",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P139-W1",
+      "role": "planner",
+      "objective": "Scope Time-Boxed Hackathon Team Simulation and Acceptance",
+      "requires": []
+    },
+    {
+      "id": "P139-W2",
+      "role": "implementation",
+      "objective": "Time-box team scenario with real role split, integration and submission readiness",
+      "requires": [
+        "P139-W1"
+      ]
+    },
+    {
+      "id": "P139-W3",
+      "role": "verifier",
+      "objective": "Run timed fixture with task failure/reassignment; measure critical path and quality, note gaps",
+      "requires": [
+        "P139-W2"
+      ]
+    },
+    {
+      "id": "P139-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P139-W3"
+      ]
+    }
+  ]
+}

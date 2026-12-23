@@ -1,0 +1,36 @@
+{
+  "phase": "P056",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P056-W1",
+      "role": "planner",
+      "objective": "Scope Scoped Worker Context and Exclusive File/Branch Ownership",
+      "requires": []
+    },
+    {
+      "id": "P056-W2",
+      "role": "implementation",
+      "objective": "Limit worker context and file/branch write scope",
+      "requires": [
+        "P056-W1"
+      ]
+    },
+    {
+      "id": "P056-W3",
+      "role": "verifier",
+      "objective": "Attempt cross-assignment writes and unauthorized context retrieval; denied and audit recorded",
+      "requires": [
+        "P056-W2"
+      ]
+    },
+    {
+      "id": "P056-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P056-W3"
+      ]
+    }
+  ]
+}

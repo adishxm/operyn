@@ -1,0 +1,10 @@
+# Enforce LF line endings so git object hashes match working-tree bytes
+# required by .brain/brain.py verify_tree across platforms.
+* text=auto eol=lf
+*.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.pdf binary

@@ -1,0 +1,36 @@
+{
+  "phase": "P047",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P047-W1",
+      "role": "planner",
+      "objective": "Scope Local Project File Creation, Editing and Git Revision Checkpoints",
+      "requires": []
+    },
+    {
+      "id": "P047-W2",
+      "role": "implementation",
+      "objective": "Create/edit scoped project files and track changed Git revisions",
+      "requires": [
+        "P047-W1"
+      ]
+    },
+    {
+      "id": "P047-W3",
+      "role": "verifier",
+      "objective": "Create/edit fixture, reject path traversal, inspect diff, restore checkpoint without unrelated loss",
+      "requires": [
+        "P047-W2"
+      ]
+    },
+    {
+      "id": "P047-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P047-W3"
+      ]
+    }
+  ]
+}

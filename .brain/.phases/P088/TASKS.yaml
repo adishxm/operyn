@@ -1,0 +1,36 @@
+{
+  "phase": "P088",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P088-W1",
+      "role": "planner",
+      "objective": "Scope Persistent Personal Assistant Identity and Cross-Project Session Management",
+      "requires": []
+    },
+    {
+      "id": "P088-W2",
+      "role": "implementation",
+      "objective": "Maintain assistant identity, user preferences and cross-project session selection",
+      "requires": [
+        "P088-W1"
+      ]
+    },
+    {
+      "id": "P088-W3",
+      "role": "verifier",
+      "objective": "Switch projects and resume own context; reject cross-project leakage",
+      "requires": [
+        "P088-W2"
+      ]
+    },
+    {
+      "id": "P088-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P088-W3"
+      ]
+    }
+  ]
+}

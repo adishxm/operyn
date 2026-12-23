@@ -1,0 +1,36 @@
+{
+  "phase": "P098",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P098-W1",
+      "role": "planner",
+      "objective": "Scope Secure OAuth, Credential Delegation and Website Sign-In",
+      "requires": []
+    },
+    {
+      "id": "P098-W2",
+      "role": "implementation",
+      "objective": "Use supported OAuth or manual secure delegation for authorized sign-in",
+      "requires": [
+        "P098-W1"
+      ]
+    },
+    {
+      "id": "P098-W3",
+      "role": "verifier",
+      "objective": "Mock OAuth callback/state/PKCE; reject forged or expired state, revoke session",
+      "requires": [
+        "P098-W2"
+      ]
+    },
+    {
+      "id": "P098-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P098-W3"
+      ]
+    }
+  ]
+}

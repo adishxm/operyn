@@ -1,0 +1,36 @@
+{
+  "phase": "P132",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P132-W1",
+      "role": "planner",
+      "objective": "Scope Graceful Node Pause, Resource Reclaim and Failure Recovery",
+      "requires": []
+    },
+    {
+      "id": "P132-W2",
+      "role": "implementation",
+      "objective": "Gracefully pause/drain node, reclaim quota and recover interrupted tasks",
+      "requires": [
+        "P132-W1"
+      ]
+    },
+    {
+      "id": "P132-W3",
+      "role": "verifier",
+      "objective": "Owner disables sharing mid-job; safe checkpoint/stop, no orphan processes; scheduler reroutes",
+      "requires": [
+        "P132-W2"
+      ]
+    },
+    {
+      "id": "P132-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P132-W3"
+      ]
+    }
+  ]
+}

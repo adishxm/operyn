@@ -1,0 +1,36 @@
+{
+  "phase": "P087",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P087-W1",
+      "role": "planner",
+      "objective": "Scope Multi-Workspace CPU/GPU Load, Stability and Thermal Verification",
+      "requires": []
+    },
+    {
+      "id": "P087-W2",
+      "role": "implementation",
+      "objective": "Measure CPU/GPU contention, temperature and memory across workspaces",
+      "requires": [
+        "P087-W1"
+      ]
+    },
+    {
+      "id": "P087-W3",
+      "role": "verifier",
+      "objective": "Test representative parallel workloads, bounded thermals and responsiveness; document actual hardware limits",
+      "requires": [
+        "P087-W2"
+      ]
+    },
+    {
+      "id": "P087-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P087-W3"
+      ]
+    }
+  ]
+}

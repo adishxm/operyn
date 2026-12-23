@@ -1,0 +1,36 @@
+{
+  "phase": "P024",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P024-W1",
+      "role": "planner",
+      "objective": "Scope Permission Center, Action Scopes and Approval Records",
+      "requires": []
+    },
+    {
+      "id": "P024-W2",
+      "role": "implementation",
+      "objective": "Represent permission scopes and explicit approval for consequential actions",
+      "requires": [
+        "P024-W1"
+      ]
+    },
+    {
+      "id": "P024-W3",
+      "role": "verifier",
+      "objective": "Permit allowed read, deny default write, approve exactly scoped action; prevent stale/replayed approval",
+      "requires": [
+        "P024-W2"
+      ]
+    },
+    {
+      "id": "P024-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P024-W3"
+      ]
+    }
+  ]
+}

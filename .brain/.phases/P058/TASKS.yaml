@@ -1,0 +1,36 @@
+{
+  "phase": "P058",
+  "state": "NOT_STARTED",
+  "work_packages": [
+    {
+      "id": "P058-W1",
+      "role": "planner",
+      "objective": "Scope Mid-Task Spec Changes, Impact Analysis and Replanning",
+      "requires": []
+    },
+    {
+      "id": "P058-W2",
+      "role": "implementation",
+      "objective": "Version requirement changes, invalidate affected tasks and replan only impacted work",
+      "requires": [
+        "P058-W1"
+      ]
+    },
+    {
+      "id": "P058-W3",
+      "role": "verifier",
+      "objective": "Change interface mid-run; stale handoff rejected and unaffected completed work preserved",
+      "requires": [
+        "P058-W2"
+      ]
+    },
+    {
+      "id": "P058-W4",
+      "role": "finalizer",
+      "objective": "Integrate verified outputs, report and prepare authorized commit",
+      "requires": [
+        "P058-W3"
+      ]
+    }
+  ]
+}
