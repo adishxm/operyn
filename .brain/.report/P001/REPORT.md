@@ -1,6 +1,6 @@
 # P001 — Operyn Elite Product Vision, Use Cases and Success Criteria | Report index
 
-**Status: PASS (local finalized; push NOT_PERFORMED).**
+**Status: PASS (finalized and pushed to `origin/main`).**
 
 - Current plan: `../../.phases/P001/PLAN.md`
 - Acceptance: `../../.phases/P001/ACCEPTANCE.yaml`
@@ -15,4 +15,4 @@
   - `stderr` (1368 B): `sha256:80580c51f65f98f4235a8fa5b226c011a0b5ffabb1e1530af329c724ee69375c`
 - Independent reviewer: not required by baseline (`review_required: false`); no material security exception raised
 - Blockers / next action: None for local acceptance. Next eligible phase is `P002` (`Desktop-First Scope, Target Operating Systems and Hardware Baseline`).
-- Commit/push status: Committed locally on `main`; remote `adishxm/operyn` not configured and push not performed pending verification and explicit authorization.
+- Commit/push status: Pushed `main` to `https://github.com/adishxm/operyn.git` (authorized by user; initial push `5782184b43ba75ca2542e33f7f30865afd356ce9` verified via `git ls-remote origin`, tracking `origin/main`).
