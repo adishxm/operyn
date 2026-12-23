@@ -1,0 +1,18 @@
+{
+  "id": "p019-baseline-smoke",
+  "argv": [
+    "python",
+    "tests/phases/P019/test_p019_baseline_smoke.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P019-A1",
+    "P019-A2",
+    "P019-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "ed1b822d41245a4723517374de182ea4e2f0b1a9d06fbcdd1dd4793accaddd2a",
+  "stderr_sha256": "cf416ec31c15925a1d4405cea1adfc5727f4869385ba78b7dafbbc7715b6ada8",
+  "stdout_bytes": 51,
+  "stderr_bytes": 310
+}

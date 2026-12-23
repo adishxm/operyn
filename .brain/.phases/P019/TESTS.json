@@ -1,7 +1,1 @@
-{
-  "schema_version": 1,
-  "phase": "P019",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
-}
+{"schema_version": 1, "phase": "P019", "state": "IMPLEMENTED", "commands": [{"id": "p019-baseline-smoke", "argv": ["python", "tests/phases/P019/test_p019_baseline_smoke.py"], "cwd": ".", "timeout_seconds": 60, "criteria": ["P019-A1", "P019-A2", "P019-A3"]}]}
