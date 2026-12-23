@@ -1,0 +1,18 @@
+{
+  "id": "p025-audit",
+  "argv": [
+    "python",
+    "tests/phases/P025/test_p025_audit.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P025-A1",
+    "P025-A2",
+    "P025-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "34fc492b30a710dc845207a719ecdc5784b53e4aa8667fa002988da3cf22f6cf",
+  "stdout_bytes": 0,
+  "stderr_bytes": 185
+}
