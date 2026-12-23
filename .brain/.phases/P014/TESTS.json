@@ -1,7 +1,1 @@
-{
-  "schema_version": 1,
-  "phase": "P014",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
-}
+{"schema_version": 1, "phase": "P014", "state": "IMPLEMENTED", "commands": [{"id": "p014-design-system", "argv": ["python", "tests/phases/P014/test_p014_design_system.py"], "cwd": ".", "timeout_seconds": 60, "criteria": ["P014-A1", "P014-A2", "P014-A3"]}]}

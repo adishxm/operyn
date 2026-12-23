@@ -1,0 +1,18 @@
+{
+  "id": "p014-design-system",
+  "argv": [
+    "python",
+    "tests/phases/P014/test_p014_design_system.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P014-A1",
+    "P014-A2",
+    "P014-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "c0c32910b1de309fa9c10fb83b1b4f8dfaa032032100a34b41d14b4673d37781",
+  "stdout_bytes": 0,
+  "stderr_bytes": 260
+}
