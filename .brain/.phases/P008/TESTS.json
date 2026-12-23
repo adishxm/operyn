@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
   "phase": "P008",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p008-sandbox-spike",
+      "argv": ["python", "tests/phases/P008/test_p008_sandbox.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P008-A1", "P008-A2", "P008-A3"]
+    }
+  ],
+  "instructions": "Executes real benign sandbox run, out-of-scope host path denial, timeout kill, cleanup, and live disk admission checks."
 }

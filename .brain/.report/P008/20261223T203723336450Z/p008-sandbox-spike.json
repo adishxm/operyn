@@ -1,0 +1,18 @@
+{
+  "id": "p008-sandbox-spike",
+  "argv": [
+    "python",
+    "tests/phases/P008/test_p008_sandbox.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P008-A1",
+    "P008-A2",
+    "P008-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "ab07866adac3693ab096ec6c4803de165aacc95731c521a7ad2ee682e60744ab",
+  "stderr_sha256": "f0c7bc4bf0e4d3b07e935937bd9af7d96ac6d4fac1c7c56947461d8199fa0f9b",
+  "stdout_bytes": 51,
+  "stderr_bytes": 404
+}
