@@ -1,0 +1,18 @@
+{
+  "id": "p009-capacity-and-gpu-spike",
+  "argv": [
+    "python",
+    "tests/phases/P009/test_p009_capacity.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P009-A1",
+    "P009-A2",
+    "P009-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "ed1b822d41245a4723517374de182ea4e2f0b1a9d06fbcdd1dd4793accaddd2a",
+  "stderr_sha256": "a51913106c20749b39f68d432d53ace1b285217a657f7f67e6a643275f875e33",
+  "stdout_bytes": 51,
+  "stderr_bytes": 268
+}

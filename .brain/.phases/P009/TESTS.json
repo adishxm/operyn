@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
   "phase": "P009",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p009-capacity-and-gpu-spike",
+      "argv": ["python", "tests/phases/P009/test_p009_capacity.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P009-A1", "P009-A2", "P009-A3"]
+    }
+  ],
+  "instructions": "Runs live CPU/RAM/disk/RTX 4050 probe and verifies owner-reserve enforcement and GPU-alone VM rejection."
 }
