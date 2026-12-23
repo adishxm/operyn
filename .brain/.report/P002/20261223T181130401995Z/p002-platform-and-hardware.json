@@ -1,0 +1,18 @@
+{
+  "id": "p002-platform-and-hardware",
+  "argv": [
+    "python",
+    "tests/phases/P002/test_p002_platform.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P002-A1",
+    "P002-A2",
+    "P002-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "42d1c56c6910f8f84af975bba00a8def107d774097db1144a8f0f1cd3defeb52",
+  "stderr_sha256": "ff7b4f7d69a0a83190f9e38c9036e2eeff5b519df427b08d0ab447cee63bbfa5",
+  "stdout_bytes": 52,
+  "stderr_bytes": 1174
+}

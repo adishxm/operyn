@@ -1,7 +1,34 @@
 {
   "schema_version": 1,
   "phase": "P002",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p002-platform-and-hardware",
+      "argv": [
+        "python",
+        "tests/phases/P002/test_p002_platform.py"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": [
+        "P002-A1",
+        "P002-A2",
+        "P002-A3"
+      ]
+    },
+    {
+      "id": "p001-regression-check",
+      "argv": [
+        "python",
+        "tests/phases/P001/test_p001_charter.py"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": [
+        "P002-A3"
+      ]
+    }
+  ],
+  "instructions": "Executes P002 platform/hardware assertions, README link integrity, live host sanity check, negative/PII hygiene checks (A1-A3), and full P001 regression suite (A3)."
 }

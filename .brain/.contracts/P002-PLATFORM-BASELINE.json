@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "contract_id": "P002-PLATFORM-BASELINE",
+  "version": "1.0.0",
+  "status": "ACTIVE_BASELINE",
+  "source_phase": "P002",
+  "depends_on_contract": "P001-PRODUCT-SCOPE",
+  "impacted_phases": "P003-P156",
+  "invariants": {
+    "tier_1_os": "Windows 11 64-bit",
+    "windows_home_must_be_supported_or_gracefully_degraded": true,
+    "cpu_only_path_mandatory": true,
+    "mandatory_web_prototype": false,
+    "gpu_is_optional_capability_only": true,
+    "live_ram_and_disk_preflight_required_before_sandboxes": true,
+    "do_not_assume_wsl_or_docker_preinstalled": true,
+    "use_nvml_or_nvidia_smi_not_wmi_for_vram": true
+  },
+  "baseline_artifact": "docs/platform/P002-HARDWARE-BASELINE.json",
+  "decision_record_artifact": "docs/platform/P002-PLATFORM-DECISION-RECORD.md",
+  "capability_matrix_artifact": "docs/platform/P002-CAPABILITY-AND-REQUIREMENTS-MATRIX.md",
+  "secrets_or_pii_allowed": false
+}

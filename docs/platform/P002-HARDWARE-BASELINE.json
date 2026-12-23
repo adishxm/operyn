@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "phase": "P002",
+  "project": "Operyn Elite",
+  "device_label": "Baymax",
+  "measurement_date": "2026-12-23",
+  "measurement_status": "MEASURED_LOCAL_PROBE_SNAPSHOT",
+  "pii_sanitized": true,
+  "probe_caveat": "Point-in-time read-only snapshot; free RAM and free disk fluctuate with active desktop apps. Sustained thermals and max concurrent sandboxes remain unmeasured until P008/P009.",
+  "platform_posture": {
+    "tier_1_os": "Windows 11 64-bit",
+    "desktop_first": true,
+    "local_first": true,
+    "cloud_optional": true,
+    "cpu_only_path_supported": true,
+    "mandatory_web_prototype": false
+  },
+  "support_tiers": [
+    {"tier": "TIER_1", "os": "Windows 11 (Home / Pro / Enterprise)", "arch": "x86_64", "verification_status": "MEASURED_ON_BAYMAX_HOME_EDITION"},
+    {"tier": "TIER_2_TARGET", "os": "Windows 10 22H2", "arch": "x86_64", "verification_status": "UNMEASURED_DEFERRED"},
+    {"tier": "TIER_3_DEFERRED", "os": "Linux (Ubuntu 22.04/24.04 LTS or eq.)", "arch": "x86_64_or_arm64", "verification_status": "UNMEASURED_DEFERRED"},
+    {"tier": "TIER_3_DEFERRED", "os": "macOS 14+", "arch": "arm64", "verification_status": "UNMEASURED_DEFERRED"}
+  ],
+  "measured_hardware": {
+    "manufacturer": "Acer",
+    "model": "Nitro ANV15-52",
+    "os_caption": "Microsoft Windows 11 Home Single Language",
+    "os_version": "10.0.26300",
+    "os_build": "26300",
+    "os_arch": "64-bit",
+    "cpu_name": "Intel(R) Core(TM) 5 210H",
+    "cpu_physical_cores": 8,
+    "cpu_logical_processors": 12,
+    "cpu_reported_max_clock_mhz": 2200,
+    "hypervisor_present": true,
+    "wmi_virtualization_firmware_flag": false,
+    "ram_physical_bytes": 16869351424,
+    "ram_visible_kb": 16473976,
+    "ram_free_snapshot_kb": 909512,
+    "system_disk_size_gb": 475.42,
+    "system_disk_free_snapshot_gb": 30.11,
+    "discrete_gpu": {
+      "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "driver_version_smi": "610.47",
+      "driver_version_wddm": "32.0.16.1047",
+      "vram_total_mib": 6141,
+      "vram_free_snapshot_mib": 5920,
+      "vram_used_snapshot_mib": 0,
+      "compute_capability": "8.9",
+      "wmi_adapter_ram_note": "Win32_VideoController.AdapterRAM truncates at 4095 MB; use nvidia-smi/NVML for real VRAM."
+    },
+    "integrated_gpu": {
+      "name": "Intel(R) Graphics",
+      "driver_version_wddm": "32.0.101.6874"
+    }
+  },
+  "toolchain_snapshot": {
+    "python": "3.10.11",
+    "node": "24.11.0",
+    "git": "2.51.2.windows.1",
+    "rust": "1.96.0",
+    "wsl_installed": false,
+    "docker_installed": false
+  },
+  "requirements_draft": {
+    "minimum": {"cpu_cores": 4, "ram_gb": 8, "free_disk_gb": 20, "gpu_required": false},
+    "baseline": {"cpu_cores": 8, "ram_gb": 16, "free_disk_gb": 30, "gpu_required": false},
+    "recommended": {"cpu_cores": 8, "ram_gb": 32, "free_disk_gb": 100, "gpu_required": false}
+  },
+  "identified_risks": [
+    {"id": "DISK_HEADROOM_LOW", "severity": "HIGH", "detail": "Only 30.11 GiB free (6.3%) on C: drive; blocks large VM images and local model caches without preflight checks.", "owner_phase": "P008"},
+    {"id": "FREE_RAM_SNAPSHOT_LOW", "severity": "HIGH", "detail": "Only ~0.87 GiB free RAM at probe time; scheduler must check live headroom and enforce owner reserve.", "owner_phase": "P009"},
+    {"id": "WINDOWS_HOME_NO_BUILTIN_HYPERV", "severity": "HIGH", "detail": "Windows 11 Home lacks built-in Hyper-V management and Windows Sandbox GUI.", "owner_phase": "P008"},
+    {"id": "WSL_NOT_INSTALLED", "severity": "MEDIUM", "detail": "WSL is not installed on the baseline host; verify installation policy or non-WSL isolation path.", "owner_phase": "P008"},
+    {"id": "DOCKER_NOT_INSTALLED", "severity": "MEDIUM", "detail": "Docker is not installed on the baseline host; do not assume container daemon availability.", "owner_phase": "P008"}
+  ],
+  "unmeasured_items": [
+    {"id": "UNM-01", "item": "sustained_cpu_gpu_thermals", "deferred_phase": "P009"},
+    {"id": "UNM-02", "item": "max_concurrent_sandboxes", "deferred_phase": "P008"},
+    {"id": "UNM-03", "item": "local_model_tokens_per_second", "deferred_phase": "P010"},
+    {"id": "UNM-04", "item": "cross_network_nat_and_5_device_mesh", "deferred_phase": "P012"},
+    {"id": "UNM-05", "item": "non_windows_os_runtime_verification", "deferred_phase": "P148"}
+  ]
+}
