@@ -1,0 +1,16 @@
+{
+  "id": "p001-regression-check",
+  "argv": [
+    "python",
+    "tests/phases/P001/test_p001_charter.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P004-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "52b0420d40c54b302c86bd6fa8f1c95983c3083291c88c060d8bc8c1f77fdf2b",
+  "stderr_sha256": "b5a2ff73e4ca47205f367483ecb6abbe9e3f6dda436befd1f70a93297571d0db",
+  "stdout_bytes": 52,
+  "stderr_bytes": 1368
+}

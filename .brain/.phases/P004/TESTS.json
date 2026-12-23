@@ -1,7 +1,36 @@
 {
   "schema_version": 1,
   "phase": "P004",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p004-architecture-and-boundaries",
+      "argv": ["python", "tests/phases/P004/test_p004_architecture.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P004-A1", "P004-A2", "P004-A3"]
+    },
+    {
+      "id": "p003-regression-check",
+      "argv": ["python", "tests/phases/P003/test_p003_forge_audit.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P004-A3"]
+    },
+    {
+      "id": "p002-regression-check",
+      "argv": ["python", "tests/phases/P002/test_p002_platform.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P004-A3"]
+    },
+    {
+      "id": "p001-regression-check",
+      "argv": ["python", "tests/phases/P001/test_p001_charter.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P004-A3"]
+    }
+  ],
+  "instructions": "Validates P004 architecture topology, trust boundaries, trace, ADR-0004, negative bypass rejection (A1-A3), and P001-P003 regressions."
 }

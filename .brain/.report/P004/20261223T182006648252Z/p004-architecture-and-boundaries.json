@@ -1,0 +1,18 @@
+{
+  "id": "p004-architecture-and-boundaries",
+  "argv": [
+    "python",
+    "tests/phases/P004/test_p004_architecture.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P004-A1",
+    "P004-A2",
+    "P004-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "95f8044dbd2f5db865ed699d40a4727c96c1a67510ccae52cc72575da708765d",
+  "stderr_sha256": "787c542a47c106feac8fb4f1cdd10eb8bda7944efd0c6db7cc0fd25a652203fe",
+  "stdout_bytes": 51,
+  "stderr_bytes": 799
+}

@@ -1,0 +1,16 @@
+{
+  "id": "p003-regression-check",
+  "argv": [
+    "python",
+    "tests/phases/P003/test_p003_forge_audit.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P004-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "95f8044dbd2f5db865ed699d40a4727c96c1a67510ccae52cc72575da708765d",
+  "stderr_sha256": "20092f62571979d4bf1ff2ca4826cf0e1e1f0a6ed4d9709d0472e6d0410d1ae2",
+  "stdout_bytes": 51,
+  "stderr_bytes": 838
+}

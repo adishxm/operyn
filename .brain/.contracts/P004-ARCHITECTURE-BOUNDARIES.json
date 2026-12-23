@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "contract_id": "P004-ARCHITECTURE-BOUNDARIES",
+  "version": "1.0.0",
+  "status": "ACTIVE_BASELINE",
+  "source_phase": "P004",
+  "depends_on_contract": "P003-CLEAN-ROOM-BASELINE",
+  "impacted_phases": "P005-P156",
+  "stack_baseline": {
+    "desktop_shell": "Tauri 2 (Windows WebView2) + React/TypeScript",
+    "host_kernel": "Rust modular monolith (typed local IPC)",
+    "transactional_state": "SQLite (WAL mode)",
+    "governance_state": "Git-versioned .brain Markdown/JSON",
+    "secret_storage": "OS credential store / DPAPI vault references",
+    "auxiliary_workers": "Scoped Python 3.10+ / CLI adapters",
+    "validated_by_spikes": ["P008", "P009", "P010", "P011", "P012"]
+  },
+  "topology_artifact": "docs/architecture/P004-COMPONENT-TOPOLOGY.json",
+  "document_artifact": "docs/architecture/P004-ARCHITECTURE-AND-TRUST-BOUNDARIES.md",
+  "adr_artifact": ".brain/.decisions/ADR-0004-P004-DESKTOP-STACK-AND-MODULAR-MONOLITH.md",
+  "secrets_or_pii_allowed": false
+}
