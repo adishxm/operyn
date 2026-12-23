@@ -1,0 +1,16 @@
+{
+  "id": "p002-regression-check",
+  "argv": [
+    "python",
+    "tests/phases/P002/test_p002_platform.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P005-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "42d1c56c6910f8f84af975bba00a8def107d774097db1144a8f0f1cd3defeb52",
+  "stderr_sha256": "b6371395b44af6b060664a87835abb2ecfdd3d47184d9f63a1b4221f37707beb",
+  "stdout_bytes": 52,
+  "stderr_bytes": 1174
+}

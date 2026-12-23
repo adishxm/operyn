@@ -1,0 +1,16 @@
+{
+  "id": "p004-regression-check",
+  "argv": [
+    "python",
+    "tests/phases/P004/test_p004_architecture.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P005-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "95f8044dbd2f5db865ed699d40a4727c96c1a67510ccae52cc72575da708765d",
+  "stderr_sha256": "bc43ef520797ac76546b92c400e571fe754dedcc7f22bb527392467945cc4265",
+  "stdout_bytes": 51,
+  "stderr_bytes": 799
+}

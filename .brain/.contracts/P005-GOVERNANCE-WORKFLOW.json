@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "contract_id": "P005-GOVERNANCE-WORKFLOW",
+  "version": "1.0.0",
+  "status": "ACTIVE_BASELINE",
+  "source_phase": "P005",
+  "depends_on_contract": "P004-ARCHITECTURE-BOUNDARIES",
+  "impacted_phases": "P006-P156",
+  "invariants": {
+    "controller_authoritative_over_status_json": true,
+    "dag_must_be_contiguous_and_acyclic": true,
+    "missing_evidence_blocks_finalize": true,
+    "failed_test_blocks_pass": true,
+    "plan_mutation_marks_stale": true,
+    "independent_review_required_where_flagged": true
+  },
+  "workflow_doc_artifact": "docs/governance/P005-BRAIN-WORKFLOW-AND-OWNERSHIP.md",
+  "procedure_artifact": "docs/governance/P005-PHASE-CHANGE-PROCEDURE.json",
+  "adr_artifact": ".brain/.decisions/ADR-0005-P005-GOVERNANCE-AND-GATE-RULES.md",
+  "secrets_or_pii_allowed": false
+}

@@ -1,7 +1,43 @@
 {
   "schema_version": 1,
   "phase": "P005",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p005-governance-and-sandbox-checks",
+      "argv": ["python", "tests/phases/P005/test_p005_governance.py"],
+      "cwd": ".",
+      "timeout_seconds": 90,
+      "criteria": ["P005-A1", "P005-A2", "P005-A3"]
+    },
+    {
+      "id": "p004-regression-check",
+      "argv": ["python", "tests/phases/P004/test_p004_architecture.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P005-A3"]
+    },
+    {
+      "id": "p003-regression-check",
+      "argv": ["python", "tests/phases/P003/test_p003_forge_audit.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P005-A3"]
+    },
+    {
+      "id": "p002-regression-check",
+      "argv": ["python", "tests/phases/P002/test_p002_platform.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P005-A3"]
+    },
+    {
+      "id": "p001-regression-check",
+      "argv": ["python", "tests/phases/P001/test_p001_charter.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P005-A3"]
+    }
+  ],
+  "instructions": "Validates 156-phase DAG, runs live isolated brain.py negative checks (empty tests, locked, forged STATUS.json, failed test, missing review, stale plan), and runs P001-P004 regressions."
 }

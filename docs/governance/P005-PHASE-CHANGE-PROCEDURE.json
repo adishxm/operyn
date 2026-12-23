@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "phase": "P005",
+  "project": "Operyn Elite",
+  "phase_count": 156,
+  "controller_path": ".brain/brain.py",
+  "phase_index_path": ".brain/PHASE-INDEX.json",
+  "tests_schema_path": ".brain/schemas/TESTS.schema.json",
+  "canonical_states": ["LOCKED", "READY", "FAIL", "TEST_PASS", "REVIEW", "PASS", "STALE"],
+  "immutable_attempt_rules": {
+    "preserve_failed_attempts": true,
+    "commit_finalized_receipt_separately": true,
+    "status_json_cannot_force_pass": true,
+    "independent_review_cannot_be_self_approved": true
+  },
+  "change_procedure_steps": [
+    "author_superseding_adr_with_owner_approval",
+    "update_phase_files_and_phase_index_atomically",
+    "run_brain_py_validate_for_ids_and_dag",
+    "revalidate_any_stale_downstream_phases"
+  ],
+  "git_remote_policy": {
+    "intended_remote": "https://github.com/adishxm/operyn.git",
+    "verified_by_owner": true,
+    "visibility": "public",
+    "require_secret_scan_before_push": true
+  },
+  "active_contracts": [
+    ".brain/.contracts/P001-PRODUCT-SCOPE.json",
+    ".brain/.contracts/P002-PLATFORM-BASELINE.json",
+    ".brain/.contracts/P003-CLEAN-ROOM-BASELINE.json",
+    ".brain/.contracts/P004-ARCHITECTURE-BOUNDARIES.json"
+  ],
+  "secrets_or_pii_allowed": false
+}

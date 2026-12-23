@@ -1,0 +1,18 @@
+{
+  "id": "p005-governance-and-sandbox-checks",
+  "argv": [
+    "python",
+    "tests/phases/P005/test_p005_governance.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P005-A1",
+    "P005-A2",
+    "P005-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "7b12d95ca3eda8e9af5cf8acbe78fcc55cb0ac92036c128982d48a65bc7abcb2",
+  "stderr_sha256": "93be03e6e297418a3b757b0327cda329d00dd8dd8e195d2f71c8204ac5294515",
+  "stdout_bytes": 51,
+  "stderr_bytes": 716
+}
