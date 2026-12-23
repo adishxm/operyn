@@ -1,13 +1,10 @@
 # P003 — Forge Prototype Recovery, Reproduction and Reusable-Code Audit | Report index
-**Status: NOT RUN.** This is a template, not a completed report.
-- Current plan: ../../.phases/P003/PLAN.md
-- Acceptance: ../../.phases/P003/ACCEPTANCE.yaml
-- Last accepted attempt: none
-- Tested source commit/tree: not yet available
-- Commands and results: not run
-- Evidence references and hashes: none
-- Independent reviewer: not required by baseline, escalate if risk warrants
-- Blockers / next action: implementation pending
-- Commit/push status: not performed
 
-Create dated attempt folders beneath this directory; preserve every failed, blocked and passing attempt. Each report must contain exact tested files, command argv, exits, logs/checksums, criteria, risks, repair history, unresolved blockers, and reviewer/commit references. Never convert a template into claimed results without actual evidence.
+**Status: PASS (finalized).**
+
+- Last accepted attempt: `20261223T181755933334Z` (`./20261223T181755933334Z/REPORT.md`)
+- Finalization receipt: `./FINALIZED.json`
+- Tested source commit: `1d3d4d1c51a3fef4a69545ce897cfab30b1fcd7f` (`818` manifest files verified byte-for-byte)
+- Decision: `CLEAN_ROOM_BUILD` (zero Forge source found in authorized workspace or public `adishxm` GitHub repos)
+- Tests: `p003` (`8/8` ok), `p002` regression (`11/11` ok), `p001` regression (`13/13` ok)
+- Next eligible phase: `P004`.
