@@ -1,11 +1,12 @@
 # P006 — Threat Model, Privacy Requirements and Risk Register | Report index
 
-**Status: `REVIEW` — paused awaiting mandatory human independent review (`REVIEW.json`).**
+**Status: `PASS` (finalized via externally supplied `REVIEW.json`; residual risks remain OPEN until runtime verification).**
 
-- Latest passing attempt: `20261223T185637566567Z` (`./20261223T185637566567Z/REPORT.md`) — revised after AI-assisted review of attempt `20261223T182456129808Z`
+- Accepted attempt: `20261223T185637566567Z` (`./20261223T185637566567Z/REPORT.md`)
 - Preserved prior attempt: `20261223T182456129808Z` (`./20261223T182456129808Z/REPORT.md`)
-- Evidence stage: `DESIGN_STAGE_STATIC_VALIDATION` (`runtime_security_verified: false` — residual risks remain open until implemented, runtime-tested, and accepted by owner)
+- Finalization receipt: `./FINALIZED.json`
+- Tested & reviewed commit: `ff13d2e6b550d54e127a970d4c4a467c9c024156` (`833` manifest files verified byte-for-byte)
+- Evidence stage: `DESIGN_STAGE_STATIC_VALIDATION` (`runtime_security_verified: false` — all 12 threats remain `OPEN_DESIGN_STAGE_PENDING_IMPLEMENTATION_AND_OWNER_REVIEW`)
 - Automated checks: `p006-threat-model-and-privacy` (`13/13` ok), `p005-regression-check` (`7/7` ok)
-- Independent reviewer: **REQUIRED** — not yet recorded (AI-assisted review is **not** human approval; agent did **not** create `REVIEW.json` or finalize `P006`)
-- Finalization receipt: not yet created
-- Next action: Genuine independent human reviewer inspects attempt `20261223T185637566567Z` and records `REVIEW.json` before `brain.py finalize P006 --commit <sha>`.
+- Review record: `./20261223T185637566567Z/REVIEW.json` (externally supplied by user; `reviewer: "Maxx"`, `decision: "APPROVED"`, minimal `evidence_note`; agent did **not** create, alter, or independently verify reviewer identity/independence — owner bears verification responsibility per `brain.py finalize`).
+- Next eligible phase: **`P007`** (`Release Strategy, Test Strategy and Evidence Standards`; also requires independent review).
