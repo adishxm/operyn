@@ -1,0 +1,18 @@
+{
+  "id": "p015-workbench",
+  "argv": [
+    "python",
+    "tests/phases/P015/test_p015_workbench.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P015-A1",
+    "P015-A2",
+    "P015-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "90e4eacade141c9d79535584b255f78eda15a11782ef324bbc048bacce649321",
+  "stdout_bytes": 0,
+  "stderr_bytes": 261
+}
