@@ -1,17 +1,21 @@
 {
   "schema_version": 1,
   "contract_id": "P006-SECURITY-BASELINE",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "PENDING_INDEPENDENT_REVIEW",
+  "evidence_stage": "DESIGN_STAGE_STATIC_VALIDATION",
+  "runtime_security_verified": false,
   "source_phase": "P006",
   "depends_on_contract": "P005-GOVERNANCE-WORKFLOW",
   "impacted_phases": "P007-P156",
   "invariants": {
     "risk_acceptance_requires_owner": true,
     "independent_review_cannot_be_self_approved": true,
+    "ai_assisted_review_is_not_human_approval": true,
     "external_inputs_are_untrusted_data": true,
     "vault_references_only_no_plaintext_secrets": true,
-    "remote_mesh_no_arbitrary_shell": true
+    "remote_mesh_no_arbitrary_shell": true,
+    "design_stage_does_not_claim_runtime_verification": true
   },
   "threat_register_artifact": "docs/security/P006-THREAT-REGISTER.json",
   "threat_model_artifact": "docs/security/P006-THREAT-MODEL-AND-PRIVACY.md",
