@@ -2,21 +2,34 @@
 Invoke in Antigravity by opening/dragging this file into the chat and saying: **Start Operyn Loop. Resume from the last verified checkpoint, and continue eligible phases until I ask you to stop or you hit a genuine blocker.**
 This is an agent-readable loop contract, not a background daemon. The coding agent must actively run it in its session and obey its permissions, user stop and tool quota. No automatic consumer account rotation or unbounded autonomous external side effects.
 
+## Governance Modes (ADR-0008)
+- **`strict`:** Every `requires_independent_review: true` phase stops in `REVIEW` before downstream phases unlock.
+- **`provisional_solo_dev`** (configured in `.brain/GOVERNANCE-MODE.json`, authorized by founder Aditya Kumar Sharma):
+  - Non-hard-gate phases requiring independent review transition to **`TEST_PASS_REVIEW_PENDING`** (NOT `PASS`) after passing checks and factual `REPORT.md`.
+  - Reversible local development phases may proceed against `TEST_PASS_REVIEW_PENDING` prerequisites.
+  - All pending reviews are tracked in `.brain/REVIEW-QUEUE.json` and `.brain/REVIEW-QUEUE.md` grouped into milestone batches (`B1`–`B7`).
+  - If an upstream `REVIEW.json` records `REJECTED` or `CHANGES_REQUESTED`, its state becomes `REVIEW_REJECTED` and all dependent downstream phases immediately revert to `LOCKED` until fixed and re-tested.
+  - **Hard boundaries are NEVER deferred:** `P140`–`P147`, `P151`, `P152`, `P155`, `P156` remain strict `REVIEW` gates. Real secrets, real accounts/email, external communications, financial actions, unrestricted host execution, remote device sharing, and public/production release are built only in isolated fixtures/simulations until reviewed and owner-consented.
+  - **`brain.py finalize`** still refuses to mark any `requires_independent_review: true` phase as `PASS` without a valid `"decision": "APPROVED"` `REVIEW.json`.
+  - **`brain.py release-check`** blocks release unless ALL 156 phases are final `PASS`.
+
 ## Resume algorithm
-1. Open the existing project root. Read README, PROJECT, REQUIREMENTS, ARCHITECTURE, SECURITY, TESTING, PHASE-INDEX, latest reports/decisions and workspace Git status. Preserve uncommitted changes. Run `python .brain/brain.py validate`, then `python .brain/brain.py status` and `python .brain/brain.py next`. If P001–P006 are accepted, P007 is eligible; do not redo passed tasks unless evidence is stale or impacted.
-2. Select the next READY phase and read its complete PLAN, ACCEPTANCE, DEPENDENCIES and TASKS. Confirm prerequisites on actual evidence. Scope the work, establish file ownership, branch and interface boundaries. Update assignments; use independent workers only when safe and supported. Do not invent a required framework or bypass the phase design.
-3. IMPLEMENT: create/edit real project code or planning artifacts; add actual tests for every required criterion. Do not replace code with a description. Fill phase TESTS.json with actual argv commands, bounded timeout, and criterion mapping. Validate inputs, dependencies, permissions and actual test assertions; never use no-op commands as evidence.
-4. TEST: `python .brain/brain.py check P007` (substitute selected ID). Inspect real log results, test counts and outcomes, semantic correctness and integration. Fix actual failures then run a fresh attempt. Default 3 repair cycles without meaningful improvement: record BLOCKED with the obstacle; ask for required input. Keep earlier failing attempts.
-5. FINALIZE: after tests pass, inspect evidence and write the attempt REPORT.md with specific outcome, exact commands, results, unresolved issues, tested-file manifest and rollback. For independent review, request a real reviewer; wait for their decision. A reviewer records factual decision in the attempt REVIEW.json; do not make one yourself. When mandatory human/live-device/access acceptance is absent, pause or prepare only permitted independent work; do not fake it.
-6. Version control: check staged files for secrets/sensitive logs and scope. Commit exact tested files and safe report. Use `python .brain/brain.py finalize <phase> --commit <sha>` after checking the commit. Save finalization receipt in .report; commit the receipt separately (no self-reference). Push only to verified authorized remote/branch with applicable approvals/protection; record push outcome in report and do not claim a push on failure. No public deployment or protected-main merge by default.
-7. Re-run status, inspect next eligible phase, continue code -> test -> verify -> report -> commit -> authorized push. The baseline chain is deliberately conservative. Do not unlock downstream work via manual status edits.
-8. STOP immediately on the user's request; save current checkpoint and report. Also pause at genuinely missing approvals, hardware, credentials, quota, unsafe state, failed bounded repair, or when no eligible phase remains. Report exact blocker and what is needed. For an unavailable push that does not affect local dependencies, record it honestly and continue locally only if user scope and gates allow.
+1. Open the project root. Run `python .brain/brain.py validate`, `python .brain/brain.py status`, and `python .brain/brain.py next`.
+2. Select the next eligible phase (`READY`, `FAIL`, `STALE`, or `TEST_PASS`) and read its `PLAN.md`, `ACCEPTANCE.yaml`, `DEPENDENCIES.json`, and `TASKS.yaml`.
+3. IMPLEMENT: create real code/artifacts + real tests covering A1–A3; fill `TESTS.json` with direct argv commands.
+4. TEST: `python .brain/brain.py check <phase>`. Fix actual failures with bounded retries (default 3 without progress → record `BLOCKED`). Preserve every prior attempt.
+5. REPORT & COMMIT: write factual `<attempt>/REPORT.md`. Commit exact tested files and safe evidence.
+   - Standard phase (`requires_independent_review: false`): run `python .brain/brain.py finalize <phase> --commit <sha>`, commit `FINALIZED.json` separately.
+   - Review-required phase in `provisional_solo_dev` (non-hard-gate): leave unfinalized as **`TEST_PASS_REVIEW_PENDING`**, update `.brain/REVIEW-QUEUE.json` and `.brain/REVIEW-QUEUE.md`, commit cleanly, and continue to the next eligible local phase.
+   - Hard-gate phase or `strict` mode: stop at **`REVIEW`** and await genuine human `REVIEW.json`.
+6. Push only to verified authorized remote/branch (`https://github.com/adishxm/operyn.git`, `main`), scanning for secrets/PII first.
+7. STOP immediately on user request, quota exhaustion, hard-gate review boundary, unavailable required hardware/credentials, or retry ceiling.
 
 ## Commands
 python .brain/brain.py validate
 python .brain/brain.py status
 python .brain/brain.py next
-python .brain/brain.py check P001
-python .brain/brain.py finalize P001 --commit <tested-commit>
-
-Python only runs defined tests and verifies saved evidence; **the agent writes code**. Do not fabricate test commands/results or reviewer approval.
+python .brain/brain.py check P008
+python .brain/brain.py finalize P008 --commit <tested-commit>
+python .brain/brain.py review-queue
+python .brain/brain.py release-check

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "mode": "provisional_solo_dev",
+  "authorized_by": "Aditya Kumar Sharma",
+  "authorization_role": "sole_founder_developer",
+  "authorized_at": "2026-12-24",
+  "adr": ".brain/.decisions/ADR-0008-PROVISIONAL-SOLO-DEV-GOVERNANCE.md",
+  "review_queue_json": ".brain/REVIEW-QUEUE.json",
+  "review_queue_md": ".brain/REVIEW-QUEUE.md",
+  "strict_mode_fallback": true,
+  "release_allowed": false,
+  "hard_release_gate_phases": [
+    "P140",
+    "P141",
+    "P142",
+    "P143",
+    "P144",
+    "P145",
+    "P146",
+    "P147",
+    "P151",
+    "P152",
+    "P155",
+    "P156"
+  ],
+  "provisional_batch_assignments": {
+    "B1-GOVERNANCE": ["P006", "P007"],
+    "B2-FOUNDATION-LOCAL": ["P026", "P036", "P045", "P050"],
+    "B3-ORCHESTRATION-AND-LOCAL-RUNTIME": ["P060", "P071", "P072", "P082", "P087"],
+    "B4-ASSISTANT-AND-DURABILITY": ["P094", "P103", "P110"],
+    "B5-MESH-AND-HACKATHON": ["P117", "P124", "P134", "P139"],
+    "B6-HARD-SECURITY-ASSURANCE": ["P140", "P141", "P142", "P143", "P144", "P145", "P146", "P147"],
+    "B7-HARD-RELEASE-READINESS": ["P151", "P152", "P155", "P156"]
+  },
+  "reconfirmation_notes": {
+    "P006": "Finalized previously with externally supplied REVIEW.json (reviewer: Maxx, minimal evidence_note); flagged for independent batch re-confirmation in B1-GOVERNANCE without modifying historical evidence."
+  },
+  "deferred_capability_rules": {
+    "provisional_allows_only": "reversible local development, design artifacts, isolated fixtures, and simulations",
+    "never_activate_without_review_and_owner_consent": [
+      "production_or_public_release",
+      "real_account_or_email_access",
+      "real_secret_handling_outside_fixtures",
+      "external_communications",
+      "financial_actions",
+      "unrestricted_host_execution",
+      "remote_device_compute_sharing"
+    ]
+  }
+}
