@@ -1,0 +1,18 @@
+{
+  "id": "p026-identity-security-acceptance",
+  "argv": [
+    "python",
+    "tests/phases/P026/test_p026_security_acceptance.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P026-A1",
+    "P026-A2",
+    "P026-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "3f030dfc3e075a7ff0842240ea7e29666f984858a98c5d96781cf677856d524e",
+  "stderr_sha256": "cac62c1495fc84ed5f024ff8b5e1ddc2a27367aab1b190d8129f69466e59689d",
+  "stdout_bytes": 51,
+  "stderr_bytes": 202
+}

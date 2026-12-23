@@ -1,15 +1,14 @@
 # Operyn Elite — Batched Human Review Queue (`ADR-0008`)
 
 - **Governance mode:** `provisional_solo_dev`
-- **Generated at:** `20261223T203621297853Z`
+- **Generated at:** `20261223T205120617164Z`
 - **Release gate:** `BLOCKED` until all 156 phases are final `PASS` (`python .brain/brain.py release-check`).
-- **Important:** AI-assisted reviews and automated tests do **not** satisfy independent human review. Reviewers must inspect current evidence and record their own `REVIEW.json`.
 
 | Batch | Phase | State | Hard Gate | Attempt | Evidence Path | Decision Required | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `B1-GOVERNANCE` | `P006` | `PASS` | `False` | `20261223T185637566567Z` | `.brain/.report/P006/20261223T185637566567Z/REPORT.md` | `INDEPENDENT_REVIEW_APPROVAL` | Finalized previously with externally supplied REVIEW.json (reviewer: Maxx, minimal evidence_note); flagged for independent batch re-confirmation in B1-GOVERNANCE without modifying historical evidence. |
 | `B1-GOVERNANCE` | `P007` | `TEST_PASS_REVIEW_PENDING` | `False` | `20261223T192246581212Z` | `.brain/.report/P007/20261223T192246581212Z/REPORT.md` | `INDEPENDENT_REVIEW_APPROVAL` |  |
-| `B2-FOUNDATION-LOCAL` | `P026` | `LOCKED` | `False` | `-` | `.brain/.report/P026/REPORT.md` | `INDEPENDENT_REVIEW_APPROVAL` |  |
+| `B2-FOUNDATION-LOCAL` | `P026` | `TEST_PASS_REVIEW_PENDING` | `False` | `20261223T205116388188Z` | `.brain/.report/P026/20261223T205116388188Z/REPORT.md` | `INDEPENDENT_REVIEW_APPROVAL` |  |
 | `B2-FOUNDATION-LOCAL` | `P036` | `LOCKED` | `False` | `-` | `.brain/.report/P036/REPORT.md` | `INDEPENDENT_REVIEW_APPROVAL` |  |
 | `B2-FOUNDATION-LOCAL` | `P045` | `LOCKED` | `False` | `-` | `.brain/.report/P045/REPORT.md` | `INDEPENDENT_REVIEW_APPROVAL` |  |
 | `B2-FOUNDATION-LOCAL` | `P050` | `LOCKED` | `False` | `-` | `.brain/.report/P050/REPORT.md` | `INDEPENDENT_REVIEW_APPROVAL` |  |

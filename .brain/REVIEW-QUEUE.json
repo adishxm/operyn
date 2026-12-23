@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "mode": "provisional_solo_dev",
-  "generated_at": "20261223T203621297853Z",
+  "generated_at": "20261223T205120617164Z",
   "entries": [
     {
       "phase": "P006",
@@ -33,12 +33,12 @@
       "phase": "P026",
       "title": "Identity and Local Data Security Acceptance",
       "batch": "B2-FOUNDATION-LOCAL",
-      "state": "LOCKED",
+      "state": "TEST_PASS_REVIEW_PENDING",
       "hard_release_gate": false,
-      "attempt": null,
+      "attempt": "20261223T205116388188Z",
       "finalized_commit": null,
-      "evidence_path": ".brain/.report/P026/REPORT.md",
-      "review_file_path": null,
+      "evidence_path": ".brain/.report/P026/20261223T205116388188Z/REPORT.md",
+      "review_file_path": ".brain/.report/P026/20261223T205116388188Z/REVIEW.json",
       "reconfirmation_note": null,
       "decision_required": "INDEPENDENT_REVIEW_APPROVAL"
     },
