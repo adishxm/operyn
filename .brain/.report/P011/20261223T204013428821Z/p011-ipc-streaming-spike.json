@@ -1,0 +1,18 @@
+{
+  "id": "p011-ipc-streaming-spike",
+  "argv": [
+    "python",
+    "tests/phases/P011/test_p011_ipc.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P011-A1",
+    "P011-A2",
+    "P011-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "af7451dbb881d958da368cc02b8cca309c382c562cc21f407288b1c005a97c3e",
+  "stderr_sha256": "28e474e944070b4b8942524d0b55730c15686d0339bfed5403a8c874c52b1478",
+  "stdout_bytes": 51,
+  "stderr_bytes": 322
+}

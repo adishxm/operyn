@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
   "phase": "P011",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p011-ipc-streaming-spike",
+      "argv": ["python", "tests/phases/P011/test_p011_ipc.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P011-A1", "P011-A2", "P011-A3"]
+    }
+  ],
+  "instructions": "Tests real localhost authenticated IPC, unauthorized rejection, ordered chunk streaming, mid-stream cancel, and reconnect resume."
 }
