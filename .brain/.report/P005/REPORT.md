@@ -1,13 +1,8 @@
-# P005 — Project .brain Contracts, Ownership and Phase-Gate Workflow | Report index
-**Status: NOT RUN.** This is a template, not a completed report.
-- Current plan: ../../.phases/P005/PLAN.md
-- Acceptance: ../../.phases/P005/ACCEPTANCE.yaml
-- Last accepted attempt: none
-- Tested source commit/tree: not yet available
-- Commands and results: not run
-- Evidence references and hashes: none
-- Independent reviewer: not required by baseline, escalate if risk warrants
-- Blockers / next action: implementation pending
-- Commit/push status: not performed
+# P005 — Project `.brain` Contracts, Ownership and Phase-Gate Workflow | Report index
 
-Create dated attempt folders beneath this directory; preserve every failed, blocked and passing attempt. Each report must contain exact tested files, command argv, exits, logs/checksums, criteria, risks, repair history, unresolved blockers, and reviewer/commit references. Never convert a template into claimed results without actual evidence.
+**Status: PASS (finalized).**
+
+- Last accepted attempt: `20261223T182222047901Z` (`./20261223T182222047901Z/REPORT.md`)
+- Finalization receipt: `./FINALIZED.json`
+- Tested source commit: `77a6fa8cc4f8e6e62b154ba1bd0210b34bc0e5d3` (`828` manifest files verified byte-for-byte)
+- Next eligible phase: `P006` (requires independent human review after passing checks).
