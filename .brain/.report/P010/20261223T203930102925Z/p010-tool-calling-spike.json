@@ -1,0 +1,18 @@
+{
+  "id": "p010-tool-calling-spike",
+  "argv": [
+    "python",
+    "tests/phases/P010/test_p010_tool_calling.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P010-A1",
+    "P010-A2",
+    "P010-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "ed1b822d41245a4723517374de182ea4e2f0b1a9d06fbcdd1dd4793accaddd2a",
+  "stderr_sha256": "dac6392c9f55ffa63eb9345946ee32641c9d86999b473b390a56983e3c205181",
+  "stdout_bytes": 51,
+  "stderr_bytes": 296
+}

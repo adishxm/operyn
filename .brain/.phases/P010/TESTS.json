@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
   "phase": "P010",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p010-tool-calling-spike",
+      "argv": ["python", "tests/phases/P010/test_p010_tool_calling.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P010-A1", "P010-A2", "P010-A3"]
+    }
+  ],
+  "instructions": "Validates normalized tool-call shapes, schema enforcement, unsupported-provider rejection, and secret redaction using offline fixtures."
 }
