@@ -1,0 +1,18 @@
+{
+  "id": "p022-database",
+  "argv": [
+    "python",
+    "tests/phases/P022/test_p022_database.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P022-A1",
+    "P022-A2",
+    "P022-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "41bfbc34c2c9a74b4563eb419346bf71942f63d5eca633e818f9a986c5f49b84",
+  "stdout_bytes": 0,
+  "stderr_bytes": 192
+}
