@@ -1,7 +1,1 @@
-{
-  "schema_version": 1,
-  "phase": "P023",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
-}
+{"schema_version": 1, "phase": "P023", "state": "IMPLEMENTED", "commands": [{"id": "p023-vault-fixture", "argv": ["python", "tests/phases/P023/test_p023_vault.py"], "cwd": ".", "timeout_seconds": 60, "criteria": ["P023-A1", "P023-A2", "P023-A3"]}]}

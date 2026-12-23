@@ -1,0 +1,18 @@
+{
+  "id": "p023-vault-fixture",
+  "argv": [
+    "python",
+    "tests/phases/P023/test_p023_vault.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P023-A1",
+    "P023-A2",
+    "P023-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "5cbf6311c6fb08f5303bbefbcf923feaca64764c4c909188bbe70f6b71900cd0",
+  "stdout_bytes": 0,
+  "stderr_bytes": 194
+}
