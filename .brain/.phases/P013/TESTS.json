@@ -1,7 +1,15 @@
 {
   "schema_version": 1,
   "phase": "P013",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p013-desktop-shell-build",
+      "argv": ["python", "tests/phases/P013/test_p013_desktop_shell.py"],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": ["P013-A1", "P013-A2", "P013-A3"]
+    }
+  ],
+  "instructions": "Tests reproducible build manifest, locked deps, launch/close/relaunch lifecycle without web service, and invalid transition rejection."
 }

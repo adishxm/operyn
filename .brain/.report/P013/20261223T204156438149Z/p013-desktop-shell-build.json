@@ -1,0 +1,18 @@
+{
+  "id": "p013-desktop-shell-build",
+  "argv": [
+    "python",
+    "tests/phases/P013/test_p013_desktop_shell.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P013-A1",
+    "P013-A2",
+    "P013-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "af7451dbb881d958da368cc02b8cca309c382c562cc21f407288b1c005a97c3e",
+  "stderr_sha256": "6ce530231cc1c216e0ffaf952a643c14978c75fc8ed9e258e2652a40d898be5f",
+  "stdout_bytes": 51,
+  "stderr_bytes": 365
+}

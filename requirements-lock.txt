@@ -1,0 +1,3 @@
+# Operyn Elite locked baseline dependencies (stdlib-only core; zero third-party packages required)
+# Target runtime: Python >= 3.10, < 3.13 (verified on Python 3.10.11, Windows 11 64-bit)
+# External pip packages: none
