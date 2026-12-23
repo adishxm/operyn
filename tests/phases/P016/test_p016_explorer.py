@@ -10,7 +10,7 @@ class TestP016Explorer(unittest.TestCase):
     def test_a1_a2_list_view_artifact_and_bounded_logs(self):
         with tempfile.TemporaryDirectory() as d:
             t = Path(d)
-            (t / "main.py").write_text("print('ok')\n", encoding="utf-8")
+            (t / "main.py").write_text("print('ok')\n", encoding="utf-8", newline="\n")
             (t / ".env").write_text("SECRET=nope\n", encoding="utf-8")
             ex = ProjectExplorer(t)
             self.assertEqual(ex.list_files(), ["main.py"])

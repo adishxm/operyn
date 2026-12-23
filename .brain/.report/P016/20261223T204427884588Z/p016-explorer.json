@@ -1,0 +1,18 @@
+{
+  "id": "p016-explorer",
+  "argv": [
+    "python",
+    "tests/phases/P016/test_p016_explorer.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P016-A1",
+    "P016-A2",
+    "P016-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "ab8df0681db49fdccb2db9ae5025dc929a6d485a09f7b1d656fa7e0f45c5b4da",
+  "stdout_bytes": 0,
+  "stderr_bytes": 264
+}
