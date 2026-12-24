@@ -1,0 +1,18 @@
+{
+  "id": "p095-browser-profile",
+  "argv": [
+    "python",
+    "tests/phases/P095/test_p095.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P095-A1",
+    "P095-A2",
+    "P095-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "4c747f207835dd985e23bf38f81074700cd86ff205810795411024dee48c5518",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
