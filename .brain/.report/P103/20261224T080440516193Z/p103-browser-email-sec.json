@@ -1,0 +1,18 @@
+{
+  "id": "p103-browser-email-sec",
+  "argv": [
+    "python",
+    "tests/phases/P103/test_p103.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P103-A1",
+    "P103-A2",
+    "P103-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "2f470ede39119761891d847c74876f8bf4b49046cf315c05165e0299218fa71b",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
