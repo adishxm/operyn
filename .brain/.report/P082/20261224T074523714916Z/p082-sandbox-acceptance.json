@@ -1,0 +1,18 @@
+{
+  "id": "p082-sandbox-acceptance",
+  "argv": [
+    "python",
+    "tests/phases/P082/test_p082.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P082-A1",
+    "P082-A2",
+    "P082-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "6fdbedd0bcecdb0219f5d176f2aad0a7fcfcd35df1e48cab4ea9eb1821e271d5",
+  "stdout_bytes": 0,
+  "stderr_bytes": 130
+}
