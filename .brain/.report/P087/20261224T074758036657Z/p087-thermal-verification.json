@@ -1,0 +1,18 @@
+{
+  "id": "p087-thermal-verification",
+  "argv": [
+    "python",
+    "tests/phases/P087/test_p087.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P087-A1",
+    "P087-A2",
+    "P087-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "6251e9036e6d029458ee3f00e42e1e3dfa8d426c2acb85f013cd9a658d5ab3c2",
+  "stdout_bytes": 0,
+  "stderr_bytes": 130
+}
