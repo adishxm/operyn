@@ -1,0 +1,18 @@
+{
+  "id": "p028-cce-history",
+  "argv": [
+    "python",
+    "tests/phases/P028/test_p028.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P028-A1",
+    "P028-A2",
+    "P028-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "4bc0327a55bf56912573ca08fed0f3d45fe7344af52f20b7f314199f8c25315d",
+  "stdout_bytes": 0,
+  "stderr_bytes": 137
+}
