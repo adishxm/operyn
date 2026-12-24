@@ -1,0 +1,18 @@
+{
+  "id": "p090-research",
+  "argv": [
+    "python",
+    "tests/phases/P090/test_p090.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P090-A1",
+    "P090-A2",
+    "P090-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "99ccd636ef3714206b32b1eb5c341679884d9a5e782de6e63052a8182a218d0d",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
