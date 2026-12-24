@@ -1,0 +1,18 @@
+{
+  "id": "p106-offline",
+  "argv": [
+    "python",
+    "tests/phases/P106/test_p106.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P106-A1",
+    "P106-A2",
+    "P106-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "adfea6b55926d64ff9bb384c116a6944529b3cce1bc294b6adc7e637c0b8d5f1",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
