@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "mode": "provisional_solo_dev",
-  "generated_at": "20261223T205120617164Z",
+  "generated_at": "20261224T061225443924Z",
   "entries": [
     {
       "phase": "P006",
@@ -46,12 +46,12 @@
       "phase": "P036",
       "title": "Long-Session Context Accuracy and Restart Recovery Tests",
       "batch": "B2-FOUNDATION-LOCAL",
-      "state": "LOCKED",
+      "state": "TEST_PASS_REVIEW_PENDING",
       "hard_release_gate": false,
-      "attempt": null,
+      "attempt": "20261224T061215128740Z",
       "finalized_commit": null,
-      "evidence_path": ".brain/.report/P036/REPORT.md",
-      "review_file_path": null,
+      "evidence_path": ".brain/.report/P036/20261224T061215128740Z/REPORT.md",
+      "review_file_path": ".brain/.report/P036/20261224T061215128740Z/REVIEW.json",
       "reconfirmation_note": null,
       "decision_required": "INDEPENDENT_REVIEW_APPROVAL"
     },
