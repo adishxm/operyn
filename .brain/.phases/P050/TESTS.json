@@ -1,7 +1,1 @@
-{
-  "schema_version": 1,
-  "phase": "P050",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
-}
+{"schema_version":1,"phase":"P050","state":"IMPLEMENTED","commands":[{"id":"p050-vertical-slice-gate","argv":["python","tests/phases/P050/test_p050.py"],"cwd":".","timeout_seconds":60,"criteria":["P050-A1","P050-A2","P050-A3"]}]}
