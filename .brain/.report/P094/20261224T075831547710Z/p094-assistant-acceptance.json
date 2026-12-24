@@ -1,0 +1,18 @@
+{
+  "id": "p094-assistant-acceptance",
+  "argv": [
+    "python",
+    "tests/phases/P094/test_p094.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P094-A1",
+    "P094-A2",
+    "P094-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "17f7b9d4612c79f5ef33f91fd34f1ad376a30803a37331ec9c2a622fd67f1f84",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
