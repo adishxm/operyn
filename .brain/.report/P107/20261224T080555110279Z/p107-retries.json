@@ -1,0 +1,18 @@
+{
+  "id": "p107-retries",
+  "argv": [
+    "python",
+    "tests/phases/P107/test_p107.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P107-A1",
+    "P107-A2",
+    "P107-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "c7ddc37e9f5f22cf0682b9d3c0a7070ae12f83537b4b52673f3c500fe108fb64",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
