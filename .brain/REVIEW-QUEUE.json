@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "mode": "provisional_solo_dev",
-  "generated_at": "20261224T061225443924Z",
+  "generated_at": "20261224T061822515046Z",
   "entries": [
     {
       "phase": "P006",
@@ -59,12 +59,12 @@
       "phase": "P045",
       "title": "Provider Switch and Token-Efficiency Acceptance Benchmarks",
       "batch": "B2-FOUNDATION-LOCAL",
-      "state": "LOCKED",
+      "state": "TEST_PASS_REVIEW_PENDING",
       "hard_release_gate": false,
-      "attempt": null,
+      "attempt": "20261224T061809220847Z",
       "finalized_commit": null,
-      "evidence_path": ".brain/.report/P045/REPORT.md",
-      "review_file_path": null,
+      "evidence_path": ".brain/.report/P045/20261224T061809220847Z/REPORT.md",
+      "review_file_path": ".brain/.report/P045/20261224T061809220847Z/REVIEW.json",
       "reconfirmation_note": null,
       "decision_required": "INDEPENDENT_REVIEW_APPROVAL"
     },
