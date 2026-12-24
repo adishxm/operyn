@@ -1,0 +1,18 @@
+{
+  "id": "p076-egress",
+  "argv": [
+    "python",
+    "tests/phases/P076/test_p076.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P076-A1",
+    "P076-A2",
+    "P076-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "113968598bed52c77581dc868edf9f69164b3badaee86a9b9655e431e3164d01",
+  "stdout_bytes": 0,
+  "stderr_bytes": 130
+}
