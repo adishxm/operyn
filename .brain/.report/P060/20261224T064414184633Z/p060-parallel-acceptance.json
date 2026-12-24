@@ -1,0 +1,18 @@
+{
+  "id": "p060-parallel-acceptance",
+  "argv": [
+    "python",
+    "tests/phases/P060/test_p060.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P060-A1",
+    "P060-A2",
+    "P060-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "3f030dfc3e075a7ff0842240ea7e29666f984858a98c5d96781cf677856d524e",
+  "stderr_sha256": "4331bb78138f7db403d455ab7881abd2405e7ad00e4202b7b5f8af3bbd4ff372",
+  "stdout_bytes": 51,
+  "stderr_bytes": 158
+}
