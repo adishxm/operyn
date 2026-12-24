@@ -1,0 +1,18 @@
+{
+  "id": "p030-cce-decisions",
+  "argv": [
+    "python",
+    "tests/phases/P030/test_p030.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P030-A1",
+    "P030-A2",
+    "P030-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "3eea76730160c947210497cdcc395b634d759701da7499fff0e2ff6077a30a02",
+  "stdout_bytes": 0,
+  "stderr_bytes": 137
+}
