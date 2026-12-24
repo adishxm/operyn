@@ -1,0 +1,18 @@
+{
+  "id": "p039-local-registry",
+  "argv": [
+    "python",
+    "tests/phases/P039/test_p039.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P039-A1",
+    "P039-A2",
+    "P039-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "bafd6830be879883199514559b5a906d874ad90dc3910fdfa9cddb3411927474",
+  "stdout_bytes": 0,
+  "stderr_bytes": 137
+}
