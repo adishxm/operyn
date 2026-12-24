@@ -1,7 +1,1 @@
-{
-  "schema_version": 1,
-  "phase": "P080",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
-}
+{"schema_version":1,"phase":"P080","state":"IMPLEMENTED","commands":[{"id":"p080-takeover","argv":["python","tests/phases/P080/test_p080.py"],"cwd":".","timeout_seconds":60,"criteria":["P080-A1","P080-A2","P080-A3"]}]}

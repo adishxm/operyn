@@ -1,7 +1,1 @@
-{
-  "schema_version": 1,
-  "phase": "P082",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
-}
+{"schema_version":1,"phase":"P082","state":"IMPLEMENTED","commands":[{"id":"p082-sandbox-acceptance","argv":["python","tests/phases/P082/test_p082.py"],"cwd":".","timeout_seconds":60,"criteria":["P082-A1","P082-A2","P082-A3"]}]}

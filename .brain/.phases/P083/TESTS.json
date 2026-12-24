@@ -1,7 +1,1 @@
-{
-  "schema_version": 1,
-  "phase": "P083",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
-}
+{"schema_version":1,"phase":"P083","state":"IMPLEMENTED","commands":[{"id":"p083-gpu-compat","argv":["python","tests/phases/P083/test_p083.py"],"cwd":".","timeout_seconds":60,"criteria":["P083-A1","P083-A2","P083-A3"]}]}

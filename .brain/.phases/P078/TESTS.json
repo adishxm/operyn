@@ -1,7 +1,1 @@
-{
-  "schema_version": 1,
-  "phase": "P078",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
-}
+{"schema_version":1,"phase":"P078","state":"IMPLEMENTED","commands":[{"id":"p078-capacity","argv":["python","tests/phases/P078/test_p078.py"],"cwd":".","timeout_seconds":60,"criteria":["P078-A1","P078-A2","P078-A3"]}]}
