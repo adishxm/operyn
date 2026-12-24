@@ -1,0 +1,18 @@
+{
+  "id": "p042-limit-recovery",
+  "argv": [
+    "python",
+    "tests/phases/P042/test_p042.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P042-A1",
+    "P042-A2",
+    "P042-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "934447b295cab017eaf449b1cd842e5b6272dbb0552d09b8e4bbc1267170c236",
+  "stdout_bytes": 0,
+  "stderr_bytes": 137
+}
