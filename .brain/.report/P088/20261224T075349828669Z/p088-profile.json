@@ -1,0 +1,18 @@
+{
+  "id": "p088-profile",
+  "argv": [
+    "python",
+    "tests/phases/P088/test_p088.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P088-A1",
+    "P088-A2",
+    "P088-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "ca2f8e32eaa4cccd120d0796732d3d5ca16eb643cd821e48ddb4f6668895cd83",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
