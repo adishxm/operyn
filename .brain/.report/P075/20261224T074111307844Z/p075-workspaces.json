@@ -1,0 +1,18 @@
+{
+  "id": "p075-workspaces",
+  "argv": [
+    "python",
+    "tests/phases/P075/test_p075.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P075-A1",
+    "P075-A2",
+    "P075-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "ed836b081f529b151a2fce4a99f1b01f014746cec9705bfb519d8e4ced44fddc",
+  "stdout_bytes": 0,
+  "stderr_bytes": 130
+}
