@@ -1,0 +1,18 @@
+{
+  "id": "p101-outbox",
+  "argv": [
+    "python",
+    "tests/phases/P101/test_p101.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P101-A1",
+    "P101-A2",
+    "P101-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "3ea0571c8e9ccd37128e8896f66f77b9485ca8501562e0d7bf989315ac2ff106",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
