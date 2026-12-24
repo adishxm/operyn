@@ -1,0 +1,18 @@
+{
+  "id": "p083-gpu-compat",
+  "argv": [
+    "python",
+    "tests/phases/P083/test_p083.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P083-A1",
+    "P083-A2",
+    "P083-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "4ccd6934bd7a70105fcdae6ae04d757eb32ef0ed4bb9cf88a2c7b0fb12374669",
+  "stdout_bytes": 0,
+  "stderr_bytes": 130
+}
