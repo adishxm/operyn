@@ -1,0 +1,18 @@
+{
+  "id": "p034-cce-compactor",
+  "argv": [
+    "python",
+    "tests/phases/P034/test_p034.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P034-A1",
+    "P034-A2",
+    "P034-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "934447b295cab017eaf449b1cd842e5b6272dbb0552d09b8e4bbc1267170c236",
+  "stdout_bytes": 0,
+  "stderr_bytes": 137
+}
