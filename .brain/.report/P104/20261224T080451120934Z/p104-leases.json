@@ -1,0 +1,18 @@
+{
+  "id": "p104-leases",
+  "argv": [
+    "python",
+    "tests/phases/P104/test_p104.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P104-A1",
+    "P104-A2",
+    "P104-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "ecf9a2dd78ebc87c02b9397043af63ab27adbca584b3b3c853ba03880e8829da",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
