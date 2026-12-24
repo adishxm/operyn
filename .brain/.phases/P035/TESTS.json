@@ -1,7 +1,1 @@
-{
-  "schema_version": 1,
-  "phase": "P035",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
-}
+{"schema_version":1,"phase":"P035","state":"IMPLEMENTED","commands":[{"id":"p035-cce-corrections","argv":["python","tests/phases/P035/test_p035.py"],"cwd":".","timeout_seconds":60,"criteria":["P035-A1","P035-A2","P035-A3"]}]}
