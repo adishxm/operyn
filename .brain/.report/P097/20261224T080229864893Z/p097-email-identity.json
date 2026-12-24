@@ -1,0 +1,18 @@
+{
+  "id": "p097-email-identity",
+  "argv": [
+    "python",
+    "tests/phases/P097/test_p097.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P097-A1",
+    "P097-A2",
+    "P097-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "1eda02704b399e2739f409b1b106b62234d39d49dfbb4b4366c296f7b2a76faf",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
