@@ -1,0 +1,18 @@
+{
+  "id": "p045-model-acceptance",
+  "argv": [
+    "python",
+    "tests/phases/P045/test_p045.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P045-A1",
+    "P045-A2",
+    "P045-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "3f030dfc3e075a7ff0842240ea7e29666f984858a98c5d96781cf677856d524e",
+  "stderr_sha256": "0d797015d7d7b5890b7f5fdf74f7be7f5a4e3b55b85862ea003791bec31a426a",
+  "stdout_bytes": 51,
+  "stderr_bytes": 154
+}
