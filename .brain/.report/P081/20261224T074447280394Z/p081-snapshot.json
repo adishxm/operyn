@@ -1,0 +1,18 @@
+{
+  "id": "p081-snapshot",
+  "argv": [
+    "python",
+    "tests/phases/P081/test_p081.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P081-A1",
+    "P081-A2",
+    "P081-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "3cc26e186b3fbc05f96cb4b79468e3c420699590aafd4f48b1461e70479883d1",
+  "stdout_bytes": 0,
+  "stderr_bytes": 130
+}
