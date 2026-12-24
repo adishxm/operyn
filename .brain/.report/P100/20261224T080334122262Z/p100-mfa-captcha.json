@@ -1,0 +1,18 @@
+{
+  "id": "p100-mfa-captcha",
+  "argv": [
+    "python",
+    "tests/phases/P100/test_p100.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P100-A1",
+    "P100-A2",
+    "P100-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "ed8fd74d2d6479aa8c2d1ef4e81d9988c0acdf4ce5ec5ba2773806d62b3b05cb",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
