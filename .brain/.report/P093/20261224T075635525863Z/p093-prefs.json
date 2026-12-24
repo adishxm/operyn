@@ -1,0 +1,18 @@
+{
+  "id": "p093-prefs",
+  "argv": [
+    "python",
+    "tests/phases/P093/test_p093.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P093-A1",
+    "P093-A2",
+    "P093-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "4f0d47b48b428df739c4d098c35575f68dd1dd73ed804a9fc9be6ad84029eed4",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
