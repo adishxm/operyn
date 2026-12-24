@@ -1,0 +1,18 @@
+{
+  "id": "p061-repo-import",
+  "argv": [
+    "python",
+    "tests/phases/P061/test_p061.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P061-A1",
+    "P061-A2",
+    "P061-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "3eea76730160c947210497cdcc395b634d759701da7499fff0e2ff6077a30a02",
+  "stdout_bytes": 0,
+  "stderr_bytes": 137
+}
