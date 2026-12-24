@@ -1,0 +1,18 @@
+{
+  "id": "p048-runner",
+  "argv": [
+    "python",
+    "tests/phases/P048/test_p048.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P048-A1",
+    "P048-A2",
+    "P048-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "fc39356ea6c67ce058fd0db98c8102889f880152ae2e812b57a96f3281726cdd",
+  "stdout_bytes": 0,
+  "stderr_bytes": 137
+}
