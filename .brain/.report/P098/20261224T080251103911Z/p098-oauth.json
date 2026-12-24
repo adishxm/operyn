@@ -1,0 +1,18 @@
+{
+  "id": "p098-oauth",
+  "argv": [
+    "python",
+    "tests/phases/P098/test_p098.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P098-A1",
+    "P098-A2",
+    "P098-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "c385f832ec664bd53ee21a3699c5b02d96ed34d7a222657b19e8b1ed78b74f6b",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
