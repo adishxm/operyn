@@ -1,0 +1,18 @@
+{
+  "id": "p105-errors",
+  "argv": [
+    "python",
+    "tests/phases/P105/test_p105.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P105-A1",
+    "P105-A2",
+    "P105-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "2f10f86b72767164cce9ee7daf70aebfe1c86f05733964aa399b58acaedcf492",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
