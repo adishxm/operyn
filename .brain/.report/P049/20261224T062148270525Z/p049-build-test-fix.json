@@ -1,0 +1,18 @@
+{
+  "id": "p049-build-test-fix",
+  "argv": [
+    "python",
+    "tests/phases/P049/test_p049.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P049-A1",
+    "P049-A2",
+    "P049-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "a28b98a2da5e871c7e44278c8bc3461b738c7b4de639d28f29e1867176baefc8",
+  "stdout_bytes": 0,
+  "stderr_bytes": 137
+}
