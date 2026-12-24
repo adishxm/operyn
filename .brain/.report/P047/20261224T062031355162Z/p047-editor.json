@@ -1,0 +1,18 @@
+{
+  "id": "p047-editor",
+  "argv": [
+    "python",
+    "tests/phases/P047/test_p047.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P047-A1",
+    "P047-A2",
+    "P047-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "c5effd587573663b702f3d586f22bd99f6221596a27d87acaecf65f5ed8b24b0",
+  "stdout_bytes": 0,
+  "stderr_bytes": 137
+}
