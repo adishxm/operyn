@@ -1,0 +1,18 @@
+{
+  "id": "p072-benchmark",
+  "argv": [
+    "python",
+    "tests/phases/P072/test_p072.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P072-A1",
+    "P072-A2",
+    "P072-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "60a9e2a1ba577624169b5643f51c0a2981b9f742414b9960a7604a58489320c5",
+  "stdout_bytes": 0,
+  "stderr_bytes": 137
+}
