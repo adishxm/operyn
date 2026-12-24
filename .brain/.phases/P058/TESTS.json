@@ -1,7 +1,1 @@
-{
-  "schema_version": 1,
-  "phase": "P058",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
-}
+{"schema_version":1,"phase":"P058","state":"IMPLEMENTED","commands":[{"id":"p058-replan","argv":["python","tests/phases/P058/test_p058.py"],"cwd":".","timeout_seconds":60,"criteria":["P058-A1","P058-A2","P058-A3"]}]}
