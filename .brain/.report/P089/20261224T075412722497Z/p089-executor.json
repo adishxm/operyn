@@ -1,0 +1,18 @@
+{
+  "id": "p089-executor",
+  "argv": [
+    "python",
+    "tests/phases/P089/test_p089.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P089-A1",
+    "P089-A2",
+    "P089-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "497b08e3ac9de6b9a87cd90322b90d5ed6cf80f737255d3d5d563f3d7e36fc98",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
