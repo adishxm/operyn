@@ -1,0 +1,18 @@
+{
+  "id": "p096-browser-transfer",
+  "argv": [
+    "python",
+    "tests/phases/P096/test_p096.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P096-A1",
+    "P096-A2",
+    "P096-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "2f1485c126729fdbe42fb308ee3f3e79981830e4347b0626edb94b0b47e9fc6f",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
