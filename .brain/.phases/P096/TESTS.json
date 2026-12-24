@@ -1,7 +1,21 @@
 {
   "schema_version": 1,
   "phase": "P096",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p096-browser-transfer",
+      "argv": [
+        "python",
+        "tests/phases/P096/test_p096.py"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": [
+        "P096-A1",
+        "P096-A2",
+        "P096-A3"
+      ]
+    }
+  ]
 }

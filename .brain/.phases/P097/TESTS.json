@@ -1,7 +1,21 @@
 {
   "schema_version": 1,
   "phase": "P097",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p097-email-identity",
+      "argv": [
+        "python",
+        "tests/phases/P097/test_p097.py"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": [
+        "P097-A1",
+        "P097-A2",
+        "P097-A3"
+      ]
+    }
+  ]
 }

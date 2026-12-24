@@ -1,7 +1,21 @@
 {
   "schema_version": 1,
   "phase": "P107",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p107-retries",
+      "argv": [
+        "python",
+        "tests/phases/P107/test_p107.py"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": [
+        "P107-A1",
+        "P107-A2",
+        "P107-A3"
+      ]
+    }
+  ]
 }

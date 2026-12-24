@@ -1,7 +1,21 @@
 {
   "schema_version": 1,
   "phase": "P098",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p098-oauth",
+      "argv": [
+        "python",
+        "tests/phases/P098/test_p098.py"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": [
+        "P098-A1",
+        "P098-A2",
+        "P098-A3"
+      ]
+    }
+  ]
 }
