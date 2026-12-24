@@ -1,0 +1,18 @@
+{
+  "id": "p092-scheduler",
+  "argv": [
+    "python",
+    "tests/phases/P092/test_p092.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P092-A1",
+    "P092-A2",
+    "P092-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "3dba473aa9866754d2a3cab387f3fe914ae6aff4171962064c8ca3d56dcf348f",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
