@@ -1,0 +1,18 @@
+{
+  "id": "p062-discovery",
+  "argv": [
+    "python",
+    "tests/phases/P062/test_p062.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P062-A1",
+    "P062-A2",
+    "P062-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "348dc6ba142d417d49c0a1d46857aa2ba4ff34d673b3ffb0cd5664e37fb7777f",
+  "stdout_bytes": 0,
+  "stderr_bytes": 137
+}
