@@ -1,0 +1,18 @@
+{
+  "id": "p099-account-create",
+  "argv": [
+    "python",
+    "tests/phases/P099/test_p099.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P099-A1",
+    "P099-A2",
+    "P099-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "b5a333c752f028bbf7922daac167ed671be7b8f9b01bcafd00882306291e2784",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
