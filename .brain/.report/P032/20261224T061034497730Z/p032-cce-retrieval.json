@@ -1,0 +1,18 @@
+{
+  "id": "p032-cce-retrieval",
+  "argv": [
+    "python",
+    "tests/phases/P032/test_p032.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P032-A1",
+    "P032-A2",
+    "P032-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "a50e89c0736f81ad61b00d735c3b2e2bf81aaee36b279567ff2de213b9cdca2b",
+  "stdout_bytes": 0,
+  "stderr_bytes": 137
+}
