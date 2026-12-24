@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "mode": "provisional_solo_dev",
-  "generated_at": "20261224T062246276816Z",
+  "generated_at": "20261224T064429345368Z",
   "entries": [
     {
       "phase": "P006",
@@ -85,12 +85,12 @@
       "phase": "P060",
       "title": "Parallel Worker Execution and .brain Consistency Acceptance",
       "batch": "B3-ORCHESTRATION-AND-LOCAL-RUNTIME",
-      "state": "LOCKED",
+      "state": "TEST_PASS_REVIEW_PENDING",
       "hard_release_gate": false,
-      "attempt": null,
+      "attempt": "20261224T064414184633Z",
       "finalized_commit": null,
-      "evidence_path": ".brain/.report/P060/REPORT.md",
-      "review_file_path": null,
+      "evidence_path": ".brain/.report/P060/20261224T064414184633Z/REPORT.md",
+      "review_file_path": ".brain/.report/P060/20261224T064414184633Z/REVIEW.json",
       "reconfirmation_note": null,
       "decision_required": "INDEPENDENT_REVIEW_APPROVAL"
     },
