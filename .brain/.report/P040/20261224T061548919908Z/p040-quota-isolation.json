@@ -1,0 +1,18 @@
+{
+  "id": "p040-quota-isolation",
+  "argv": [
+    "python",
+    "tests/phases/P040/test_p040.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P040-A1",
+    "P040-A2",
+    "P040-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e12343d0312620771a1f701cbdf61f08b4b7e8eb8da4f93af1771dfe8fb593ca",
+  "stdout_bytes": 0,
+  "stderr_bytes": 137
+}
