@@ -1,0 +1,18 @@
+{
+  "id": "p055-scheduler",
+  "argv": [
+    "python",
+    "tests/phases/P055/test_p055.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P055-A1",
+    "P055-A2",
+    "P055-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "9364d0b2b5a171a6c6ad41770d06408982d7e2eb4a6187c8bf855d5eeccc3344",
+  "stdout_bytes": 0,
+  "stderr_bytes": 137
+}
