@@ -1,0 +1,18 @@
+{
+  "id": "p057-board",
+  "argv": [
+    "python",
+    "tests/phases/P057/test_p057.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P057-A1",
+    "P057-A2",
+    "P057-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "934447b295cab017eaf449b1cd842e5b6272dbb0552d09b8e4bbc1267170c236",
+  "stdout_bytes": 0,
+  "stderr_bytes": 137
+}
