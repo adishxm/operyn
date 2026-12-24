@@ -1,0 +1,10 @@
+{
+  "phase": "P067",
+  "attempt": "20261224T065011416942Z",
+  "commit": "120f0d1052badcb6e8bcd53ac07f02461cca4845",
+  "result_sha256": "f040be11a920dbea61e4613987a91082c8ebc969f5c72e9e21cd200747b63387",
+  "report_sha256": "f2a3461132424d7dd230c5ffcf82ce0ecee5ce007a539b2be58435934bf2f696",
+  "finalized_at": "20261224T065031518546Z",
+  "push": "NOT_RECORDED",
+  "note": "Commit this receipt separately; authorized push may be recorded separately."
+}
