@@ -1,0 +1,18 @@
+{
+  "id": "p031-cce-indexer",
+  "argv": [
+    "python",
+    "tests/phases/P031/test_p031.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P031-A1",
+    "P031-A2",
+    "P031-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "2c980253e6bbf4c85bf67afd599e1cf662be21880e8efea5102b901ef1bdc50a",
+  "stdout_bytes": 0,
+  "stderr_bytes": 137
+}
