@@ -1,7 +1,1 @@
-{
-  "schema_version": 1,
-  "phase": "P042",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
-}
+{"schema_version":1,"phase":"P042","state":"IMPLEMENTED","commands":[{"id":"p042-limit-recovery","argv":["python","tests/phases/P042/test_p042.py"],"cwd":".","timeout_seconds":60,"criteria":["P042-A1","P042-A2","P042-A3"]}]}

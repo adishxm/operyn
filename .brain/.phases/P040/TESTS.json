@@ -1,7 +1,1 @@
-{
-  "schema_version": 1,
-  "phase": "P040",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
-}
+{"schema_version":1,"phase":"P040","state":"IMPLEMENTED","commands":[{"id":"p040-quota-isolation","argv":["python","tests/phases/P040/test_p040.py"],"cwd":".","timeout_seconds":60,"criteria":["P040-A1","P040-A2","P040-A3"]}]}
