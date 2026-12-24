@@ -1,0 +1,18 @@
+{
+  "id": "p109-backup",
+  "argv": [
+    "python",
+    "tests/phases/P109/test_p109.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P109-A1",
+    "P109-A2",
+    "P109-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "aeb8d5857a9ad62e1e0bcf0fa8d6734b07ff35f094620e4f09c103b5a56dc4db",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
