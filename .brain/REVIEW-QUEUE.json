@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "mode": "provisional_solo_dev",
-  "generated_at": "20261224T064429345368Z",
+  "generated_at": "20261224T065240415388Z",
   "entries": [
     {
       "phase": "P006",
@@ -98,12 +98,12 @@
       "phase": "P071",
       "title": "Protected Main, Release Approvals, Rollback and Provenance",
       "batch": "B3-ORCHESTRATION-AND-LOCAL-RUNTIME",
-      "state": "LOCKED",
+      "state": "TEST_PASS_REVIEW_PENDING",
       "hard_release_gate": false,
-      "attempt": null,
+      "attempt": "20261224T065222192670Z",
       "finalized_commit": null,
-      "evidence_path": ".brain/.report/P071/REPORT.md",
-      "review_file_path": null,
+      "evidence_path": ".brain/.report/P071/20261224T065222192670Z/REPORT.md",
+      "review_file_path": ".brain/.report/P071/20261224T065222192670Z/REVIEW.json",
       "reconfirmation_note": null,
       "decision_required": "INDEPENDENT_REVIEW_APPROVAL"
     },
@@ -111,12 +111,12 @@
       "phase": "P072",
       "title": "Parallel-Builder versus Single-Agent Quality, Time and Token Benchmark",
       "batch": "B3-ORCHESTRATION-AND-LOCAL-RUNTIME",
-      "state": "LOCKED",
+      "state": "TEST_PASS_REVIEW_PENDING",
       "hard_release_gate": false,
-      "attempt": null,
+      "attempt": "20261224T065232412904Z",
       "finalized_commit": null,
-      "evidence_path": ".brain/.report/P072/REPORT.md",
-      "review_file_path": null,
+      "evidence_path": ".brain/.report/P072/20261224T065232412904Z/REPORT.md",
+      "review_file_path": ".brain/.report/P072/20261224T065232412904Z/REVIEW.json",
       "reconfirmation_note": null,
       "decision_required": "INDEPENDENT_REVIEW_APPROVAL"
     },
