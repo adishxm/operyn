@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "mode": "provisional_solo_dev",
-  "generated_at": "20261224T061822515046Z",
+  "generated_at": "20261224T062246276816Z",
   "entries": [
     {
       "phase": "P006",
@@ -72,12 +72,12 @@
       "phase": "P050",
       "title": "Single-Agent Desktop Builder End-to-End Gate",
       "batch": "B2-FOUNDATION-LOCAL",
-      "state": "LOCKED",
+      "state": "TEST_PASS_REVIEW_PENDING",
       "hard_release_gate": false,
-      "attempt": null,
+      "attempt": "20261224T062227328006Z",
       "finalized_commit": null,
-      "evidence_path": ".brain/.report/P050/REPORT.md",
-      "review_file_path": null,
+      "evidence_path": ".brain/.report/P050/20261224T062227328006Z/REPORT.md",
+      "review_file_path": ".brain/.report/P050/20261224T062227328006Z/REVIEW.json",
       "reconfirmation_note": null,
       "decision_required": "INDEPENDENT_REVIEW_APPROVAL"
     },
