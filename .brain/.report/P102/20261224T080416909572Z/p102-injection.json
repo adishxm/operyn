@@ -1,0 +1,18 @@
+{
+  "id": "p102-injection",
+  "argv": [
+    "python",
+    "tests/phases/P102/test_p102.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P102-A1",
+    "P102-A2",
+    "P102-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "5f31c6d628ba5c21169c175791b98f847ef5496ac00957e7952d8baba2cbb371",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
