@@ -1,0 +1,18 @@
+{
+  "id": "p050-vertical-slice-gate",
+  "argv": [
+    "python",
+    "tests/phases/P050/test_p050.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P050-A1",
+    "P050-A2",
+    "P050-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "3f030dfc3e075a7ff0842240ea7e29666f984858a98c5d96781cf677856d524e",
+  "stderr_sha256": "2ef6aa1b99beaa179fb7314caf191dced17fc7e0e1d2928933eb432b44c5b890",
+  "stdout_bytes": 51,
+  "stderr_bytes": 157
+}
