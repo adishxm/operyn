@@ -1,0 +1,18 @@
+{
+  "id": "p114-team",
+  "argv": [
+    "python",
+    "tests/phases/P114/test_p114.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P114-A1",
+    "P114-A2",
+    "P114-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "d710ef4f0772c12b283af919fca73c413991c84a33b9770e3ccafbefedef3369",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
