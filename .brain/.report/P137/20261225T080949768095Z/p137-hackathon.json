@@ -1,0 +1,18 @@
+{
+  "id": "p137-hackathon",
+  "argv": [
+    "python",
+    "tests/phases/P137/test_p137.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P137-A1",
+    "P137-A2",
+    "P137-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "5774fc3af199ff6b600e2fce422ea7884fe9ebd5c74be4501dc9b4d259b870cc",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
