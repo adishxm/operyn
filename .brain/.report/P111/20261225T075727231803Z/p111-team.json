@@ -1,0 +1,18 @@
+{
+  "id": "p111-team",
+  "argv": [
+    "python",
+    "tests/phases/P111/test_p111.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P111-A1",
+    "P111-A2",
+    "P111-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "c1a76bdb6b63c67fe7ddc4dc7532d901b3f3948fa04b7ded5218de7f2d652184",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
