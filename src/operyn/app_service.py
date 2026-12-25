@@ -93,7 +93,7 @@ from operyn.orchestrator.scheduler import schedule_parallel_wave
 from operyn.orchestrator.worker_plan import build_worker_plan
 from operyn.runtime.capacity import compute_max_workspaces
 from operyn.runtime.inventory import get_live_inventory
-from operyn.runtime.vm_backend import VirtualComputerManager, probe_vm_capabilities
+from operyn.runtime.vm_backend import VirtualComputerManager, probe_vm_capabilities, probe_vm_capabilities_with_registry
 from operyn.team.manager import TeamManager
 
 APP_VERSION = "0.2.0-local-alpha"
@@ -2213,6 +2213,7 @@ class OperynService:
         self.paused = True
         self.cancelled = True
         self.permissions.emergency_halted = True
+        self.vm_manager.set_emergency_stop(True)
         self.cancel_active_stream()
         self._kv_set("emergency_stopped", True)
         self._kv_set("paused", True)
@@ -2225,6 +2226,7 @@ class OperynService:
         self.paused = False
         self.cancelled = False
         self.permissions.emergency_halted = False
+        self.vm_manager.set_emergency_stop(False)
         self._kv_set("emergency_stopped", False)
         self._kv_set("paused", False)
         try:
@@ -2377,14 +2379,73 @@ class OperynService:
     # ------------------------------------------------------------------ virtual computer runtime (P073-P087 honest backend)
     def probe_vm_runtime(self, refresh: bool = True) -> dict[str, Any]:
         if refresh or self._cached_vm_caps is None:
-            self._cached_vm_caps = probe_vm_capabilities(
+            self._cached_vm_caps = probe_vm_capabilities_with_registry(
                 owner_ram_reserve_mib=int(self.settings.owner_ram_reserve_mib),
                 owner_disk_reserve_gb=int(self.settings.owner_disk_reserve_gb),
             )
         return self._cached_vm_caps
 
     def list_vm_instances(self) -> list[dict[str, Any]]:
-        return [inst.to_dict() for inst in self.vm_manager.instances.values()]
+        return self.vm_manager.list_instances()
+
+    def create_browser_workspace(
+        self,
+        name: str = "Isolated Browser Guest",
+        *,
+        width: int = 1024,
+        height: int = 640,
+        accent_hex: str = "#a78bfa",
+        network_mode: str = "OFFLINE",
+        egress_allowlist: list[str] | None = None,
+    ) -> dict[str, Any]:
+        if self.emergency_stopped:
+            raise PolicyDeniedError("Emergency stop active.")
+        inst = self.vm_manager.create_browser_workspace(
+            name, width=width, height=height, accent_hex=accent_hex,
+            network_mode=network_mode, egress_allowlist=egress_allowlist,
+        )
+        self._record_audit(OWNER_ACTOR, "browser_workspace_created", f"id={inst.vm_id} mode={inst.mode} {inst.width}x{inst.height}")
+        return inst.to_dict()
+
+    def vm_open_viewer(self, vm_id: str, ttl_s: float = 60.0) -> dict[str, Any]:
+        sess = self.vm_manager.open_viewer_session(vm_id, ttl_s=ttl_s)
+        self._record_audit(OWNER_ACTOR, "vm_viewer_opened", f"id={vm_id} epoch={sess['epoch']}")
+        return sess
+
+    def vm_capture_frame(self, vm_id: str, viewer_token: str | None = None, fmt: str = "jpeg", quality: int = 72) -> Any:
+        return self.vm_manager.capture_frame(vm_id, viewer_token=viewer_token, fmt=fmt, quality=quality)
+
+    def vm_human_input(self, vm_id: str, *, viewer_token: str, lease_id: str, seq: int, event: dict[str, Any]) -> dict[str, Any]:
+        if self.emergency_stopped:
+            raise PolicyDeniedError("Emergency stop active.")
+        return self.vm_manager.dispatch_human_input(
+            vm_id, viewer_token=viewer_token, lease_id=lease_id, seq=seq, event=event
+        )
+
+    def vm_agent_input(self, vm_id: str, event: dict[str, Any], expected_lease_id: str | None = None) -> dict[str, Any]:
+        if self.emergency_stopped:
+            raise PolicyDeniedError("Emergency stop active.")
+        return self.vm_manager.dispatch_agent_input(vm_id, event, expected_lease_id=expected_lease_id)
+
+    def vm_resize(self, vm_id: str, width: int, height: int) -> dict[str, Any]:
+        frame = self.vm_manager.resize_guest(vm_id, width, height)
+        return frame.meta()
+
+    def vm_navigate(self, vm_id: str, url: str) -> dict[str, Any]:
+        res = self.vm_manager.navigate_guest(vm_id, url)
+        self._record_audit(OWNER_ACTOR, "vm_navigate", f"id={vm_id} url={url[:80]}")
+        return res
+
+    def vm_viewer_heartbeat(self, vm_id: str, viewer_token: str) -> dict[str, Any]:
+        return self.vm_manager.viewer_heartbeat(vm_id, viewer_token)
+
+    def vm_viewer_disconnect(self, vm_id: str) -> list[str]:
+        released = self.vm_manager.viewer_disconnect(vm_id)
+        self._record_audit(OWNER_ACTOR, "vm_viewer_disconnect", f"id={vm_id} released={len(released)}")
+        return released
+
+    def vm_read_guest_state(self, vm_id: str) -> dict[str, Any]:
+        return self.vm_manager.read_guest_state(vm_id)
 
     def vm_create(self, name: str, *, require_kernel_vm: bool = False, cpu_limit: int = 2, ram_limit_mib: int = 512, disk_limit_mib: int = 256, network_mode: str = "OFFLINE") -> dict[str, Any]:
         caps = self.probe_vm_runtime(refresh=True)
@@ -2465,6 +2526,10 @@ class OperynService:
 
     def close(self) -> None:
         self._record_audit(OWNER_ACTOR, "session_close", "clean shutdown")
+        try:
+            self.vm_manager.close_all()
+        except Exception:
+            pass
         try:
             self.supervisor.stop()
         except Exception:

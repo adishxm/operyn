@@ -17,11 +17,14 @@ from pathlib import Path
 from typing import Any
 
 from operyn.builder.runner import run_controlled_command
+from operyn.runtime.backends import probe_backend_registry
+from operyn.runtime.browser_guest import BrowserGuestSession
 from operyn.runtime.egress import check_egress
 from operyn.runtime.inventory import get_live_inventory
 from operyn.runtime.quotas import WorkspaceQuota
 from operyn.runtime.snapshot import restore_dir, snapshot_dir
-from operyn.runtime.takeover import ControlHandoff
+from operyn.runtime.streaming import DesktopStreamBroker, StreamFrame
+from operyn.runtime.takeover import ExclusiveControlLease
 
 
 def _check_wsl_distro_installed(timeout_s: float = 4.0) -> tuple[bool, str]:
@@ -180,6 +183,11 @@ class VirtualWorkspaceInstance:
     created_at: str = ""
     logs: list[str] = field(default_factory=list)
     snapshots: list[dict[str, Any]] = field(default_factory=list)
+    supports_visual_stream: bool = False
+    width: int = 0
+    height: int = 0
+    stream_stats: dict[str, Any] = field(default_factory=dict)
+    lease_status: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -199,6 +207,11 @@ class VirtualWorkspaceInstance:
             "created_at": self.created_at,
             "logs": list(self.logs[-120:]),
             "snapshots": list(self.snapshots),
+            "supports_visual_stream": self.supports_visual_stream,
+            "width": self.width,
+            "height": self.height,
+            "stream_stats": dict(self.stream_stats),
+            "lease_status": dict(self.lease_status),
         }
 
 
@@ -209,8 +222,196 @@ class VirtualComputerManager:
         self.base_dir = Path(base_dir).resolve()
         self.base_dir.mkdir(parents=True, exist_ok=True)
         self.instances: dict[str, VirtualWorkspaceInstance] = {}
-        self._handoffs: dict[str, ControlHandoff] = {}
+        self._handoffs: dict[str, ExclusiveControlLease] = {}
+        self._guests: dict[str, BrowserGuestSession] = {}
+        self.stream_broker = DesktopStreamBroker(max_frames_per_ws=10)
         self._snapshots_store: dict[str, dict[str, Any]] = {}
+
+    def _sync_instance_meta(self, inst: VirtualWorkspaceInstance) -> None:
+        lease = self._handoffs.get(inst.vm_id)
+        if lease:
+            inst.controller = lease.controller
+            inst.lease_status = lease.status_dict()
+        inst.stream_stats = self.stream_broker.stream_stats(inst.vm_id)
+
+    def list_instances(self) -> list[dict[str, Any]]:
+        out = []
+        for inst in self.instances.values():
+            self._sync_instance_meta(inst)
+            out.append(inst.to_dict())
+        return out
+
+    def create_browser_workspace(
+        self,
+        name: str,
+        *,
+        width: int = 1024,
+        height: int = 640,
+        accent_hex: str = "#a78bfa",
+        network_mode: str = "OFFLINE",
+        egress_allowlist: list[str] | None = None,
+    ) -> VirtualWorkspaceInstance:
+        """Launch a REAL isolated Chromium guest workspace with live CDP frame streaming & input."""
+        vm_id = f"bws-{uuid.uuid4().hex[:8]}"
+        ws_path = self.base_dir / vm_id
+        ws_path.mkdir(parents=True, exist_ok=True)
+        (ws_path / "README_ISOLATION.txt").write_text(
+            "OPERyn BROWSER_WORKSPACE\n"
+            "Isolated throwaway Chromium profile streamed via loopback CDP.\n"
+            "Zero host desktop capture, zero host cookies, zero home mounts.\n"
+            "NOT a kernel-isolated virtual machine.\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        guest = BrowserGuestSession(
+            vm_id,
+            name.strip() or f"Browser Guest {vm_id[-4:]}",
+            self.stream_broker,
+            width=width,
+            height=height,
+            accent_hex=accent_hex,
+            network_mode=network_mode if network_mode in {"OFFLINE", "ALLOWLIST"} else "OFFLINE",
+            egress_allowlist=egress_allowlist,
+        )
+        info = guest.start()
+        self._guests[vm_id] = guest
+        lease = ExclusiveControlLease(vm_id, default_ttl_s=60.0)
+        self._handoffs[vm_id] = lease
+        inst = VirtualWorkspaceInstance(
+            vm_id=vm_id,
+            name=guest.label,
+            mode="BROWSER_WORKSPACE",
+            kernel_vm_isolated=False,
+            state="RUNNING",
+            workspace_path=str(ws_path),
+            cpu_limit=2,
+            ram_limit_mib=512,
+            disk_limit_mib=256,
+            network_mode=guest.network_mode,
+            egress_allowlist=list(guest.egress_allowlist),
+            gpu_mode="CPU_ONLY",
+            controller=lease.controller,
+            created_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            supports_visual_stream=True,
+            width=guest.width,
+            height=guest.height,
+        )
+        self._log(inst, f"Started real BROWSER_WORKSPACE ({info['width']}x{info['height']}, first_frame={info['first_frame_sha256'][:12]}) — NOT a kernel VM.")
+        self._sync_instance_meta(inst)
+        self.instances[vm_id] = inst
+        return inst
+
+    def open_viewer_session(self, vm_id: str, ttl_s: float = 60.0) -> dict[str, Any]:
+        inst = self._get(vm_id)
+        tok = self._handoffs[vm_id].issue_viewer_token(ttl_s=ttl_s)
+        self._sync_instance_meta(inst)
+        return {**tok, "mode": inst.mode, "supports_visual_stream": inst.supports_visual_stream, "state": inst.state}
+
+    def capture_frame(self, vm_id: str, viewer_token: str | None = None, fmt: str = "jpeg", quality: int = 72) -> StreamFrame | None:
+        inst = self._get(vm_id)
+        if viewer_token is not None and not self._handoffs[vm_id].verify_viewer_token(viewer_token):
+            raise PermissionError("Invalid or expired viewer token.")
+        guest = self._guests.get(vm_id)
+        if guest is None or inst.state != "RUNNING":
+            return None
+        frame = guest.capture_frame(fmt=fmt, quality=quality)
+        self._sync_instance_meta(inst)
+        return frame
+
+    def dispatch_human_input(
+        self,
+        vm_id: str,
+        *,
+        viewer_token: str,
+        lease_id: str,
+        seq: int,
+        event: dict[str, Any],
+    ) -> dict[str, Any]:
+        inst = self._get(vm_id)
+        if inst.state != "RUNNING":
+            raise RuntimeError(f"Workspace is not RUNNING (state={inst.state}).")
+        guest = self._guests.get(vm_id)
+        if guest is None:
+            raise RuntimeError("This workspace has no live visual guest stream.")
+        self._handoffs[vm_id].validate_human_input(
+            workspace_id=vm_id,
+            viewer_token=viewer_token,
+            lease_id=lease_id,
+            seq=int(seq),
+            event_type=str(event.get("type", "")),
+            key=str(event.get("key", "")),
+        )
+        res = guest.dispatch_input(event)
+        # Never log typed text or clipboard contents!
+        if event.get("type") in {"mousePressed", "mouseWheel"}:
+            self._log(inst, f"[HUMAN] {event.get('type')} seq={seq}")
+        return {**res, "seq": seq}
+
+    def dispatch_agent_input(self, vm_id: str, event: dict[str, Any], expected_lease_id: str | None = None) -> dict[str, Any]:
+        inst = self._get(vm_id)
+        if inst.state != "RUNNING":
+            raise RuntimeError(f"Workspace is not RUNNING (state={inst.state}).")
+        guest = self._guests.get(vm_id)
+        if guest is None:
+            raise RuntimeError("This workspace has no live visual guest stream.")
+        self._handoffs[vm_id].assert_agent_may_act(expected_lease_id=expected_lease_id)
+        return guest.dispatch_input(event)
+
+    def resize_guest(self, vm_id: str, width: int, height: int) -> StreamFrame:
+        inst = self._get(vm_id)
+        guest = self._guests.get(vm_id)
+        if guest is None:
+            raise RuntimeError("No visual guest attached to this workspace.")
+        frame = guest.resize(width, height)
+        inst.width, inst.height = guest.width, guest.height
+        self._sync_instance_meta(inst)
+        return frame
+
+    def navigate_guest(self, vm_id: str, url: str) -> dict[str, Any]:
+        inst = self._get(vm_id)
+        guest = self._guests.get(vm_id)
+        if guest is None:
+            raise RuntimeError("No visual guest attached to this workspace.")
+        res = guest.navigate(url)
+        self._log(inst, f"Navigated guest -> {url[:80]}")
+        self._sync_instance_meta(inst)
+        return res
+
+    def read_guest_state(self, vm_id: str) -> dict[str, Any]:
+        guest = self._guests.get(vm_id)
+        if guest is None:
+            raise RuntimeError("No visual guest attached to this workspace.")
+        return guest.read_guest_state()
+
+    def viewer_heartbeat(self, vm_id: str, viewer_token: str) -> dict[str, Any]:
+        self._get(vm_id)
+        return self._handoffs[vm_id].heartbeat(viewer_token)
+
+    def viewer_disconnect(self, vm_id: str) -> list[str]:
+        inst = self._get(vm_id)
+        released = self._handoffs[vm_id].fail_closed_disconnect()
+        # Release any held keys inside live guest fail-closed
+        guest = self._guests.get(vm_id)
+        if guest and released:
+            for k in released:
+                try:
+                    guest.dispatch_input({"type": "keyUp", "key": k})
+                except Exception:
+                    pass
+        self._log(inst, f"Viewer disconnected (fail-closed; released_keys={released})")
+        self._sync_instance_meta(inst)
+        return released
+
+    def set_emergency_stop(self, halted: bool) -> None:
+        for lease in self._handoffs.values():
+            lease.set_emergency_stop(halted)
+
+    def close_all(self) -> None:
+        for vm_id in list(self._guests.keys()):
+            try:
+                self._guests.pop(vm_id).close()
+            except Exception:
+                pass
 
     def _log(self, inst: VirtualWorkspaceInstance, msg: str) -> None:
         ts = time.strftime("%H:%M:%S", time.gmtime())
@@ -230,9 +431,14 @@ class VirtualComputerManager:
         network_mode: str = "OFFLINE",
     ) -> VirtualWorkspaceInstance:
         if require_kernel_vm:
+            # STRICT: NEVER silently fall through to PROCESS_SANDBOX_NOT_VM!
+            reasons = "; ".join(caps.get("blockers", ["No verified kernel VM adapter/boot backend implemented or available on this host."]))
             if not caps.get("kernel_vm_supported") or int(caps.get("kernel_vm_capacity_now", 0)) < 1:
-                reasons = "; ".join(caps.get("blockers", ["No supported kernel VM backend or headroom."]))
                 raise RuntimeError(f"KERNEL_VM_UNAVAILABLE (capacity=0): {reasons}")
+            raise RuntimeError(
+                "KERNEL_VM_UNAVAILABLE (adapter_pending): Host reports hypervisor binary present, "
+                "but no verified signed Linux desktop image has been approved/configured for booting."
+            )
 
         # Enforce WorkspaceQuota
         quota = WorkspaceQuota(max_cpu_cores=2, max_ram_mib=1024, max_disk_mib=512, max_runtime_s=120)
@@ -263,7 +469,7 @@ class VirtualComputerManager:
             controller="AGENT",
             created_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         )
-        self._handoffs[vm_id] = ControlHandoff()
+        self._handoffs[vm_id] = ExclusiveControlLease(vm_id)
         self._log(inst, f"Created {inst.mode} (kernel_vm_isolated=False, cpu<={cpu_limit}, ram<={ram_limit_mib}MiB, net={inst.network_mode})")
         self.instances[vm_id] = inst
         return inst
@@ -298,7 +504,9 @@ class VirtualComputerManager:
     def stop(self, vm_id: str) -> VirtualWorkspaceInstance:
         inst = self._get(vm_id)
         inst.state = "STOPPED"
-        self._log(inst, "State -> STOPPED")
+        self.stream_broker.clear(vm_id)
+        self._sync_instance_meta(inst)
+        self._log(inst, "State -> STOPPED (stream cleared)")
         return inst
 
     def set_network_mode(self, vm_id: str, mode: str, allowlist: list[str] | None = None) -> VirtualWorkspaceInstance:
@@ -358,17 +566,26 @@ class VirtualComputerManager:
         inst = self._get(vm_id)
         self._handoffs[vm_id].manual_takeover()
         inst.controller = "HUMAN"
-        self._log(inst, "MANUAL TAKEOVER: Human holds control; agent actions paused.")
+        self._sync_instance_meta(inst)
+        self._log(inst, "MANUAL TAKEOVER: Human holds exclusive lease; agent actions blocked.")
         return inst
 
     def return_control(self, vm_id: str, owner_confirmed: bool) -> VirtualWorkspaceInstance:
         inst = self._get(vm_id)
         self._handoffs[vm_id].return_control_to_agent(owner_confirmed=owner_confirmed)
         inst.controller = "AGENT"
-        self._log(inst, "Control returned to AGENT (owner confirmed).")
+        self._sync_instance_meta(inst)
+        self._log(inst, "Control returned to AGENT (owner confirmed; old human lease revoked).")
         return inst
 
     def destroy(self, vm_id: str) -> None:
+        guest = self._guests.pop(vm_id, None)
+        if guest is not None:
+            try:
+                guest.close()
+            except Exception:
+                pass
+        self.stream_broker.clear(vm_id)
         inst = self.instances.pop(vm_id, None)
         self._handoffs.pop(vm_id, None)
         if inst:
@@ -376,3 +593,9 @@ class VirtualComputerManager:
             if p.exists() and p.is_relative_to(self.base_dir):
                 shutil.rmtree(p, ignore_errors=True)
             inst.state = "DESTROYED"
+
+
+def probe_vm_capabilities_with_registry(owner_ram_reserve_mib: int = 2048, owner_disk_reserve_gb: int = 15) -> dict[str, Any]:
+    caps = probe_vm_capabilities(owner_ram_reserve_mib=owner_ram_reserve_mib, owner_disk_reserve_gb=owner_disk_reserve_gb)
+    caps["backends"] = probe_backend_registry(caps)
+    return caps

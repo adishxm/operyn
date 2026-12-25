@@ -44,7 +44,7 @@ CSP_HEADER = (
     "script-src 'self'; "
     "style-src 'self' 'unsafe-inline'; "
     "font-src 'self' data:; "
-    "img-src 'self' data:; "
+    "img-src 'self' data: blob:; "
     "connect-src 'self'; "
     "frame-ancestors 'none'; "
     "base-uri 'none'"
@@ -378,6 +378,61 @@ def _dispatch_api(svc: OperynService, path: str, body: dict[str, Any]) -> dict[s
         svc.probe_vm_runtime(refresh=True)
         return {"state": _snapshot_state(svc)}
 
+    if path == "/api/vm/registry":
+        caps = svc.probe_vm_runtime(refresh=True)
+        return {"caps": caps, "backends": caps.get("backends", []), "state": _snapshot_state(svc)}
+
+    if path == "/api/vm/browser/create":
+        inst = svc.create_browser_workspace(
+            str(body.get("name", "Isolated Browser Guest")),
+            width=int(body.get("width", 1024)),
+            height=int(body.get("height", 640)),
+            accent_hex=str(body.get("accent_hex", "#a78bfa")),
+            network_mode=str(body.get("network_mode", "OFFLINE")),
+            egress_allowlist=list(body.get("egress_allowlist", [])),
+        )
+        return {"vm": inst, "state": _snapshot_state(svc)}
+
+    if path == "/api/vm/viewer/open":
+        sess = svc.vm_open_viewer(str(body["vm_id"]), ttl_s=float(body.get("ttl_s", 60.0)))
+        return {"viewer": sess, "state": _snapshot_state(svc)}
+
+    if path == "/api/vm/viewer/input":
+        res = svc.vm_human_input(
+            str(body["vm_id"]),
+            viewer_token=str(body.get("viewer_token", "")),
+            lease_id=str(body.get("lease_id", "")),
+            seq=int(body.get("seq", 0)),
+            event=dict(body.get("event") or {}),
+        )
+        return {"result": res}
+
+    if path == "/api/vm/viewer/resize":
+        meta = svc.vm_resize(str(body["vm_id"]), int(body["width"]), int(body["height"]))
+        return {"frame": meta, "state": _snapshot_state(svc)}
+
+    if path == "/api/vm/viewer/navigate":
+        res = svc.vm_navigate(str(body["vm_id"]), str(body["url"]))
+        return {"result": res, "state": _snapshot_state(svc)}
+
+    if path == "/api/vm/viewer/heartbeat":
+        return svc.vm_viewer_heartbeat(str(body["vm_id"]), str(body.get("viewer_token", "")))
+
+    if path == "/api/vm/viewer/disconnect":
+        released = svc.vm_viewer_disconnect(str(body["vm_id"]))
+        return {"released_keys": released, "state": _snapshot_state(svc)}
+
+    if path == "/api/vm/agent-input":
+        res = svc.vm_agent_input(
+            str(body["vm_id"]),
+            dict(body.get("event") or {}),
+            expected_lease_id=body.get("expected_lease_id"),
+        )
+        return {"result": res}
+
+    if path == "/api/vm/guest-state":
+        return {"guest": svc.vm_read_guest_state(str(body["vm_id"]))}
+
     if path == "/api/vm/create":
         inst = svc.vm_create(
             str(body.get("name", "Local Sandbox")),
@@ -500,6 +555,51 @@ class OperynWebBridgeServer:
 
             def do_GET(self) -> None:
                 clean_path = self.path.split("?", 1)[0]
+                if clean_path == "/api/vm/viewer/frame":
+                    if not self._check_token():
+                        self._send_json(401, {"error": "Unauthorized"})
+                        return
+                    import urllib.parse
+                    qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                    vm_id = (qs.get("vm_id") or [""])[0]
+                    vtok = (qs.get("viewer_token") or [""])[0] or self.headers.get("X-Operyn-Viewer-Token", "")
+                    if not vm_id:
+                        self._send_json(400, {"error": "vm_id required"})
+                        return
+                    try:
+                        frame = bridge.executor.call(lambda svc: svc.vm_capture_frame(vm_id, viewer_token=vtok or None), timeout=15.0)
+                        if frame is None:
+                            self.send_response(204)
+                            self.send_header("X-Operyn-Stream-Status", "NO_LIVE_STREAM")
+                            self.send_header("Cache-Control", "no-store")
+                            self.end_headers()
+                            return
+                        stats = bridge.executor.call(lambda svc: svc.vm_manager.stream_broker.stream_stats(vm_id))
+                        lease = bridge.executor.call(lambda svc: svc.vm_manager._handoffs[vm_id].status_dict())
+                        self.send_response(200)
+                        self.send_header("Content-Type", frame.mime_type)
+                        self.send_header("Content-Length", str(len(frame.data)))
+                        self.send_header("Cache-Control", "no-store")
+                        self.send_header("X-Content-Type-Options", "nosniff")
+                        self.send_header("X-Operyn-Frame-Seq", str(frame.seq))
+                        self.send_header("X-Operyn-Frame-Digest", frame.sha256)
+                        self.send_header("X-Operyn-Width", str(frame.width))
+                        self.send_header("X-Operyn-Height", str(frame.height))
+                        self.send_header("X-Operyn-FPS", str(stats.get("fps", 0.0)))
+                        self.send_header("X-Operyn-Latency-Ms", str(round(frame.latency_ms, 1)))
+                        self.send_header("X-Operyn-Controller", str(lease.get("controller", "AGENT")))
+                        self.send_header("X-Operyn-Source", str(frame.source_kind))
+                        self.end_headers()
+                        self.wfile.write(frame.data)
+                    except PermissionError as exc:
+                        self._send_json(403, {"error": str(exc)})
+                    except KeyError as exc:
+                        self._send_json(404, {"error": str(exc)})
+                    except (ConnectionAbortedError, BrokenPipeError, ConnectionResetError):
+                        pass
+                    except Exception as exc:
+                        self._send_json(500, {"error": redact_secrets(str(exc))})
+                    return
                 if clean_path == "/api/health":
                     self._send_json(200, {"ok": True, "app": "operyn-elite", "loopback_only": True})
                     return

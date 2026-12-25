@@ -20,6 +20,13 @@ let EDITING_PROVIDER_ID = null;
 let SELECTED_FILE = null;
 let SELECTED_FILE_CONTENT = '';
 let SELECTED_VM_ID = null;
+let VC_TAB = 'screen'; // 'screen' | 'console' | 'backends'
+let VC_VIEWER_SESSIONS = {}; // { [vm_id]: { viewer_token, lease_id, controller, seq } }
+let VC_STREAM_TIMER = null;
+let VC_LAST_FRAME_URL = null;
+let VC_FRAME_META = null;
+let VC_CLIPBOARD_OK = false;
+let VC_FIT_MODE = 'contain';
 let SEARCH_RESULTS = null;
 let OLLAMA_MODELS = null;
 let LAST_TEST_RESULT = null;
@@ -383,21 +390,153 @@ function viewFinalize() {
     + `<div class="panel"><h3>Unified diff</h3><pre style="white-space:pre-wrap;overflow:auto;max-height:320px;font-size:11px;color:#d8d5de;background:#0b0b0d;padding:12px;border-radius:6px;border:1px solid #29292d">${esc(S.diff || '(No uncommitted diff yet.)')}</pre></div>`;
 }
 
+function vcStopPolling() {
+  if (VC_STREAM_TIMER) { clearInterval(VC_STREAM_TIMER); VC_STREAM_TIMER = null; }
+}
+
+async function vcEnsureViewer(vmId) {
+  if (!vmId) return null;
+  if (VC_VIEWER_SESSIONS[vmId]?.viewer_token) return VC_VIEWER_SESSIONS[vmId];
+  const r = await api('/api/vm/viewer/open', { vm_id: vmId, ttl_s: 90 });
+  if (r?.viewer) {
+    VC_VIEWER_SESSIONS[vmId] = { ...r.viewer, seq: 0 };
+    return VC_VIEWER_SESSIONS[vmId];
+  }
+  return null;
+}
+
+async function vcPullFrame(vmId) {
+  if (VIEW !== 'computers' || VC_TAB !== 'screen' || !vmId) return;
+  const vm = (S?.vm_instances || []).find(v => v.vm_id === vmId);
+  if (!vm || !vm.supports_visual_stream || vm.state !== 'RUNNING') return;
+  const sess = await vcEnsureViewer(vmId).catch(() => null);
+  if (!sess) return;
+  try {
+    const resp = await fetch(`/api/vm/viewer/frame?vm_id=${encodeURIComponent(vmId)}&viewer_token=${encodeURIComponent(sess.viewer_token)}`, {
+      headers: { 'X-Operyn-Token': TOKEN, 'X-Operyn-Viewer-Token': sess.viewer_token },
+      cache: 'no-store',
+    });
+    if (resp.status === 204 || !resp.ok) return;
+    const blob = await resp.blob();
+    const img = $('#vc-screen-img');
+    if (img) {
+      const nextUrl = URL.createObjectURL(blob);
+      img.onload = () => {
+        if (VC_LAST_FRAME_URL && VC_LAST_FRAME_URL !== nextUrl) URL.revokeObjectURL(VC_LAST_FRAME_URL);
+        VC_LAST_FRAME_URL = nextUrl;
+      };
+      img.src = nextUrl;
+    }
+    VC_FRAME_META = {
+      seq: resp.headers.get('X-Operyn-Frame-Seq') || '0',
+      digest: (resp.headers.get('X-Operyn-Frame-Digest') || '').slice(0, 12),
+      w: resp.headers.get('X-Operyn-Width') || '?',
+      h: resp.headers.get('X-Operyn-Height') || '?',
+      fps: resp.headers.get('X-Operyn-FPS') || '0',
+      lat: resp.headers.get('X-Operyn-Latency-Ms') || '0',
+      controller: resp.headers.get('X-Operyn-Controller') || vm.controller,
+      source: resp.headers.get('X-Operyn-Source') || '',
+    };
+    const metaEl = $('#vc-frame-meta');
+    if (metaEl) metaEl.textContent = `${VC_FRAME_META.w}×${VC_FRAME_META.h} · ${VC_FRAME_META.fps} FPS · ${VC_FRAME_META.lat} ms · seq #${VC_FRAME_META.seq} · sha ${VC_FRAME_META.digest} · ${VC_FRAME_META.source}`;
+    const ctrlEl = $('#vc-ctrl-badge');
+    if (ctrlEl) {
+      ctrlEl.textContent = VC_FRAME_META.controller === 'HUMAN' ? 'HUMAN CONTROLLING' : 'AGENT CONTROLLING';
+      ctrlEl.className = `badge ${VC_FRAME_META.controller === 'HUMAN' ? 'warn' : 'pass'}`;
+    }
+  } catch {}
+}
+
+function vcStartPollingIfNeeded() {
+  vcStopPolling();
+  if (VIEW !== 'computers' || VC_TAB !== 'screen') return;
+  const vms = S?.vm_instances || [];
+  const activeVm = vms.find(v => v.vm_id === SELECTED_VM_ID) || vms[0];
+  if (!activeVm || !activeVm.supports_visual_stream || activeVm.state !== 'RUNNING') return;
+  vcPullFrame(activeVm.vm_id);
+  VC_STREAM_TIMER = setInterval(() => vcPullFrame(activeVm.vm_id), 900);
+}
+
+async function vcSendInput(vmId, event) {
+  const sess = await vcEnsureViewer(vmId);
+  if (!sess) return;
+  sess.seq = (sess.seq || 0) + 1;
+  try {
+    await api('/api/vm/viewer/input', {
+      vm_id: vmId,
+      viewer_token: sess.viewer_token,
+      lease_id: sess.lease_id,
+      seq: sess.seq,
+      event,
+    });
+    setTimeout(() => vcPullFrame(vmId), 80);
+  } catch (err) {
+    toast(err.message, 'warn');
+  }
+}
+
 function viewComputers() {
   const caps = S.vm_caps;
+  const backends = caps?.backends || [];
   const vms = S.vm_instances || [];
   const activeVm = vms.find(v => v.vm_id === SELECTED_VM_ID) || vms[0];
-  return header('Virtual computers', 'Honest Baymax virtualization probe, capacity enforcement & isolated workspace lifecycle.', btn('Probe host', 'vm-probe', 'primary') + btn('Create Kernel VM', 'vm-create-kernel') + btn('Process Sandbox (NOT VM)', 'vm-create-sbx', '', 'plus'))
-    + `<div class="split">
-        <div class="metric"><small>Kernel VM capacity now</small><strong>${caps ? caps.kernel_vm_capacity_now : '—'}</strong><div class="caption">${caps ? (caps.kernel_vm_supported ? esc(caps.selected_vm_backend) : 'No hypervisor installed on Baymax') : 'Click Probe host'}</div></div>
-        <div class="metric"><small>Free disk / RAM</small><strong>${caps ? `${caps.disk_free_gb} GB` : '—'}</strong><div class="caption">${caps ? `RAM ${caps.avail_ram_mib.toFixed(0)} MiB · GPU passthrough unsupported` : 'Not sampled yet'}</div></div>
+  if (activeVm) SELECTED_VM_ID = activeVm.vm_id;
+  setTimeout(vcStartPollingIfNeeded, 60);
+
+  const tabsHtml = `<div class="vc-tabs">
+    <button class="vc-tab ${VC_TAB==='screen'?'active':''}" data-vc-tab="screen">Live Desktop</button>
+    <button class="vc-tab ${VC_TAB==='console'?'active':''}" data-vc-tab="console">Console &amp; Logs</button>
+    <button class="vc-tab ${VC_TAB==='backends'?'active':''}" data-vc-tab="backends">Runtime Backends (${backends.length})</button>
+  </div>`;
+
+  const wsStrip = `<div class="vc-ws-strip">${vms.map(v => `<button class="vc-ws-chip ${activeVm && v.vm_id===activeVm.vm_id?'active':''}" data-vm-select="${esc(v.vm_id)}"><span class="vc-dot ${v.state==='RUNNING'?'on':''}"></span><strong>${esc(v.name)}</strong><small>${esc(v.mode==='BROWSER_WORKSPACE'?'BROWSER':'SBX')}</small></button>`).join('') || '<span class="caption">No active workspaces yet — launch an Isolated Browser Workspace (live GUI) or Process Sandbox (CLI only).</span>'}</div>`;
+
+  let bodyHtml = '';
+  if (VC_TAB === 'backends') {
+    bodyHtml = `<div class="panel"><h3>Runtime Backend Registry (honest isolation classification)</h3><div class="table">${backends.map(b => `<div class="table-row"><span><strong>${esc(b.display_name)}</strong><br><small>${esc(b.tier)} · kernel_vm=${b.kernel_vm_isolated?'YES':'NO'} · gui=${b.supports_gui?'YES':'NO'} · min ${b.min_guest_ram_mib} MiB / ${b.min_guest_disk_gb} GB</small><br><small>${esc(b.isolation_note)}</small>${b.blockers?.length ? `<br><small style="color:#f59e0b">Blocker: ${esc(b.blockers.join(' | '))}</small>` : ''}</span><small>cap: ${b.capacity_now}</small>${statusBadge(b.status, b.ready?'pass':'warn')}</div>`).join('') || '<div class="caption">Click Probe host to inspect backends.</div>'}</div></div>`
+      + (caps?.owner_action_options?.length ? `<div class="panel"><h3>Host setup checklist for kernel VM (no privileged changes made automatically)</h3>${caps.owner_action_options.map(o => `<p>• ${esc(o)}</p>`).join('')}</div>` : '');
+  } else if (VC_TAB === 'console') {
+    bodyHtml = activeVm
+      ? `<div class="panel"><h3>Console &amp; Activity (${esc(activeVm.vm_id)} · ${esc(activeVm.mode)})</h3><pre class="vc-console">${esc((activeVm.logs || []).join('\n') || 'No console output yet.')}</pre>
+         <form id="vm-exec-form" style="display:flex;gap:8px;margin-top:8px"><input id="vm-cmd" value="python -c &quot;print('isolated sandbox ok')&quot;" style="flex:1"><button class="button primary" type="submit">Run</button></form></div>`
+      : `<div class="panel"><div class="caption">Create or select a workspace to inspect console logs.</div></div>`;
+  } else {
+    const isHuman = activeVm?.controller === 'HUMAN';
+    const isVisual = Boolean(activeVm?.supports_visual_stream && activeVm?.state === 'RUNNING');
+    bodyHtml = `<div class="vc-stage-card">
+      <div class="vc-stage-bar">
+        <span id="vc-ctrl-badge" class="badge ${isHuman?'warn':'pass'}">${activeVm ? (isHuman?'HUMAN CONTROLLING':'AGENT CONTROLLING') : 'NO WORKSPACE'}</span>
+        ${activeVm ? `<span class="badge gray">${esc(activeVm.mode)}</span><span class="badge gray">kernel_vm=${activeVm.kernel_vm_isolated?'YES':'NO'}</span>` : ''}
+        <span id="vc-frame-meta" class="vc-meta">${isVisual ? 'Connecting live CDP frame stream…' : 'No live visual stream'}</span>
+        <div class="vc-bar-actions">
+          ${activeVm && isVisual ? (isHuman
+            ? `<button class="button primary" data-vc-return="${esc(activeVm.vm_id)}">Return control</button>`
+            : `<button class="button primary" data-vc-takeover="${esc(activeVm.vm_id)}">Take over</button>`) : ''}
+          ${activeVm && isVisual ? `<button class="button" data-vc-refresh="${esc(activeVm.vm_id)}">Refresh</button><button class="button" data-vc-fs="1">Fullscreen</button>` : ''}
+        </div>
+      </div>
+      <div class="vc-viewport" id="vc-viewport" tabindex="0" aria-label="Isolated guest desktop viewport">
+        ${isVisual
+          ? `<img id="vc-screen-img" alt="Live isolated guest viewport" style="object-fit:${VC_FIT_MODE}" draggable="false" />`
+          : `<div class="vc-empty"><strong>${activeVm ? (activeVm.supports_visual_stream ? `Workspace is ${esc(activeVm.state)}` : 'No visual display on PROCESS_SANDBOX_NOT_VM') : 'No visual guest running'}</strong><p>${activeVm && !activeVm.supports_visual_stream ? 'Process sandboxes execute CLI commands only. Click <b>Browser Workspace (Live)</b> for a real isolated visual guest.' : 'Click <b>Browser Workspace (Live)</b> to launch a real isolated Chromium guest with live frame streaming &amp; keyboard/mouse control. Zero host desktop capture.'}</p></div>`}
+      </div>
+      ${activeVm && isVisual ? `<div class="vc-controls-bar">
+        <form id="vc-nav-form" style="display:flex;gap:6px;flex:1"><input id="vc-nav-url" placeholder="Navigate inside guest (egress policy: ${esc(activeVm.network_mode)})" style="flex:1"><button class="button" type="submit">Go</button></form>
+        <label class="vc-clip"><input type="checkbox" id="vc-clip-ok" ${VC_CLIPBOARD_OK?'checked':''}> Clipboard</label>
+        <button class="button" data-vc-resize="1024x640" data-vm-id="${esc(activeVm.vm_id)}">1024×640</button>
+        <button class="button" data-vc-resize="1280x720" data-vm-id="${esc(activeVm.vm_id)}">1280×720</button>
+        <button class="button" data-vm-act="stop" data-vm-id="${esc(activeVm.vm_id)}">Stop</button>
+        <button class="button danger" data-vm-act="destroy" data-vm-id="${esc(activeVm.vm_id)}">Destroy</button>
+      </div>` : (activeVm ? `<div class="action-strip" style="padding:10px">${['start','pause','resume','stop','takeover','return_control','destroy'].map(a => `<button class="button ${a==='destroy'?'danger':''}" data-vm-act="${a}" data-vm-id="${esc(activeVm.vm_id)}">${esc(a.replace('_',' '))}</button>`).join('')}<button class="button" data-vm-snap="${esc(activeVm.vm_id)}">Snapshot</button></div>` : '')}
+    </div>`;
+  }
+
+  return `<div class="vc-page-head"><div class="vc-head-top"><div><div class="eyebrow">LOCAL WORKSPACE</div><h1>Virtual computers</h1><p class="subtitle" style="margin:2px 0 0">Live isolated visual guest viewer, exclusive takeover leases &amp; honest Baymax VM registry.</p></div></div><div class="vc-head-actions">${btn('Probe host', 'vm-probe')}${btn('Browser Workspace (Live)', 'vm-create-browser', 'primary', 'plus')}${btn('Kernel VM', 'vm-create-kernel')}${btn('Process Sandbox', 'vm-create-sbx')}</div></div>`
+    + `<div class="split" style="margin-bottom:10px">
+        <div class="metric"><small>Kernel VM capacity now</small><strong>${caps ? caps.kernel_vm_capacity_now : '—'}</strong><div class="caption">${caps ? (caps.kernel_vm_supported ? esc(caps.selected_vm_backend) : 'HOST_BLOCKED · No hypervisor on Baymax') : 'Click Probe host'}</div></div>
+        <div class="metric"><small>Free disk / RAM (reserve-adjusted)</small><strong>${caps ? `${caps.disk_free_gb} GB` : '—'}</strong><div class="caption">${caps ? `RAM ${caps.avail_ram_mib.toFixed(0)} MiB · usable ${caps.usable_ram_above_reserve_mib} MiB above ${caps.owner_ram_reserve_mib} MiB reserve` : 'Not sampled yet'}</div></div>
        </div>`
-    + (caps?.blockers?.length ? `<div class="panel"><h3>Host blockers (zero privileged changes made)</h3>${caps.blockers.map(b => `<p>• ${esc(b)}</p>`).join('')}</div>` : '')
-    + `<div class="panel"><h3>Workspaces &amp; VMs</h3><div class="table">${vms.map(v => `<div class="table-row"><span><strong>${esc(v.vm_id)}</strong> · ${esc(v.mode)}</span><small>kernel_vm=${v.kernel_vm_isolated ? 'YES' : 'NO'} · ${esc(v.network_mode)} · ${esc(v.controller)}</small><button class="button" data-vm-select="${esc(v.vm_id)}">${esc(v.state)}</button></div>`).join('') || '<div class="caption">No active workspaces. Create a labeled Process Sandbox (NOT VM) to test locally.</div>'}</div>`
-    + (activeVm ? `<div class="action-strip">${['start','pause','resume','stop','takeover','return_control','destroy'].map(a => `<button class="button ${a==='destroy'?'danger':''}" data-vm-act="${a}" data-vm-id="${esc(activeVm.vm_id)}">${esc(a.replace('_',' '))}</button>`).join('')}<button class="button" data-vm-snap="${esc(activeVm.vm_id)}">Snapshot</button></div>
-      <div class="panel" style="margin-top:10px"><h3>Console (${esc(activeVm.vm_id)})</h3><pre style="white-space:pre-wrap;font-size:11px;color:#c4c1c8;background:#0b0b0d;padding:10px;border-radius:6px;max-height:180px;overflow:auto">${esc((activeVm.logs || []).join('\n'))}</pre>
-      <form id="vm-exec-form" style="display:flex;gap:8px;margin-top:8px"><input id="vm-cmd" value="python -c &quot;print('isolated sandbox ok')&quot;" style="flex:1"><button class="button primary" type="submit">Run</button></form></div>` : '')
-    + `</div>`;
+    + wsStrip + tabsHtml + bodyHtml;
 }
 
 function viewMesh() {
@@ -539,9 +678,46 @@ async function runAction(fn, okMsg = null) {
 }
 
 document.addEventListener('click', async e => {
+  if (e.target.id === 'vc-screen-img') {
+    const img = e.target;
+    const vm = (S?.vm_instances || []).find(v => v.vm_id === SELECTED_VM_ID);
+    if (!vm || vm.controller !== 'HUMAN') { toast('Click Take over before interacting with the guest screen.', 'warn'); return; }
+    const rect = img.getBoundingClientRect();
+    const gx = Math.round(((e.clientX - rect.left) / Math.max(1, rect.width)) * (vm.width || 1024));
+    const gy = Math.round(((e.clientY - rect.top) / Math.max(1, rect.height)) * (vm.height || 640));
+    $('#vc-viewport')?.focus();
+    await vcSendInput(vm.vm_id, { type: 'mousePressed', x: gx, y: gy, button: e.button === 2 ? 'right' : 'left', clickCount: e.detail || 1 });
+    await vcSendInput(vm.vm_id, { type: 'mouseReleased', x: gx, y: gy, button: e.button === 2 ? 'right' : 'left', clickCount: e.detail || 1 });
+    return;
+  }
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.view) { closeModal(); navigate(b.dataset.view); return; }
+  if (b.dataset.vcTab) { VC_TAB = b.dataset.vcTab; render(); return; }
+  if (b.dataset.vcTakeover) {
+    const id = b.dataset.vcTakeover;
+    const r = await runAction(() => api('/api/vm/action', { vm_id: id, action: 'takeover' }), 'Exclusive HUMAN control lease granted.');
+    if (r?.vm?.lease_status) VC_VIEWER_SESSIONS[id] = { ...(VC_VIEWER_SESSIONS[id] || {}), lease_id: r.vm.lease_status.lease_id, controller: 'HUMAN', seq: 0 };
+    render(); return;
+  }
+  if (b.dataset.vcReturn) {
+    const id = b.dataset.vcReturn;
+    modal('Return control to Agent?', `<p>Revoke your exclusive human input lease and allow the Operyn agent to resume acting on <code>${esc(id)}</code>?</p><div class="modal-foot"><button class="button" data-action="close-modal">Keep control</button><button class="button primary" id="confirm-vc-return">Confirm &amp; return</button></div>`);
+    $('#confirm-vc-return').onclick = async () => {
+      closeModal();
+      const r = await runAction(() => api('/api/vm/action', { vm_id: id, action: 'return_control' }), 'Control returned to AGENT.');
+      if (r?.vm?.lease_status) VC_VIEWER_SESSIONS[id] = { ...(VC_VIEWER_SESSIONS[id] || {}), lease_id: r.vm.lease_status.lease_id, controller: 'AGENT', seq: 0 };
+      render();
+    };
+    return;
+  }
+  if (b.dataset.vcRefresh) { await vcPullFrame(b.dataset.vcRefresh); return; }
+  if (b.dataset.vcFs) { $('#vc-viewport')?.requestFullscreen?.().catch(() => {}); return; }
+  if (b.dataset.vcResize) {
+    const [w, h] = b.dataset.vcResize.split('x').map(Number);
+    await runAction(() => api('/api/vm/viewer/resize', { vm_id: b.dataset.vmId, width: w, height: h }), `Resized guest to ${w}×${h}.`);
+    await vcPullFrame(b.dataset.vmId); return;
+  }
+  if (b.dataset.view) { vcStopPolling(); closeModal(); navigate(b.dataset.view); return; }
   if (b.dataset.tab) { TAB = b.dataset.tab; render(); return; }
   if (b.dataset.worker) { OPEN_WORKER = OPEN_WORKER === b.dataset.worker ? '' : b.dataset.worker; render(); return; }
   if (b.dataset.traceMode) { TRACE_MODE = b.dataset.traceMode; try { localStorage.setItem('operyn-trace-mode', TRACE_MODE); } catch {} updateTrace(); return; }
@@ -619,8 +795,15 @@ document.addEventListener('click', async e => {
     return;
   }
   if (act === 'emergency-reset') { await runAction(() => api('/api/emergency/reset', {}), 'Emergency halt cleared.'); return; }
-  if (act === 'vm-probe') { await runAction(() => api('/api/probe', {}), 'Baymax hardware & VM probe refreshed.'); return; }
+  if (act === 'vm-probe') { await runAction(() => api('/api/probe', {}), 'Baymax hardware & VM backend registry refreshed.'); return; }
   if (act === 'vm-create-kernel') { await runAction(() => api('/api/vm/create', { name: 'Kernel VM', require_kernel_vm: true })); return; }
+  if (act === 'vm-create-browser') {
+    const idx = (S.vm_instances || []).filter(v => v.mode === 'BROWSER_WORKSPACE').length + 1;
+    const accent = idx % 2 === 1 ? '#a78bfa' : '#38bdf8';
+    const r = await runAction(() => api('/api/vm/browser/create', { name: `Browser Guest ${idx}`, accent_hex: accent, network_mode: 'OFFLINE' }), 'Started live isolated BROWSER_WORKSPACE (NOT kernel VM).');
+    if (r?.vm) { SELECTED_VM_ID = r.vm.vm_id; VC_TAB = 'screen'; }
+    render(); return;
+  }
   if (act === 'vm-create-sbx') {
     const r = await runAction(() => api('/api/vm/create', { name: 'Local Sandbox', require_kernel_vm: false }), 'Created PROCESS_SANDBOX_NOT_VM.');
     if (r?.vm) SELECTED_VM_ID = r.vm.vm_id;
@@ -689,6 +872,12 @@ document.addEventListener('submit', async e => {
     await runAction(() => api('/api/vm/exec', { vm_id: SELECTED_VM_ID || S.vm_instances[0]?.vm_id, command: cmd }), 'Workspace exec complete.');
     return;
   }
+  if (e.target.id === 'vc-nav-form') {
+    const u = $('#vc-nav-url')?.value.trim();
+    if (u && SELECTED_VM_ID) await runAction(() => api('/api/vm/viewer/navigate', { vm_id: SELECTED_VM_ID, url: u }), 'Guest navigation complete.');
+    await vcPullFrame(SELECTED_VM_ID);
+    return;
+  }
   if (e.target.id === 'cce-search-form') {
     const q = $('#cce-q')?.value || '';
     SEARCH_RESULTS = await api('/api/cce/search', { query: q });
@@ -722,6 +911,31 @@ document.addEventListener('change', async e => {
     await runAction(() => api('/api/routing/save', { role: e.target.dataset.roleSel, primary_id: e.target.value, fallback_ids: [] }), 'Role routing saved.');
   } else if (e.target.id === 'toggle-offline') {
     await runAction(() => api('/api/settings/save', { offline_mode: e.target.checked }), 'Offline mode updated.');
+  } else if (e.target.id === 'vc-clip-ok') {
+    VC_CLIPBOARD_OK = Boolean(e.target.checked);
+  }
+});
+
+document.addEventListener('wheel', e => {
+  if (e.target.id === 'vc-screen-img' && SELECTED_VM_ID) {
+    const vm = (S?.vm_instances || []).find(v => v.vm_id === SELECTED_VM_ID);
+    if (vm && vm.controller === 'HUMAN') {
+      e.preventDefault();
+      vcSendInput(vm.vm_id, { type: 'mouseWheel', x: 512, y: 320, deltaX: e.deltaX, deltaY: e.deltaY });
+    }
+  }
+}, { passive: false });
+
+document.addEventListener('paste', e => {
+  if (document.activeElement?.id === 'vc-viewport' && SELECTED_VM_ID) {
+    const vm = (S?.vm_instances || []).find(v => v.vm_id === SELECTED_VM_ID);
+    if (vm && vm.controller === 'HUMAN') {
+      const txt = e.clipboardData?.getData('text') || '';
+      if (txt) {
+        e.preventDefault();
+        vcSendInput(vm.vm_id, { type: 'insertText', text: txt, source: 'clipboard', clipboard_allowed: VC_CLIPBOARD_OK });
+      }
+    }
   }
 });
 
@@ -730,6 +944,15 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('keydown', e => {
+  if (document.activeElement?.id === 'vc-viewport' && SELECTED_VM_ID && !e.ctrlKey && !e.metaKey) {
+    const vm = (S?.vm_instances || []).find(v => v.vm_id === SELECTED_VM_ID);
+    if (vm && vm.controller === 'HUMAN') {
+      e.preventDefault();
+      vcSendInput(vm.vm_id, { type: 'keyDown', key: e.key, code: e.code });
+      vcSendInput(vm.vm_id, { type: 'keyUp', key: e.key, code: e.code });
+      return;
+    }
+  }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault(); modal('Command palette', `<input id="global-search" placeholder="Search views…"><div id="search-results">${searchHtml()}</div>`);
   } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
