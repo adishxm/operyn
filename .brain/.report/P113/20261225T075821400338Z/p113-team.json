@@ -1,0 +1,18 @@
+{
+  "id": "p113-team",
+  "argv": [
+    "python",
+    "tests/phases/P113/test_p113.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P113-A1",
+    "P113-A2",
+    "P113-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "5da5b824680338c67464b8c4677df3af5ebc47a3c7f2247020f72241378d7b8e",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
