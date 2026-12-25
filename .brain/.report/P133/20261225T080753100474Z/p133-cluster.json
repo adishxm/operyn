@@ -1,0 +1,18 @@
+{
+  "id": "p133-cluster",
+  "argv": [
+    "python",
+    "tests/phases/P133/test_p133.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P133-A1",
+    "P133-A2",
+    "P133-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "174cb4f729cf9bd090b00465c4e56cfd0a37c83b571d65c7bec53f61d63b4367",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
