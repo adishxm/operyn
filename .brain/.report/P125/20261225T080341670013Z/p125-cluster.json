@@ -1,0 +1,18 @@
+{
+  "id": "p125-cluster",
+  "argv": [
+    "python",
+    "tests/phases/P125/test_p125.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P125-A1",
+    "P125-A2",
+    "P125-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "9658395c877e12a89b4bab4154ab24719fd3bbaab1f4b97e3917d7e120a29faa",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
