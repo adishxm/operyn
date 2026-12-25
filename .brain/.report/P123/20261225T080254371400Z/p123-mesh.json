@@ -1,0 +1,18 @@
+{
+  "id": "p123-mesh",
+  "argv": [
+    "python",
+    "tests/phases/P123/test_p123.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P123-A1",
+    "P123-A2",
+    "P123-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "007ce1a318fc016a573f83709d02bd08e734fa9dd79ec8503c0ad5446a09caf7",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
