@@ -1,0 +1,18 @@
+{
+  "id": "p128-cluster",
+  "argv": [
+    "python",
+    "tests/phases/P128/test_p128.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P128-A1",
+    "P128-A2",
+    "P128-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "eaa94173d6e26a9e90f60c6b0b05ea0bba45e40dcc3034d5b9bef397d3275483",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
