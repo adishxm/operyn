@@ -1,0 +1,18 @@
+{
+  "id": "p131-cluster",
+  "argv": [
+    "python",
+    "tests/phases/P131/test_p131.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P131-A1",
+    "P131-A2",
+    "P131-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "aee2efcc7a9266f4c882b87000ebaa27c07aa32745880796da7415c5b405a7e8",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
