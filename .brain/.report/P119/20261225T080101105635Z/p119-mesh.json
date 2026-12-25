@@ -1,0 +1,18 @@
+{
+  "id": "p119-mesh",
+  "argv": [
+    "python",
+    "tests/phases/P119/test_p119.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P119-A1",
+    "P119-A2",
+    "P119-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "8bb7e1fad5d33898752cd1113c4e4ab5a71faca4bde721838044289e44c68a15",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
