@@ -1,0 +1,18 @@
+{
+  "id": "p138-hackathon",
+  "argv": [
+    "python",
+    "tests/phases/P138/test_p138.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P138-A1",
+    "P138-A2",
+    "P138-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "70f09a44883978f666b92d31829a44ef24701a5a452e7b5050299732229246bf",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
