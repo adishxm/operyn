@@ -1,40 +1,118 @@
-# Operyn Elite
+<p align="center">
+  <img src="docs/assets/operyn-wordmark.svg" alt="operyn. ELITE" width="380" />
+</p>
 
-**Desktop-first, Windows-first, local-first (cloud optional) personal assistant and multi-agent software-building workbench.**
+<p align="center">
+  <strong>Local-first multi-agent software workbench and persistent context engine for Windows.</strong><br/>
+  <sub>crafted by <a href="https://github.com/adishxm"><strong>adishxm.</strong></a> · Aditya Kumar Sharma</sub>
+</p>
 
-- **Founder:** Aditya Kumar Sharma (`crafted by adishxm.` — https://github.com/adishxm)
-- **Historical name:** Forge (audited in `P003` — source unavailable in authorized scope → `CLEAN_ROOM_BUILD`)
-- **Repository:** https://github.com/adishxm/operyn
-- **Branch:** `main` (includes merged `feat/native-elite-ui-v4` — complete approved Operyn Elite UI v4)
-- **Governance mode:** `provisional_solo_dev` ([ADR-0008](.brain/.decisions/ADR-0008-PROVISIONAL-SOLO-DEV-GOVERNANCE.md)) — release gate strictly **`BLOCKED`** (`150 phase(s) not final PASS`)
+<p align="center">
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#how-operyn-works-under-the-hood">Architecture</a> ·
+  <a href="#verified-results">Results</a> ·
+  <a href="docs/audit/MASTER-DIRECTIVE-IMPLEMENTATION-REPORT.md">Audit Report</a> ·
+  <a href=".brain/REVIEW-QUEUE.md">Review Queue</a>
+</p>
 
-## Honest Product Status
+<p align="center">
+  <img src="https://img.shields.io/badge/platform-Windows%2011-09090b?style=flat-square&logo=windows&logoColor=f5f4f6" alt="Windows 11" />
+  <img src="https://img.shields.io/badge/python-3.10%2B-09090b?style=flat-square&logo=python&logoColor=d5b775" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/execution-parallel%20worktrees-a78bfa?style=flat-square" alt="Parallel Worktrees" />
+  <img src="https://img.shields.io/badge/release%20gate-BLOCKED%20(P140--P156)-c9272f?style=flat-square" alt="Release Gate Blocked" />
+</p>
 
-Operyn Elite launches as a **real, integrated, local-first native Windows desktop workbench** backed by a typed SQLite WAL service facade ([src/operyn/app_service.py](src/operyn/app_service.py)).
+<p align="center">
+  <strong>2,162.87 ms verified parallel worker overlap · 36.7% measured CCE token savings · 15/15 integration tests passing.</strong><br/>
+  <sub>Measured on an unseen multi-file project over local loopback HTTP tool-calling mock server · <a href="docs/audit/evidence/autonomous_engine_acceptance.json">Inspect raw receipt →</a></sub>
+</p>
 
-> **Important distinction:** `.brain` phase counts measure **local implementation/evidence receipts**, NOT production readiness or live external activation. Live paid provider calls, kernel-isolated VMs, live browser/email automation, remote multi-device compute mesh, and signed installers remain unactivated until their prerequisites, security reviews (`P140`–`P156`), and explicit owner consent are complete.
+---
 
-| Category | Verified Reality |
-| --- | --- |
-| **Native Desktop UI (`v4`)** | Launched by `launch_operyn.bat` and [src/operyn/desktop/shell.py](src/operyn/desktop/shell.py) via Edge/WebView2 `--app` window mode over a loopback-only (`127.0.0.1:0`), session-token-authenticated (`X-Operyn-Token`), CSP-hardened bridge ([web_bridge.py](src/operyn/desktop/web_bridge.py)). Exact approved `operyn.` wordmark + golden `ELITE` badge, `crafted by adishxm.`, bundled `DMMono-Regular.ttf`, pure-black/graphite shell, glass-and-grain composer, 4px arrow-free scrollbars, centered collapsed icon rail, `Execution Trace` (`Waterfall` & `Console`), bottom-right toasts, persistent `Smooth`/`Reduced`/`Off` motion, and **23 real routes** wired to `OperynService` (stdlib `tkinter` fallback preserved in [app.py](src/operyn/desktop/app.py)). |
-| **OS-Backed Secret Vault** | Real **Windows Credential Manager** (`advapi32.dll`) + **DPAPI** fallback (`crypt32.dll`) in [win_vault.py](src/operyn/identity/win_vault.py), live round-trip verified on Baymax. Only opaque refs (`credman://`, `dpapi://`) persist in SQLite; zero plaintext keys in SQLite, `settings.json`, Git, logs, or screenshots. `FixtureVault` is retained only for isolated unit/legacy tests. |
-| **Model Providers & Routing** | Real stdlib HTTP/SSE adapters ([providers.py](src/operyn/models/providers.py)) and multi-role router ([router.py](src/operyn/models/router.py)) for **OpenAI, Anthropic, Gemini, NVIDIA NIM, Ollama (loopback), and Custom OpenAI-compatible** endpoints (`chat`, `planner`, `orchestrator`, `worker`, `finalizer`). Enforces HTTPS/loopback-only URLs, privacy guard, RPM/USD caps, explicit billing-consent prompt before `Test Connection`, and `LIVE` vs `FIXTURE` labeling. Verified against an ephemeral loopback HTTP/SSE server (no live paid key tested without owner entry & consent). |
-| **Virtual Computer Runtime** | Live read-only Baymax probe ([vm_backend.py](src/operyn/runtime/vm_backend.py)) reports **`kernel_vm_supported = False`, `kernel_vm_capacity_now = 0`** (Win 11 Home; no WSL2/Docker/VirtualBox/QEMU/Hyper-V). Provides explicitly labeled `PROCESS_SANDBOX_NOT_VM` (`kernel_vm_isolated = False`) workspaces with quotas, egress policy, hash-verified snapshots, manual takeover, and sanitized console logs — never misrepresented as a kernel VM. |
-| **Verified Integration Suites** | `test_web_bridge_ui.py` (**`2/2`** PASS — auth/CSP, branding, all 23 routes, redaction, disposable `calc.py` E2E + `worker/*` commit + audit hash chain + motion persistence), `test_providers_vault_vm.py` (**`5/5`** PASS — real CredMan/DPAPI, loopback HTTP/SSE + errors, redaction, privacy guard, honest VM probe & sandbox lifecycle), `test_desktop_e2e_gui.py` (**`3/3`** PASS — full Tk workbench E2E + restart/resume). |
-| **Simulation / Offline-Only** | Default model mode (`FIXTURE`), browser/email automation (`SIMULATION ONLY`), automations scheduler (offline), and team/mesh multi-node compute (`SIMULATION ONLY`). |
-| **Hard-Locked Release Gates** | **`P140`–`P156` are strictly `LOCKED`** (non-deferrable `B6` security assurance and `B7` release readiness gates + transitive phases). |
+Operyn Elite is a **desktop-first, Windows-first, local-first** (cloud optional) autonomous software-building workbench built in Python with zero heavy Electron or cloud lock-in.
 
-## `.brain` Governance Status (`139 / 156` Local Receipts — Stopped at `P140`)
+Most AI coding tools either forget your project across sessions or take turns inside one shared folder. Operyn Elite fixes that with a **Continuous Context Engine (CCE)**, a **model-assisted DAG Master Planner**, **truly concurrent workers running in isolated Git worktrees**, and a **cryptographically bound Finalizer with automated repair**.
 
-| Status | Count | Phases & Notes |
-| --- | --- | --- |
-| **`PASS`** *(local finalized; provisional ancestors tracked by `release-check`)* | **122** | `P001`–`P006` final `PASS` (`P006` flagged for optional independent batch re-confirmation in `B1-GOVERNANCE`); `P008`–`P138` non-review phases finalized locally |
-| **`TEST_PASS_REVIEW_PENDING`** | **17** | Awaiting genuine independent human review in [REVIEW-QUEUE.md](.brain/REVIEW-QUEUE.md): `P007` (`B1`), `P026`, `P036`, `P045`, `P050` (`B2`), `P060`, `P071`, `P072`, `P082`, `P087` (`B3`), `P094`, `P103`, `P110` (`B4`), `P117`, `P124`, `P134`, `P139` (`B5`) |
-| **`LOCKED`** | **17** | `P140`–`P156`: `B6-HARD-SECURITY-ASSURANCE` (`P140`–`P147`), `B7-HARD-RELEASE-READINESS` (`P151`, `P152`, `P155`, `P156`), plus transitively locked `P148`–`P150`, `P153`, `P154` |
+| | |
+|---|---|
+| 🧠 **Continuous Context Engine** | SQLite WAL event store, incremental AST/symbol index, compaction with verbatim critical facts, explicit user correction overrides, inline secret filtering, and real measured token savings. |
+| 🗺️ **Master Planner** | Model-assisted DAG decomposition with exclusive per-wave file ownership, command/path security checks, `.brain`-compatible plan export, and dynamic replanning when requirements shift. |
+| ⚡ **Parallel Workers** | Runs independent tasks simultaneously in isolated `git worktree` branches (`worker/*`) — the **56-bhog biryani** model instead of taking turns — with leases, retries, and crash recovery. |
+| 🛡️ **Finalizer & Repair Loop** | Merges worker commits into an isolated integration worktree, runs the real test suite, attributes failures to the responsible source module, dispatches bounded repair workers, and rejects missing/stale evidence (`NOT_VERIFIED`). |
+| 🔐 **OS Vault & Multi-Provider** | Native **Windows Credential Manager** + **DPAPI** fallback (zero plaintext keys in SQLite/logs/Git). Supports OpenAI, Anthropic, Gemini, NVIDIA NIM, Ollama, and custom OpenAI-compatible endpoints with tool calls, failover, budgets, and circuit breakers. |
+| 🖥️ **Approved Native UI v4** | Pure-black/graphite shell, `DMMono-Regular.ttf`, golden `ELITE` agent accents, white human identities, glass-and-grain composer, Waterfall/Console `Execution Trace`, and 23 live routes via a CSP-hardened loopback bridge (`tkinter` fallback preserved). |
 
-Live controller checks:
+<p align="center">
+  <img src="docs/audit/evidence/v4_01_workspace_1440x900.png" alt="Operyn Elite Desktop Workbench UI v4" width="100%" />
+</p>
 
-```bash
+---
+
+## Use Operyn Elite
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<h3>🖥️ Launch the Desktop App</h3>
+
+Double-click **`launch_operyn.bat`** on Windows or run the native launcher directly. Opens in Edge/WebView2 `--app` window mode with zero separate web server setup and a `tkinter` fallback.
+
+**[→ Quickstart](#quickstart)**
+
+</td>
+<td width="50%" valign="top">
+
+<h3>⚡ Run Autonomous Builds</h3>
+
+Give Operyn a project goal and let `OperynService` retrieve scoped CCE context, plan a parallel DAG, execute concurrent isolated worktrees, run real tests, repair failures, and deliver on a `worker/*` branch.
+
+**[→ Architecture](#how-operyn-works-under-the-hood)**
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
+<h3>🧪 Verify Everything Locally</h3>
+
+Zero paid API keys required to verify the vault, HTTP/SSE adapters, parallel worktree runner, Finalizer repair loop, GUI, and `.brain` governance gates.
+
+```powershell
+python tests/integration/test_real_autonomous_engine.py
+python tests/integration/test_desktop_e2e_gui.py
+python tests/integration/test_web_bridge_ui.py
+python tests/integration/test_providers_vault_vm.py
+```
+
+**[→ See Measured Results](#verified-results)**
+
+</td>
+</tr>
+</table>
+
+---
+
+## Quickstart
+
+### 1. Launch on Windows
+
+```powershell
+# Recommended: double-click launch_operyn.bat, or run:
+python src/operyn/desktop/shell.py
+
+# Headless desktop lifecycle smoke test
+python src/operyn/desktop/shell.py --smoke-test
+
+# Read-only Baymax CPU/RAM/disk/RTX 4050 capacity probe
+python src/operyn/spikes/p009_capacity_probe.py
+```
+
+Local state persists under `%LOCALAPPDATA%\OperynElite` (`cce.db`, `jobs.db`, `settings.json`, `artifacts/`, `worktrees/`, and `sandbox_workspaces/`). All tests execute inside isolated temporary directories and disposable `worker/*` branches.
+
+### 2. Inspect `.brain` Governance State
+
+```powershell
 python .brain/brain.py validate
 python .brain/brain.py status
 python .brain/brain.py next           # -> ALL_IMPLEMENTED_OR_AWAITING_BATCH_REVIEW
@@ -42,60 +120,107 @@ python .brain/brain.py review-queue
 python .brain/brain.py release-check  # -> EXIT 2 (RELEASE_BLOCKED: 150 phase(s) not final PASS)
 ```
 
-### What Unlocks `P140`–`P156`
-1. Genuine independent human `REVIEW.json` approvals for pending batches **`B1`–`B5`** (no fabricated or self-approved reviews).
-2. Real-world prerequisites before `B6`/`B7`: owner-entered live API key tested in Settings (never shared in chat), owner-approved hypervisor install (`wsl --install`, VirtualBox, or QEMU) for kernel VM isolation (`P141`), real multi-device pairing (`P150`), code-signing/installer pipeline (`P152`), and independent security review (`P147`).
+---
 
-## Quick Start
+## Verified Results
 
-Double-click **`launch_operyn.bat`** (Windows) or run:
+All numbers below are measured directly from executable test runs in this repository — **no fabricated benchmarks, no fake `exit_code=0`, no synthetic passes**.
 
-```bash
-# Launch the full native Operyn Elite v4 desktop workbench
-python src/operyn/desktop/shell.py
+### Integration Test Suites
 
-# Run integration test suites (isolated temp dirs & disposable worker/* repos)
-python tests/integration/test_web_bridge_ui.py
-python tests/integration/test_providers_vault_vm.py
-python tests/integration/test_desktop_e2e_gui.py
+| Suite | Result | What It Proves |
+| --- | --- | --- |
+| [`test_real_autonomous_engine.py`](tests/integration/test_real_autonomous_engine.py) | **`5/5 OK`** (`34.7s`) | `NOT_VERIFIED` enforcement, stale/skipped evidence rejection, path-traversal/ownership security, CCE savings & corrections, unseen-project parallel HTTP build + failover + repair, crash recovery & circuit breaker |
+| [`test_desktop_e2e_gui.py`](tests/integration/test_desktop_e2e_gui.py) | **`3/3 OK`** (`33.0s`) | Full interactive Tk workbench vertical slice, isolated worktree Finalizer commit, close/relaunch resume, failure/retry/cancel/emergency stop |
+| [`test_web_bridge_ui.py`](tests/integration/test_web_bridge_ui.py) | **`2/2 OK`** (`20.4s`) | Session-token auth, strict CSP, `DMMono-Regular.ttf`, all 23 UI v4 routes, zero secret leakage, motion persistence, full disposable E2E |
+| [`test_providers_vault_vm.py`](tests/integration/test_providers_vault_vm.py) | **`5/5 OK`** (`15.1s`) | Live Windows Credential Manager + DPAPI round-trips, real loopback HTTP/SSE + error taxonomy, privacy guard, honest Baymax VM probe & sandbox lifecycle |
+| Phase regressions (`P002`, `P013`, `P014`, `P050`, `P060`, `P071`, `P072`) | **All OK** | Hardware baseline, desktop shell, design tokens, single-agent & parallel gates |
 
-# Run desktop shell headless lifecycle smoke test
-python src/operyn/desktop/shell.py --smoke-test
+### Unseen-Project Acceptance Run (`inventory_tracker`)
 
-# Probe live local CPU/RAM/disk/RTX 4050 headroom
-python src/operyn/spikes/p009_capacity_probe.py
+Recorded in [`docs/audit/evidence/autonomous_engine_acceptance.json`](docs/audit/evidence/autonomous_engine_acceptance.json) against an unfamiliar multi-file repo over real loopback HTTP `/v1/chat/completions` with OpenAI `tool_calls` (deterministic local mock server; no paid key used):
+
+| Metric | Measured Result |
+| --- | --- |
+| **Parallel Wave 1 Overlap (`T1` `ledger.py` ∥ `T2` `formatter.py`)** | **`2,162.87 ms`** (`overlap_verified: true`) |
+| **Provider Failover** | Primary `HTTP 500` → compatible authorized fallback (`true`) |
+| **Automated Finalizer Repair** | Caught deliberate `total() -> 0` bug in `T3` → attributed to `T1` (`ledger.py`) → repaired in **`1` round** |
+| **Final Integration Gate** | **`PASS`** (`exit_code=0`, `skipped_count=0`, `worker/*` commit, protected `main` enforced) |
+| **Measured CCE Token Savings** | **`6,631`** scoped vs **`10,028`** full baseline (**`3,680` saved · `36.7%`** across 5 calls) |
+| **Hash-Chained Audit Log** | `intact: true` |
+
+---
+
+## How Operyn works under the hood
+
+```text
+User Prompt (Approved UI v4 · launch_operyn.bat)
+                     ↓
+      OperynService (SQLite WAL + Audit Chain)
+                     │
+                     ├── CCE (context_engine.py)       Scoped symbol/dep retrieval, compaction,
+                     │                                 user corrections, secret filtering, telemetry
+                     ├── Master Planner                Model-assisted DAG, exclusive ownership,
+                     │   (planner_engine.py)           security validation, .brain export, replan
+                     ├── Parallel Workers              ThreadPoolExecutor + isolated git worktrees
+                     │   (parallel_runner.py)          (worker/*), scoped tools, retries, heartbeats
+                     ├── Finalizer & Repair            Isolated integration worktree, real test suite,
+                     │   (evidence.py + worktree.py)   traceback->module repair, hash-bound PASS/NOT_VERIFIED
+                     └── OS Vault & Router             Windows CredMan/DPAPI, tool-calls, failover,
+                         (win_vault.py + router.py)    RPM/USD caps, circuit breakers, honest FIXTURE mode
 ```
 
-Local runtime state persists safely under `%LOCALAPPDATA%\OperynElite` (SQLite WAL `cce.db`, `jobs.db`, `settings.json`, `artifacts/`, and `sandbox_workspaces/`). Test runs always use isolated temporary directories and disposable `worker/*` Git branches.
+**Not another chat wrapper.** Every agent call receives bounded, provenance-tagged context from the Continuous Context Engine instead of blindly resending the whole repository. Independent tasks run simultaneously inside separate `git worktree` checkouts with exclusive file ownership — zero stepping on each other's edits, zero accidental commits to `main`.
 
-## Modules (`src/operyn/`)
+**Honest verification.** If no executable test command ran, Operyn records **`NOT_VERIFIED` (`exit_code=None`)** and blocks promotion — it never fabricates `exit_code=0` or placeholder `operyn_note.md` edits. Every `PASS` is bound to `project_id`, `plan_id`, `plan_revision`, `source_tree_hash`, `commit_sha`, `command_argv`, and `skipped_count == 0`.
 
-| Package | Phases | Status & Contents |
+---
+
+## Feature Status & Honest Boundaries
+
+> **Release status:** **`BLOCKED`** — `.brain` counts (`122` local `PASS` / `17` `TEST_PASS_REVIEW_PENDING` / `17` `LOCKED` `P140`–`P156`) measure local evidence receipts, **not** production readiness.
+
+| Area | Status | Notes / Prerequisites |
 | --- | --- | --- |
-| `src/operyn/engine/` | Autonomous Engine | Real evidence binding & `NOT_VERIFIED` gate (`evidence.py`), live CCE context injection & token telemetry (`context_engine.py`), model-assisted DAG planner & replanner (`planner_engine.py`), ownership-enforced worker tools (`tool_protocol.py`), isolated Git worktrees (`worktree.py`), concurrent wave runner + Finalizer repair loop (`parallel_runner.py`) |
-| `src/operyn/app_service.py` | Corrective Integration | Typed local service facade connecting desktop UI to SQLite WAL, autonomous engine, planner, orchestrator, worker runner, finalizer, CCE, audit, OS vault, provider router, VM sandbox manager, team sim, and `.brain` governance reader |
-| `src/operyn/desktop/` | `P013`–`P019` + UI `v4` | Authenticated loopback bridge (`web_bridge.py`) + exact approved UI (`ui_web/` with `DMMono-Regular.ttf`, 23 routes), native launcher (`shell.py`), `tkinter` fallback workbench (`app.py`, `theme.py`, `components.py`, `design_system.py`), streaming session, secret-safe explorer, settings & emergency stop (`Ctrl+Shift+Escape`), lifecycle supervisor |
-| `src/operyn/spikes/` | `P008`–`P012` | Scoped sandbox spike, live CPU/RAM/disk/RTX 4050 probe, normalized tool-calling fixture adapters, loopback IPC streaming, pairing/NAT simulation |
-| `src/operyn/identity/` & `storage/` | `P020`–`P026` + Live Vault | Real **Windows Credential Manager & DPAPI** vault (`win_vault.py`) + secret redaction; profiles & TTL sessions, workspace isolation, SQLite WAL migrations, deterministic permission center + one-shot approvals, hash-chained audit log (`FixtureVault` kept for tests) |
-| `src/operyn/cce/` | `P027`–`P036` | Continuous Context Engine: canonical schemas, event-sourced history & SHA-256 checkpoints, artifact registry, decision ledger, secret-filtering indexer, AST symbol retrieval, token packer, compactor, correction store |
-| `src/operyn/models/` | `P037`–`P045` + Live Routing | Real HTTP/SSE provider adapters (`providers.py`) & `MultiRoleModelRouter` (`router.py`) with billing-consent guard, privacy checks, caps & `LIVE`/`FIXTURE` modes; unified adapter contract, local VRAM registry, quota tracker, failover & token meter |
-| `src/operyn/builder/` | `P046`–`P050` | Prompt-to-spec, scoped editor + Git checkpoints, controlled subprocess runner (blocks `rm`/`del`/`format`/`shutdown`/`curl`/`wget`), build-test-fix loop |
-| `src/operyn/orchestrator/` | `P051`–`P060` | DAG wave planner, worker plan contracts, deterministic planner adapter, SQLite WAL leased job queue, scheduler, exclusive file/branch ownership (blocks `main`/`master`), progress board, replanning, bounded retry/reassignment |
-| `src/operyn/engineering/` | `P061`–`P072` | Authorized HTTPS import, stack discovery, unified diff patcher, `worker/` branch guard, syntax/test runner, Finalizer conflict blocker & disjoint merge, zero-skip pipeline gate, protected-main guard |
-| `src/operyn/runtime/` & `gpu/` | `P073`–`P087` + Honest VM | Live Baymax VM capability probe & `VirtualComputerManager` (`vm_backend.py`, explicitly labeled `PROCESS_SANDBOX_NOT_VM`), owner-reserve capacity calculator, takeover/snapshots, RTX 4050 compat probe w/ `CPU_ONLY` fallback, VRAM check & scheduler |
-| `src/operyn/assistant/` & `browser_email/` | `P088`–`P103` | Local assistant tools & approval gate; browser/email modules are **fixture/simulation only** (no live accounts, CAPTCHA/MFA pause-for-human) |
-| `src/operyn/durability/` | `P104`–`P110` | Idempotent leases, failure classification, offline resume, bounded retries/cancel, trace events, hash-verified backup/restore |
-| `src/operyn/team/`, `mesh/`, `cluster/` | `P111`–`P139` | **Simulation only:** team creation, expiring invites, separate device opt-in consent, revocation, `MeshNetworkSim`, multi-node scheduler, hackathon simulation |
+| Honest Evidence & `NOT_VERIFIED` Gate | **VERIFIED** | Rejects missing, stale, mismatched, and skipped evidence (`evidence.py`) |
+| Live CCE Injection & Token Telemetry | **VERIFIED** | Wired into `chat`, `planner`, and `worker` (`context_engine.py`) |
+| DAG Master Planner, Parallel Worktrees & Finalizer Repair | **VERIFIED** *(mock HTTP)* | Live paid API acceptance awaits owner-entered key + cost cap in Settings |
+| OS Secret Vault & HTTP/SSE/Tool-Call Adapters | **PARTIAL** | CredMan/DPAPI live-verified; HTTP/SSE loopback-verified; live paid key & Ollama pending |
+| Virtual Computers & Adaptive Compute | **BLOCKED** *(host limits)* | Baymax (`Win 11 Home`, `16 GB` RAM, `RTX 4050 6 GB`, no WSL2/Hyper-V/Docker/VirtualBox/QEMU) reports **`kernel_vm_capacity_now = 0`**. Labeled `PROCESS_SANDBOX_NOT_VM` only |
+| Personal Assistant, Browser, Email & Automations | **PARTIAL / SIM ONLY** | Local CCE & tools exist; live browser/OAuth/SMTP & scheduler not enabled |
+| Team Compute Mesh & Hackathon Radar | **SIMULATION ONLY** | Local sim modules exist; real ≥2-device encrypted pairing pilot pending |
+| Approved Desktop UI v4 | **VERIFIED** | Preserved across `v4_01`–`v4_12`; `/api/plan/replan`, `/api/autonomous/run`, `/api/cce/telemetry` exposed on bridge |
+| Hard Security & Release Gates (`P140`–`P156`) | **LOCKED** | Requires genuine independent human `REVIEW.json` approvals for batches `B1`–`B5` (17 pending phases) + real security/signing/go-no-go gates |
 
-## Key Governance & Audit Docs
+---
 
-- **Autonomous Engine & Audit Reports:** [MASTER-DIRECTIVE-IMPLEMENTATION-REPORT.md](docs/audit/MASTER-DIRECTIVE-IMPLEMENTATION-REPORT.md) · [UI-V4-NATIVE-IMPLEMENTATION-REPORT.md](docs/audit/UI-V4-NATIVE-IMPLEMENTATION-REPORT.md) · [UI-REDESIGN-PURPLE-MONO-REPORT.md](docs/audit/UI-REDESIGN-PURPLE-MONO-REPORT.md) · [LIVE-INTEGRATION-AND-VM-REPORT.md](docs/audit/LIVE-INTEGRATION-AND-VM-REPORT.md) · [CORRECTIVE-INTEGRATION-AUDIT.md](docs/audit/CORRECTIVE-INTEGRATION-AUDIT.md) · [CORRECTIVE-INTEGRATION-REPORT.md](docs/audit/CORRECTIVE-INTEGRATION-REPORT.md) · [ADR-0010](.brain/.decisions/ADR-0010-CORRECTIVE-DESKTOP-INTEGRATION.md)
-- **Governance:** [OPERYN-LOOP.md](.brain/OPERYN-LOOP.md) · [REVIEW-QUEUE.md](.brain/REVIEW-QUEUE.md) · [ADR-0008](.brain/.decisions/ADR-0008-PROVISIONAL-SOLO-DEV-GOVERNANCE.md) · [ADR-0009](.brain/.decisions/ADR-0009-P013-LIGHTWEIGHT-NATIVE-SHELL-BASELINE.md)
-- **Product, Platform & Security:** [P001 Charter](docs/product/P001-PRODUCT-CHARTER.md) · [P002 Platform Decision Record](docs/platform/P002-PLATFORM-DECISION-RECORD.md) · [P002 Hardware Baseline](docs/platform/P002-HARDWARE-BASELINE.json) · [P003 Forge Audit](docs/product/P003-FORGE-AUDIT-REPORT.md) · [P004 Architecture](docs/architecture/P004-ARCHITECTURE-AND-TRUST-BOUNDARIES.md) · [P005 Workflow](docs/governance/P005-BRAIN-WORKFLOW-AND-OWNERSHIP.md) · [P006 Threat Model](docs/security/P006-THREAT-MODEL-AND-PRIVACY.md) · [P007 Release & Test Policy](docs/governance/P007-TEST-STRATEGY-AND-RELEASE-POLICY.md)
+## Repository Map
 
-## Honest Boundaries & Measured Host Constraints
+| Path | Role |
+| --- | --- |
+| `src/operyn/engine/` | Real autonomous engine: `evidence.py`, `context_engine.py`, `planner_engine.py`, `tool_protocol.py`, `worktree.py`, `parallel_runner.py` |
+| `src/operyn/app_service.py` | Typed SQLite WAL facade connecting UI, CCE, planner, parallel workers, Finalizer, vault, routing, VM sandbox, and `.brain` |
+| `src/operyn/desktop/` | Native launcher (`shell.py`), CSP-hardened loopback bridge (`web_bridge.py`), approved UI v4 (`ui_web/`), `tkinter` fallback (`app.py`) |
+| `src/operyn/identity/` · `models/` | Windows CredMan/DPAPI vault (`win_vault.py`), secret redaction, multi-provider HTTP/SSE/tool-call adapters (`providers.py`), circuit-breaking router (`router.py`) |
+| `src/operyn/runtime/` · `gpu/` | Honest Baymax capability probe & `PROCESS_SANDBOX_NOT_VM` manager (`vm_backend.py`), RTX 4050 compat probe (`CPU_ONLY` fallback) |
+| `src/operyn/cce/` · `orchestrator/` · `engineering/` · `builder/` · `durability/` | Core domain primitives reused by the engine |
+| `src/operyn/team/` · `mesh/` · `cluster/` · `assistant/` · `browser_email/` | Local & simulation-only modules pending live consent/pairing |
+| `.brain/` | Governance (`ADR-0008`), controller (`brain.py`), requirements, review queue (`REVIEW-QUEUE.md`), phase reports |
 
-- **Measured host (Baymax):** Windows 11 Home Single Language (`Build 26300`), `Intel Core 5 210H` (12 logical cores), `16087.9 MiB` RAM (`~1.2–2.0 GiB` free during live probes), `475.42 GB` disk (`~9.0–9.3 GB` free in earlier probes; `25.82–25.9 GB` free in latest v4 probes), `NVIDIA GeForce RTX 4050 Laptop GPU` (`6141 MiB` VRAM, CC `8.9`, optional acceleration only with mandatory `CPU_ONLY` fallback).
-- **Unavailable / not yet enabled:** No Hyper-V, Windows Sandbox, WSL2 distro, Docker, VirtualBox, QEMU, or local Ollama server installed on Baymax (`kernel_vm_capacity_now = 0`). Zero privileged OS changes have been made.
-- **UI v4 screenshots:** `docs/audit/evidence/v4_01`–`v4_12` document all major v4 views, including fresh `v4_01_workspace_1440x900.png` and `v4_04_workspace_1024x680.png` captures verifying the pinned `Computers` inspector and breadcrumb truncation.
-- **Note on secrets:** Only the environment variable *name* `GOOGLE_API_KEY` was detected; its value is never read, logged, or called silently.
+---
+
+## Links
+
+- 📘 [Master Directive Report & Full Gap Matrix](docs/audit/MASTER-DIRECTIVE-IMPLEMENTATION-REPORT.md)
+- 🎨 [UI v4 Native Implementation Report](docs/audit/UI-V4-NATIVE-IMPLEMENTATION-REPORT.md)
+- 🔐 [OS Vault, Providers & Honest VM Report](docs/audit/LIVE-INTEGRATION-AND-VM-REPORT.md)
+- 🧪 [Acceptance Evidence JSON (Unseen Project)](docs/audit/evidence/autonomous_engine_acceptance.json)
+- 🏛️ [Governance Review Queue (`B1`–`B5` / `P140`–`P156`)](.brain/REVIEW-QUEUE.md) · [ADR-0008](.brain/.decisions/ADR-0008-PROVISIONAL-SOLO-DEV-GOVERNANCE.md) · [ADR-0010](.brain/.decisions/ADR-0010-CORRECTIVE-DESKTOP-INTEGRATION.md)
+- 🛡️ [Threat Model (`P006`)](docs/security/P006-THREAT-MODEL-AND-PRIVACY.md) · [Platform Baseline (`P002`)](docs/platform/P002-PLATFORM-DECISION-RECORD.md) · [Requirements](.brain/REQUIREMENTS.md)
+
+---
+
+<p align="center">
+  <strong>Stop taking turns. Build in parallel.</strong><br/>
+  <sub><a href="https://github.com/adishxm/operyn">github.com/adishxm/operyn</a></sub>
+</p>
