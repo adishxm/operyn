@@ -1,0 +1,18 @@
+{
+  "id": "p134-cluster",
+  "argv": [
+    "python",
+    "tests/phases/P134/test_p134.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P134-A1",
+    "P134-A2",
+    "P134-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "687453b418514b9715b06ea2d8e984ed86bf6c433d666434cbb566dbb99cce67",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
