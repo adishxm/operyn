@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en" data-motion="smooth">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Operyn Elite — Local-First Desktop Workbench">
+<title>Operyn Elite</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg"><defs>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M8 12h.01M16 12h.01M9 16h6M2 11v5M22 11v5"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-2-1-6-1-9 1v14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-16v16M5 8h2m4 0h2m4 0h2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v7c0 4-5 7-8 8-3-1-8-4-8-8V6z"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m10 3-1 3-3 1-3 3v4l3 3 3 1 1 3h4l1-3 3-1 3-3v-4l-3-3-3-1-1-3z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="m8 13 6-6a3 3 0 0 1 4 4l-8 8a5 5 0 0 1-7-7l9-9"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4H5v4m7-4h7v4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><path d="M10 4a2 2 0 0 1 4 0l8 15H2zM12 9v5m0 3h.01"/></symbol>
+</defs></svg>
+
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-row">
+      <div class="brand-lockup">
+        <div class="brand">operyn<span>.</span><small class="elite-word">ELITE</small></div>
+        <a class="craft-credit" href="https://github.com/adishxm" target="_blank" rel="noopener noreferrer" aria-label="crafted by adishxm. Open GitHub profile">crafted by <strong>adishxm.</strong></a>
+      </div>
+      <button class="icon" data-action="toggle-sidebar" aria-label="Collapse sidebar" title="Collapse sidebar"><svg><use href="#i-panel"/></svg></button>
+    </div>
+
+    <div class="sidebar-command">
+      <button class="new-task" data-action="new"><svg><use href="#i-plus"/></svg><span>New task</span><kbd>Ctrl N</kbd></button>
+      <button class="search" data-action="search"><svg><use href="#i-search"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+    </div>
+
+    <div class="nav-scroll" aria-label="Scrollable navigation">
+      <div class="nav-section">
+        <div class="nav-label">Workspace</div>
+        <button class="nav-item active" data-view="workspace"><svg><use href="#i-folder"/></svg><span id="nav-active-project">No project</span><i class="active-mark"></i></button>
+        <button class="nav-item" data-view="projects"><svg><use href="#i-grid"/></svg><span>Projects</span><small id="proj-count">0</small></button>
+        <button class="nav-item" data-view="tasks"><svg><use href="#i-board"/></svg><span>Tasks</span><small id="task-count">0</small></button>
+        <button class="nav-item" data-view="artifacts"><svg><use href="#i-code"/></svg><span>Files &amp; evidence</span></button>
+        <button class="nav-item" data-view="assistant"><svg><use href="#i-bot"/></svg><span>Personal assistant</span></button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Orchestration</div>
+        <button class="nav-item" data-view="agents"><svg><use href="#i-bot"/></svg><span>Agent overview</span></button>
+        <button class="nav-item" data-view="planner"><svg><use href="#i-network"/></svg><span>Master Planner</span></button>
+        <button class="nav-item" data-view="orchestrator"><svg><use href="#i-network"/></svg><span>Orchestrator</span></button>
+        <button class="nav-item" data-view="workers"><svg><use href="#i-bot"/></svg><span>Parallel workers</span></button>
+        <button class="nav-item" data-view="finalize"><svg><use href="#i-check"/></svg><span>Finalizer</span></button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Runtime</div>
+        <button class="nav-item" data-view="computers"><svg><use href="#i-monitor"/></svg><span>Virtual computers</span><small id="vm-count">0</small></button>
+        <button class="nav-item" data-view="mesh"><svg><use href="#i-network"/></svg><span>Team &amp; compute mesh</span></button>
+        <button class="nav-item" data-view="tools"><svg><use href="#i-code"/></svg><span>Tools &amp; browser</span></button>
+        <button class="nav-item" data-view="automations"><svg><use href="#i-clock"/></svg><span>Automations</span></button>
+        <button class="nav-item" data-view="integrations"><svg><use href="#i-grid"/></svg><span>Connections &amp; email</span></button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Context &amp; trust</div>
+        <button class="nav-item" data-view="knowledge"><svg><use href="#i-book"/></svg><span>CCE / Knowledge</span></button>
+        <button class="nav-item" data-view="checkpoints"><svg><use href="#i-book"/></svg><span>Memory &amp; checkpoints</span></button>
+        <button class="nav-item" data-view="approvals"><svg><use href="#i-shield"/></svg><span>Approvals &amp; audit</span><small class="count-violet" id="approval-count">0</small></button>
+        <button class="nav-item" data-view="monitoring"><svg><use href="#i-activity"/></svg><span>Monitoring &amp; logs</span></button>
+        <button class="nav-item" data-view="security"><svg><use href="#i-shield"/></svg><span>Security &amp; privacy</span></button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Configuration</div>
+        <button class="nav-item" data-view="api"><svg><use href="#i-settings"/></svg><span>API &amp; model management</span></button>
+        <button class="nav-item" data-view="usage"><svg><use href="#i-activity"/></svg><span>Usage &amp; budgets</span></button>
+      </div>
+      <div class="nav-section recents" id="recents-section">
+        <div class="nav-label">Recent projects</div>
+        <div id="recent-projects"></div>
+      </div>
+    </div>
+
+    <div class="side-bottom">
+      <button class="nav-item" data-view="settings"><svg><use href="#i-settings"/></svg><span>Settings</span></button>
+      <div class="local-box">
+        <div><i class="dot green" id="local-dot"></i> <span id="local-mode-label" style="margin-left:0;color:inherit;font-size:11px">Local mode</span> <span id="local-net-badge">OFFLINE</span></div>
+        <div class="local-meter"><span id="local-meter-text">Probing host…</span></div>
+      </div>
+      <button class="profile" data-view="settings">
+        <span class="avatar">AS</span>
+        <span><strong>Aditya Sharma</strong><small>Personal workspace</small></span>
+        <svg><use href="#i-more"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="center">
+    <header class="topbar">
+      <button class="icon mobile-menu" data-action="toggle-sidebar" aria-label="Toggle navigation"><svg><use href="#i-panel"/></svg></button>
+      <div class="breadcrumbs"><span>Workspace</span><svg><use href="#i-chevron"/></svg><strong id="crumb">Operyn Elite</strong></div>
+      <div class="top-right">
+        <span class="mode" id="topbar-mode"><i class="dot green"></i> Local workspace</span>
+        <button class="button danger" id="btn-estop" data-action="emergency-stop" style="padding:5px 9px;font-size:11px" title="Emergency Stop (Ctrl+Shift+Escape)">Stop</button>
+        <button class="icon trace-open" data-action="toggle-inspector" aria-label="Toggle Execution Trace"><svg><use href="#i-activity"/></svg><span>Execution Trace</span></button>
+      </div>
+    </header>
+    <div id="content" class="content"></div>
+  </main>
+
+  <aside class="inspector" id="inspector">
+    <div class="ins-head">
+      <div><svg><use href="#i-activity"/></svg><strong>Execution trace</strong></div>
+      <button class="icon" data-action="toggle-inspector" aria-label="Close activity"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="ins-label"><span id="trace-session">LIVE SESSION</span><span class="demo-label" id="trace-mode-badge">LOCAL</span></div>
+    <div class="trace-toggle">
+      <button class="trace-mode selected" data-trace-mode="activity">Waterfall</button>
+      <button class="trace-mode" data-trace-mode="console">Console</button>
+    </div>
+    <div class="filters" id="activity-filters">
+      <button data-filter="all" class="selected">All</button>
+      <button data-filter="agent">Agents</button>
+      <button data-filter="task">Tasks</button>
+      <button data-filter="system">System</button>
+    </div>
+    <div id="timeline" class="timeline"></div>
+    <div id="trace-console" class="trace-console" hidden></div>
+
+    <div class="ins-resources">
+      <div class="ins-head">
+        <div><svg><use href="#i-monitor"/></svg><strong>Computers</strong></div>
+        <button data-view="computers" class="icon" aria-label="Open computers"><svg><use href="#i-chevron"/></svg></button>
+      </div>
+      <div class="computer-mini">
+        <span class="device-icon"><svg><use href="#i-monitor"/></svg></span>
+        <div><strong id="ins-host-name">Baymax · local</strong><small id="ins-host-sub">Probing…</small></div>
+        <i class="dot muted" id="ins-host-dot"></i>
+      </div>
+      <div class="capacity"><span>Virtual VM capacity</span><strong id="ins-vm-cap">0</strong></div>
+      <div class="bar"><span id="ins-vm-bar" style="width:0%"></span></div>
+      <div class="caption" id="ins-vm-caption">Probe running…</div>
+    </div>
+
+    <div class="ins-footer">
+      <div class="pill"><svg><use href="#i-shield"/></svg> <span id="ins-gov-pill">Release blocked</span></div>
+      <small>Operyn Elite · SQLite WAL</small>
+    </div>
+  </aside>
+</div>
+
+<div id="toast" aria-live="polite"></div>
+<div id="notifications" class="notification-stack" aria-live="polite" aria-label="Notifications"></div>
+<div class="modal-wrap" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><strong id="modal-title">Search</strong><button class="icon" data-action="close-modal" aria-label="Close dialog"><svg><use href="#i-x"/></svg></button></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

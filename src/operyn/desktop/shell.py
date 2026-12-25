@@ -52,14 +52,14 @@ class DesktopAppState:
 
 
 def run_interactive(state: DesktopAppState) -> int:
-    """Launch the real integrated Operyn Elite native desktop workbench."""
+    """Launch the real integrated Operyn Elite native desktop workbench (UI v4)."""
     import pathlib
 
     src_dir = str(pathlib.Path(__file__).resolve().parents[2])
     if src_dir not in sys.path:
         sys.path.insert(0, src_dir)
 
-    from operyn.desktop.app import launch_app
+    from operyn.desktop.web_bridge import launch_native_desktop_ui
 
     state.launch()
 
@@ -67,7 +67,7 @@ def run_interactive(state: DesktopAppState) -> int:
         if state.status == "RUNNING":
             state.close()
 
-    return launch_app(on_close_callback=_on_close)
+    return launch_native_desktop_ui(on_close_callback=_on_close)
 
 
 def run_smoke_test() -> dict:
