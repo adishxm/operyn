@@ -1,0 +1,98 @@
+{
+  "scenario": "unseen_project_inventory_tracker_http_tool_calling_mock_server",
+  "note": "Model calls executed over real loopback HTTP /v1/chat/completions with OpenAI tool_calls against a deterministic local mock server (no paid API key used).",
+  "plan_id": "plan-40a9ec53",
+  "plan_mode": "LIVE",
+  "plan_revision": 1,
+  "waves": [
+    [
+      "plan-40a9ec53-T1",
+      "plan-40a9ec53-T2"
+    ],
+    [
+      "plan-40a9ec53-T3"
+    ]
+  ],
+  "concurrency": {
+    "overlap_verified": true,
+    "overlapping_pairs": [
+      {
+        "task_a": "plan-40a9ec53-T1",
+        "task_b": "plan-40a9ec53-T2",
+        "overlap_ms": 2162.87
+      }
+    ],
+    "task_count": 4
+  },
+  "workers": [
+    {
+      "task_id": "plan-40a9ec53-T2",
+      "worker_id": "worker-2",
+      "branch": "worker/plan-40a9ec53-t2-r1-a1",
+      "commit_sha": "d204d63cb25329e8d0ce97da4772cc63e2da59f0",
+      "status": "DONE",
+      "evidence_status": "PASS",
+      "started_at_ns": 1798207869671523000,
+      "finished_at_ns": 1798207871834395500,
+      "duration_ms": 2162.87
+    },
+    {
+      "task_id": "plan-40a9ec53-T1",
+      "worker_id": "worker-1",
+      "branch": "worker/plan-40a9ec53-t1-r1-a1",
+      "commit_sha": "34ab666e426beeefccf1f13e3e74d501d160223a",
+      "status": "DONE",
+      "evidence_status": "PASS",
+      "started_at_ns": 1798207869669502900,
+      "finished_at_ns": 1798207871853499900,
+      "duration_ms": 2184.0
+    },
+    {
+      "task_id": "plan-40a9ec53-T3",
+      "worker_id": "worker-1",
+      "branch": "worker/plan-40a9ec53-t3-r1-a2",
+      "commit_sha": "0bb185825fa29860a41bed4142a36160fe6bff59",
+      "status": "FAILED",
+      "evidence_status": "FAIL",
+      "started_at_ns": 1798207877077095100,
+      "finished_at_ns": 1798207880278372300,
+      "duration_ms": 3201.28
+    }
+  ],
+  "failover_observed": true,
+  "repair_rounds": 1,
+  "repair_history": [
+    {
+      "round": 1,
+      "target_task_id": "plan-40a9ec53-T1",
+      "repair_status": "DONE",
+      "repair_commit": "d22da4ff07d5dcea7832df967c6ef849bcb9af04",
+      "error": ""
+    }
+  ],
+  "finalizer_gate": {
+    "status": "PASS",
+    "failed_or_skipped": [],
+    "total": 3,
+    "reason": "VERIFIED: exit_code=0 tree=bcbfb607b295 cmd=python.exe -m unittest discover"
+  },
+  "finalizer_exit_code": 0,
+  "finalizer_skipped_count": 0,
+  "source_tree_hash": "bcbfb607b295b53f68731df84d1de78350675a62ef3950884ae3f7fe67bb9ff3",
+  "integration_branch": "worker/plan-40a9ec53-integration-r1",
+  "worker_commit": "8a4daa6dd139209c3d0c1b25912695ecb7fd2715",
+  "artifact_sha256": "0d082b4f074cb76260c87581367bda7a52ef03394baef7883af5e9d5cd84f6a6",
+  "cce_telemetry_summary": {
+    "calls": 5,
+    "total_scoped_tokens": 6631,
+    "total_full_tokens": 10028,
+    "total_saved_tokens": 3680,
+    "avg_savings_pct": 36.7
+  },
+  "audit_chain_intact": true,
+  "delivered_files": [
+    "formatter.py",
+    "ledger.py",
+    "test_inventory.py"
+  ]
+}

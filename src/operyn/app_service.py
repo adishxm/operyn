@@ -24,12 +24,27 @@ from operyn.builder.editor import ScopedRepoEditor
 from operyn.builder.requirements import draft_spec
 from operyn.builder.runner import run_controlled_command
 from operyn.cce.compactor import compact_history
+from operyn.cce.corrections import MemoryFactStore
 from operyn.cce.decisions import DecisionLedger
 from operyn.cce.history import EventSourcedStore
 from operyn.cce.indexer import IncrementalIndexer
 from operyn.cce.packer import estimate_tokens, pack_context
 from operyn.cce.registry import ArtifactRegistry
 from operyn.cce.retrieval import retrieve_related
+from operyn.engine.context_engine import build_scoped_context
+from operyn.engine.evidence import (
+    EvidenceRecord,
+    compute_source_tree_hash,
+    make_command_evidence,
+    make_not_verified_evidence,
+    validate_evidence_for_gate,
+)
+from operyn.engine.parallel_runner import (
+    integrate_verify_and_repair,
+    run_plan_concurrently,
+)
+from operyn.engine.planner_engine import export_brain_plan, generate_plan
+from operyn.engine.worktree import get_head_sha, is_git_repo
 from operyn.cluster.scheduler import ComputeNode, DistributedScheduler
 from operyn.desktop.explorer import ExplorerSecurityError, ProjectExplorer
 from operyn.desktop.lifecycle import LocalServiceSupervisor
@@ -121,9 +136,9 @@ MODEL_CATALOG: list[dict[str, Any]] = [
 ]
 
 ADAPTER_STATUSES: list[dict[str, str]] = [
+    {"name": "Secret Vault", "state": "OS VAULT (CredMan/DPAPI)", "detail": "Windows Credential Manager + DPAPI fallback"},
     {"name": "Model (Local Fixture)", "state": "FIXTURE", "detail": "Deterministic offline planning & response"},
-    {"name": "Model (Hosted APIs)", "state": "DISCONNECTED", "detail": "vault:// refs only; no live API calls"},
-    {"name": "Secret Vault", "state": "FIXTURE", "detail": "In-memory FixtureVault only; DPAPI pending"},
+    {"name": "Model (Hosted/Local HTTP)", "state": "CONFIGURABLE", "detail": "OpenAI / Anthropic / Gemini / NVIDIA / Ollama / Custom"},
     {"name": "Browser Automation", "state": "SIMULATION ONLY", "detail": "No live browser control enabled"},
     {"name": "Email / External Comms", "state": "SIMULATION ONLY", "detail": "No live email or SMTP/OAuth enabled"},
     {"name": "Remote Device Mesh", "state": "SIMULATION ONLY", "detail": "Local MeshNetworkSim; no remote compute"},
@@ -173,6 +188,8 @@ class OperynService:
         self.artifacts_dir.mkdir(parents=True, exist_ok=True)
         self.sandbox_root = self.data_dir / "sandbox_workspaces"
         self.sandbox_root.mkdir(parents=True, exist_ok=True)
+        self.worktrees_root = self.data_dir / "worktrees"
+        self.worktrees_root.mkdir(parents=True, exist_ok=True)
         self.brain_root = Path(brain_root) if brain_root is not None else (REPO_ROOT / ".brain")
 
         self.settings_path = self.data_dir / "settings.json"
@@ -206,6 +223,7 @@ class OperynService:
         self.audit = AuditLog()
         self.permissions = PermissionCenter()
         self.decisions = DecisionLedger()
+        self.fact_store = MemoryFactStore()
         self.artifacts = ArtifactRegistry()
         self.ownership = OwnershipRegistry()
         self.board = ProgressBoard()
@@ -239,6 +257,9 @@ class OperynService:
         self._cached_inventory: dict[str, Any] | None = None
         self._last_diff: str = ""
         self._last_test_result: dict[str, Any] | None = None
+        self._last_concurrency_report: dict[str, Any] | None = None
+        self._last_run_result: dict[str, Any] | None = None
+        self._last_finalizer_report: dict[str, Any] | None = None
 
         self._hydrate_state()
         self._record_audit(OWNER_ACTOR, "session_start", f"version={APP_VERSION} lifecycle={self.lifecycle_state}")
@@ -361,8 +382,130 @@ class OperynService:
                     primary_id TEXT NOT NULL,
                     fallback_ids_json TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS evidence_records (
+                    evidence_id TEXT PRIMARY KEY,
+                    project_id TEXT NOT NULL,
+                    task_id TEXT NOT NULL,
+                    plan_id TEXT NOT NULL,
+                    plan_revision INTEGER NOT NULL,
+                    attempt INTEGER NOT NULL,
+                    status TEXT NOT NULL,
+                    exit_code INTEGER,
+                    source_tree_hash TEXT NOT NULL,
+                    commit_sha TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS context_telemetry (
+                    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+                    project_id TEXT NOT NULL,
+                    role TEXT NOT NULL,
+                    scoped_tokens INTEGER NOT NULL,
+                    full_context_tokens INTEGER NOT NULL,
+                    tokens_saved INTEGER NOT NULL,
+                    savings_pct REAL NOT NULL,
+                    included_files_json TEXT NOT NULL,
+                    compacted_messages INTEGER NOT NULL,
+                    created_at TEXT NOT NULL
+                );
                 """
             )
+            # Safe additive migrations for existing SQLite WAL databases
+            self._ensure_column("plans", "revision", "INTEGER NOT NULL DEFAULT 1")
+            self._ensure_column("plans", "mode", "TEXT NOT NULL DEFAULT 'FIXTURE'")
+            self._ensure_column("plans", "summary", "TEXT NOT NULL DEFAULT ''")
+            self._ensure_column("plans", "interfaces_json", "TEXT NOT NULL DEFAULT '[]'")
+            self._ensure_column("plans", "integration_test_json", "TEXT NOT NULL DEFAULT '[]'")
+            self._ensure_column("tasks", "instructions", "TEXT NOT NULL DEFAULT ''")
+            self._ensure_column("tasks", "verification_command_json", "TEXT NOT NULL DEFAULT '[]'")
+            self._ensure_column("tasks", "commit_sha", "TEXT")
+            self._ensure_column("tasks", "branch", "TEXT")
+            self._ensure_column("tasks", "started_at_ns", "INTEGER")
+            self._ensure_column("tasks", "finished_at_ns", "INTEGER")
+            self._ensure_column("tasks", "evidence_id", "TEXT")
+
+    def _ensure_column(self, table: str, col: str, ddl: str) -> None:
+        cols = {r[1] for r in self.conn.execute(f"PRAGMA table_info({table})").fetchall()}
+        if col not in cols:
+            self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}")
+
+    def _persist_evidence(self, ev: EvidenceRecord | dict[str, Any]) -> dict[str, Any]:
+        d = ev.to_dict() if isinstance(ev, EvidenceRecord) else dict(ev)
+        with self.conn:
+            self.conn.execute(
+                """INSERT OR REPLACE INTO evidence_records(
+                    evidence_id, project_id, task_id, plan_id, plan_revision, attempt,
+                    status, exit_code, source_tree_hash, commit_sha, payload_json, created_at
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (
+                    d["evidence_id"], d["project_id"], d["task_id"], d["plan_id"],
+                    int(d["plan_revision"]), int(d["attempt"]), d["status"],
+                    d["exit_code"], d["source_tree_hash"], d.get("commit_sha", ""),
+                    json.dumps(d), d.get("created_at", _now_iso()),
+                ),
+            )
+        return d
+
+    def _record_context_telemetry(self, project_id: str, telemetry: dict[str, Any]) -> None:
+        if not telemetry:
+            return
+        with self.conn:
+            self.conn.execute(
+                """INSERT INTO context_telemetry(
+                    project_id, role, scoped_tokens, full_context_tokens, tokens_saved,
+                    savings_pct, included_files_json, compacted_messages, created_at
+                ) VALUES (?,?,?,?,?,?,?,?,?)""",
+                (
+                    project_id,
+                    str(telemetry.get("role", "unknown")),
+                    int(telemetry.get("scoped_tokens", 0)),
+                    int(telemetry.get("full_context_tokens", 0)),
+                    int(telemetry.get("tokens_saved", 0)),
+                    float(telemetry.get("savings_pct", 0.0)),
+                    json.dumps(telemetry.get("included_files", [])),
+                    int(telemetry.get("compacted_messages", 0)),
+                    _now_iso(),
+                ),
+            )
+
+    def get_context_telemetry(self, project_id: str | None = None, limit: int = 40) -> dict[str, Any]:
+        pid = project_id or self.active_project_id
+        if not pid:
+            return {"entries": [], "total_scoped_tokens": 0, "total_full_tokens": 0, "total_saved_tokens": 0, "avg_savings_pct": 0.0}
+        rows = self.conn.execute(
+            """SELECT role, scoped_tokens, full_context_tokens, tokens_saved, savings_pct,
+               included_files_json, compacted_messages, created_at
+               FROM context_telemetry WHERE project_id=? ORDER BY seq DESC LIMIT ?""",
+            (pid, limit),
+        ).fetchall()
+        entries = [
+            {
+                "role": r[0], "scoped_tokens": r[1], "full_context_tokens": r[2],
+                "tokens_saved": r[3], "savings_pct": r[4],
+                "included_files": json.loads(r[5]), "compacted_messages": r[6], "created_at": r[7],
+            }
+            for r in reversed(rows)
+        ]
+        tot_s = sum(e["scoped_tokens"] for e in entries)
+        tot_f = sum(e["full_context_tokens"] for e in entries)
+        saved = sum(e["tokens_saved"] for e in entries)
+        pct = round((saved / tot_f) * 100.0, 1) if tot_f > 0 else 0.0
+        return {
+            "entries": entries,
+            "total_scoped_tokens": tot_s,
+            "total_full_tokens": tot_f,
+            "total_saved_tokens": saved,
+            "avg_savings_pct": pct,
+        }
+
+    def record_user_correction(self, key: str, corrected_value: str) -> dict[str, Any]:
+        """Persist an explicit user correction that overrides stale model assumptions in CCE."""
+        rec = self.fact_store.correct_by_user(key, corrected_value)
+        proj = self.get_active_project()
+        if proj:
+            self._add_decision(proj["project_id"], f"Correction: {key}", f"v{rec['version']} -> {corrected_value}")
+        self._record_audit(OWNER_ACTOR, "cce_user_correction", f"key={key} v={rec['version']}")
+        return rec
 
     def _kv_get(self, key: str, default: Any = None) -> Any:
         row = self.conn.execute("SELECT value_json FROM kv_state WHERE key=?", (key,)).fetchone()
@@ -437,6 +580,8 @@ class OperynService:
         # Reload diff & last test if active project exists
         self._last_diff = self._kv_get("last_diff", "")
         self._last_test_result = self._kv_get("last_test_result", None)
+        self._last_concurrency_report = self._kv_get("last_concurrency_report", None)
+        self._last_finalizer_report = self._kv_get("last_finalizer_report", None)
 
         # Hydrate non-secret provider profiles & role routing
         self._hydrate_providers_and_routing()
@@ -908,10 +1053,23 @@ class OperynService:
             self._record_audit(OWNER_ACTOR, "prompt_blocked_disconnected", f"model={model['id']}")
             return {"role": "assistant", "content": reply, "status": "DISCONNECTED", "simulated": True}
 
+        # Inject live bounded CCE context into chat calls & record real token telemetry
+        cce_ctx = build_scoped_context(
+            Path(proj["root_path"]),
+            role="chat",
+            query=cleaned,
+            messages=self.get_messages(proj["project_id"]),
+            decisions=self.list_decisions(proj["project_id"]),
+            fact_store=self.fact_store,
+            max_tokens=1800,
+        )
+        self._record_context_telemetry(proj["project_id"], cce_ctx.telemetry())
+        routed_prompt = f"{cleaned}\n\n{cce_ctx.prompt_block}" if (cce_ctx.prompt_block and self.router.assignments["chat"].primary_id != FIXTURE_ID) else cleaned
+
         # Route through real MultiRoleModelRouter (respects FIXTURE vs LIVE, budgets, privacy, failover!)
         routed = self.router.route(
             "chat",
-            cleaned,
+            routed_prompt,
             contains_private_context=contains_private_context,
             offline_mode=self.offline_mode,
             cancelled_fn=lambda: self.emergency_stopped,
@@ -959,7 +1117,13 @@ class OperynService:
             return "IDLE"
 
     # ------------------------------------------------------------------ planner
-    def create_plan(self, prompt: str | None = None) -> dict[str, Any]:
+    def create_plan(
+        self,
+        prompt: str | None = None,
+        *,
+        existing_plan: dict[str, Any] | None = None,
+        blocker_note: str | None = None,
+    ) -> dict[str, Any]:
         if self.emergency_stopped:
             raise PolicyDeniedError("Emergency stop active: cannot create plans.")
         self.permissions.authorize(OWNER_ACTOR, "local_plan")
@@ -975,107 +1139,158 @@ class OperynService:
                 raise ValueError("Enter a prompt before generating a plan.")
             goal = user_msgs[-1]
 
+        ws = Path(proj["root_path"]).resolve()
         spec = draft_spec(goal)
-        plan_out = run_planner(self.planner, goal)
+
+        # Inject live bounded CCE context into the Master Planner
+        cce_ctx = build_scoped_context(
+            ws,
+            role="planner",
+            query=goal,
+            messages=self.get_messages(proj["project_id"]),
+            decisions=self.list_decisions(proj["project_id"]),
+            fact_store=self.fact_store,
+            max_tokens=2800,
+        )
+        self._record_context_telemetry(proj["project_id"], cce_ctx.telemetry())
+
+        # Genuine model-assisted DAG planning (falls back to honest FIXTURE when role=FIXTURE)
+        plan_out = generate_plan(
+            goal,
+            ws,
+            self.router,
+            cce_ctx,
+            existing_plan=existing_plan,
+            blocker_note=blocker_note,
+            offline_mode=self.offline_mode,
+        )
+        if not plan_out.get("ok"):
+            self._record_audit(OWNER_ACTOR, "plan_failed", f"err={plan_out.get('error_kind')}")
+            raise RuntimeError(f"Planner failed ({plan_out.get('error_kind')}): {plan_out.get('error_detail')}")
+
+        if plan_out.get("prompt_tokens") or plan_out.get("completion_tokens"):
+            self.meter.record(int(plan_out.get("prompt_tokens", 0)), int(plan_out.get("completion_tokens", 0)), 0.0)
+            self.meter.est_cost_usd = round(self.meter.est_cost_usd + float(plan_out.get("est_cost_usd", 0.0)), 6)
+            self._persist_meter()
+
         raw_tasks = plan_out["tasks"]
-
-        # Map the 3 deterministic tasks to real disposable-workspace operations when applicable
-        has_calc = (Path(proj["root_path"]) / "calc.py").exists() and (Path(proj["root_path"]) / "test_calc.py").exists()
-        task_specs = [
-            {
-                "suffix": "T1",
-                "title": f"Inspect workspace & baseline test ({goal[:48]})" if has_calc else raw_tasks[0]["title"],
-                "deps_suffix": [],
-                "worker_id": "worker-1",
-                "owned_files": ["test_calc.py"] if has_calc else ["README.md"],
-                "acceptance": "Capture real baseline test output via subprocess runner (expected failure on buggy fixture)." if has_calc else "Record workspace inventory and acceptance spec.",
-            },
-            {
-                "suffix": "T2",
-                "title": "Apply scoped fix in calc.py (add: a + b)" if has_calc else raw_tasks[1]["title"],
-                "deps_suffix": ["T1"],
-                "worker_id": "worker-2",
-                "owned_files": ["calc.py"] if has_calc else ["notes.md"],
-                "acceptance": "Scoped edit within disposable workspace; generate reviewable unified diff." if has_calc else "Scoped change applied inside project root.",
-            },
-            {
-                "suffix": "T3",
-                "title": "Run real unit tests & generate evidence" if has_calc else raw_tasks[2]["title"],
-                "deps_suffix": ["T2"],
-                "worker_id": "worker-3",
-                "owned_files": ["__verify__"],
-                "acceptance": "Subprocess unittest exits 0 with SHA-256 stdout/stderr hashes saved to artifacts." if has_calc else "Verification report registered in ArtifactRegistry.",
-            },
-        ]
-
         plan_id = f"plan-{uuid.uuid4().hex[:8]}"
+        revision = int(plan_out.get("revision", 1))
         ts = _now_iso()
-        id_map = {t["suffix"]: f"{plan_id}-{t['suffix']}" for t in task_specs}
-        dag_input = [{"id": id_map[t["suffix"]], "deps": [id_map[d] for d in t["deps_suffix"]]} for t in task_specs]
+        id_map = {t["id"]: f"{plan_id}-{t['id']}" for t in raw_tasks}
+        dag_input = [{"id": id_map[t["id"]], "deps": [id_map[d] for d in t["deps"]]} for t in raw_tasks]
         waves = topological_waves(dag_input)
         wave_of = {tid: idx + 1 for idx, w in enumerate(waves) for tid in w}
 
-        # Verify exclusive ownership across file-writing tasks (ignore sentinel __verify__)
+        # Enforce exclusive ownership within every parallel wave
         self.ownership = OwnershipRegistry()
-        for t in task_specs:
-            files = [f for f in t["owned_files"] if not f.startswith("__")]
-            if files:
-                self.ownership.claim(t["worker_id"], f"worker/{plan_id}-{t['suffix'].lower()}", files)
+        for w_idx, wave in enumerate(waves, 1):
+            wave_seen: set[str] = set()
+            for idx, tid in enumerate(wave, 1):
+                raw_t = next(rt for rt in raw_tasks if id_map[rt["id"]] == tid)
+                files = [f for f in raw_t["owned_files"] if not f.startswith("__")]
+                overlap = wave_seen.intersection(files)
+                if overlap:
+                    raise OwnershipConflictError(f"Wave {w_idx} ownership overlap on {sorted(overlap)}")
+                wave_seen.update(files)
+                if files:
+                    self.ownership.claim(f"worker-{idx}", f"worker/{plan_id}-{raw_t['id'].lower()}", files)
+
+        # Assign parallel worker IDs per wave so concurrent workers visually branch cleanly
+        worker_by_tid: dict[str, str] = {}
+        for wave in waves:
+            for idx, tid in enumerate(wave, 1):
+                worker_by_tid[tid] = f"worker-{idx}"
 
         with self.conn:
             self.conn.execute(
-                "INSERT INTO plans(plan_id, project_id, prompt, spec_json, provider, status, created_at) VALUES (?,?,?,?,?,?,?)",
-                (plan_id, proj["project_id"], goal, json.dumps(spec), plan_out["provider"], "AWAITING_APPROVAL", ts),
+                """INSERT INTO plans(
+                    plan_id, project_id, prompt, spec_json, provider, status, created_at,
+                    revision, mode, summary, interfaces_json, integration_test_json
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (
+                    plan_id, proj["project_id"], goal, json.dumps(spec),
+                    plan_out["provider"], "AWAITING_APPROVAL", ts,
+                    revision, plan_out["mode"], plan_out.get("summary", ""),
+                    json.dumps(plan_out.get("interfaces", [])),
+                    json.dumps(plan_out.get("integration_test_command", [])),
+                ),
             )
-            for t in task_specs:
-                tid = id_map[t["suffix"]]
-                deps = [id_map[d] for d in t["deps_suffix"]]
+            for idx, t in enumerate(raw_tasks, 1):
+                tid = id_map[t["id"]]
+                deps = [id_map[d] for d in t["deps"]]
+                wid = worker_by_tid[tid]
+                acc_list = t.get("acceptance_criteria") or [f"Complete {t['title']}"]
                 worker_plan = build_worker_plan(
                     task_id=tid,
-                    owner=t["worker_id"],
+                    owner=wid,
                     owned_files=t["owned_files"],
-                    acceptance=[t["acceptance"]],
-                    contract_ref=f"{plan_id}:v1",
+                    acceptance=acc_list,
+                    contract_ref=f"{plan_id}:r{revision}",
                 )
                 self.conn.execute(
                     """INSERT INTO tasks(task_id, plan_id, project_id, title, deps_json, wave, worker_id,
-                       owned_files_json, acceptance, status, attempt, last_error, updated_at)
-                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                       owned_files_json, acceptance, status, attempt, last_error, updated_at,
+                       instructions, verification_command_json)
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                     (
-                        tid,
-                        plan_id,
-                        proj["project_id"],
-                        t["title"],
-                        json.dumps(deps),
-                        wave_of[tid],
-                        worker_plan["owner"],
-                        json.dumps(worker_plan["owned_files"]),
-                        worker_plan["acceptance"][0],
-                        "PLANNED",
-                        0,
-                        None,
-                        ts,
+                        tid, plan_id, proj["project_id"], t["title"],
+                        json.dumps(deps), wave_of[tid], worker_plan["owner"],
+                        json.dumps(worker_plan["owned_files"]), worker_plan["acceptance"][0],
+                        "PLANNED", 0, None, ts,
+                        t.get("instructions", t["title"]),
+                        json.dumps(t.get("verification_command", [])),
                     ),
                 )
-                self.store.append_task_event(tid, "STATUS_CHANGED", {"status": "PLANNED", "plan_id": plan_id})
+                self.store.append_task_event(tid, "STATUS_CHANGED", {"status": "PLANNED", "plan_id": plan_id, "revision": revision})
+
+        # Persist .brain-compatible task plan export artifact
+        plan_obj = self.get_latest_plan(proj["project_id"])
+        assert plan_obj is not None
+        exported = export_brain_plan(plan_obj)
+        self._register_artifact(
+            proj["project_id"],
+            f"{plan_id}_r{revision}_plan.json",
+            f"{plan_id}_r{revision}_plan.json",
+            json.dumps(exported, indent=2).encode("utf-8"),
+        )
 
         self._create_approval_request(
             proj["project_id"],
             "plan_approval",
-            f"Approve plan {plan_id} ({len(task_specs)} tasks, {len(waves)} waves) for {proj['name']}",
+            f"Approve plan {plan_id} r{revision} ({len(raw_tasks)} tasks, {len(waves)} waves, mode={plan_out['mode']}) for {proj['name']}",
         )
-        self._add_decision(proj["project_id"], f"Plan {plan_id}", f"Decomposed '{goal[:60]}' via {plan_out['provider']} into {len(waves)} DAG waves.")
-        self._record_audit(OWNER_ACTOR, "plan_created", f"plan={plan_id} tasks={len(task_specs)} waves={len(waves)}")
-        self._save_checkpoint(proj["project_id"], "plan_created", {"plan_id": plan_id})
-        return self.get_latest_plan(proj["project_id"])  # type: ignore[return-value]
+        self._add_decision(
+            proj["project_id"],
+            f"Plan {plan_id} r{revision}",
+            f"Decomposed '{goal[:60]}' via {plan_out['provider']} [{plan_out['mode']}] into {len(waves)} parallel DAG wave(s). CCE saved {cce_ctx.savings_pct}% tokens.",
+        )
+        self._record_audit(OWNER_ACTOR, "plan_created", f"plan={plan_id} rev={revision} mode={plan_out['mode']} tasks={len(raw_tasks)} waves={len(waves)}")
+        self._save_checkpoint(proj["project_id"], "plan_created", {"plan_id": plan_id, "revision": revision, "mode": plan_out["mode"]})
+        return plan_obj
+
+    def replan(self, blocker_note: str, prompt: str | None = None) -> dict[str, Any]:
+        """Dynamically replan when requirements change or workers hit blockers."""
+        prev = self.get_latest_plan()
+        goal = (prompt or (prev["prompt"] if prev else "")).strip()
+        if not goal:
+            raise ValueError("No existing goal or prompt provided for replanning.")
+        return self.create_plan(goal, existing_plan=prev, blocker_note=blocker_note)
+
+    def export_active_brain_plan(self) -> dict[str, Any]:
+        plan = self.get_latest_plan()
+        if not plan:
+            raise RuntimeError("No active plan to export.")
+        return export_brain_plan(plan)
 
     def get_latest_plan(self, project_id: str | None = None) -> dict[str, Any] | None:
         pid = project_id or self.active_project_id
         if not pid:
             return None
         row = self.conn.execute(
-            "SELECT plan_id, project_id, prompt, spec_json, provider, status, created_at, approved_at "
-            "FROM plans WHERE project_id=? ORDER BY rowid DESC LIMIT 1",
+            """SELECT plan_id, project_id, prompt, spec_json, provider, status, created_at, approved_at,
+               revision, mode, summary, interfaces_json, integration_test_json
+               FROM plans WHERE project_id=? ORDER BY rowid DESC LIMIT 1""",
             (pid,),
         ).fetchone()
         if not row:
@@ -1092,6 +1307,11 @@ class OperynService:
             "status": row[5],
             "created_at": row[6],
             "approved_at": row[7],
+            "revision": int(row[8] or 1),
+            "mode": str(row[9] or "FIXTURE"),
+            "summary": str(row[10] or ""),
+            "interfaces": json.loads(row[11] or "[]"),
+            "integration_test_command": json.loads(row[12] or "[]"),
             "tasks": tasks,
             "waves": waves,
         }
@@ -1103,7 +1323,9 @@ class OperynService:
         if plan_id:
             rows = self.conn.execute(
                 """SELECT task_id, plan_id, project_id, title, deps_json, wave, worker_id,
-                   owned_files_json, acceptance, status, attempt, last_error, updated_at
+                   owned_files_json, acceptance, status, attempt, last_error, updated_at,
+                   instructions, verification_command_json, commit_sha, branch,
+                   started_at_ns, finished_at_ns, evidence_id
                    FROM tasks WHERE project_id=? AND plan_id=? ORDER BY wave, task_id""",
                 (pid, plan_id),
             ).fetchall()
@@ -1115,7 +1337,9 @@ class OperynService:
                 return []
             rows = self.conn.execute(
                 """SELECT task_id, plan_id, project_id, title, deps_json, wave, worker_id,
-                   owned_files_json, acceptance, status, attempt, last_error, updated_at
+                   owned_files_json, acceptance, status, attempt, last_error, updated_at,
+                   instructions, verification_command_json, commit_sha, branch,
+                   started_at_ns, finished_at_ns, evidence_id
                    FROM tasks WHERE project_id=? AND plan_id=? ORDER BY wave, task_id""",
                 (pid, latest[0]),
             ).fetchall()
@@ -1134,6 +1358,13 @@ class OperynService:
                 "attempt": r[10],
                 "last_error": r[11],
                 "updated_at": r[12],
+                "instructions": r[13] or "",
+                "verification_command": json.loads(r[14] or "[]"),
+                "commit_sha": r[15],
+                "branch": r[16],
+                "started_at_ns": r[17],
+                "finished_at_ns": r[18],
+                "evidence_id": r[19],
             }
             for r in rows
         ]
@@ -1340,40 +1571,73 @@ class OperynService:
                     self._register_artifact(proj["project_id"], f"{tid}_calc.diff", f"{tid}_calc.diff", diff.encode("utf-8"))
                     summary = "Applied scoped fix to calc.py and saved unified diff"
                 else:
-                    note_path = ws / "operyn_note.md"
-                    old_text = note_path.read_text(encoding="utf-8") if note_path.exists() else ""
-                    new_text = old_text + f"\n- Scoped task {tid} completed at {_now_iso()}\n"
-                    ScopedRepoEditor(ws).write_file("operyn_note.md", new_text)
-                    diff = make_unified_diff("operyn_note.md", old_text, new_text)
-                    self._last_diff = diff
-                    self._kv_set("last_diff", diff)
-                    self._log_build(proj["project_id"], "stdout", f"[T2 edit] Updated operyn_note.md\n{diff}", task_id=tid)
-                    summary = "Updated operyn_note.md"
+                    # Honest refusal: never write operyn_note.md placeholder!
+                    msg = "No fixture edit handler for non-calc project; use run_all_tasks() with a configured model."
+                    self._update_task(tid, "FAILED", attempt=attempt, last_error=msg)
+                    self._log_build(proj["project_id"], "stderr", f"[{tid}] {msg}", task_id=tid)
+                    return {"status": "FAILED", "task_id": tid, "error": msg}
 
             elif suffix == "T3":
                 self.permissions.authorize(OWNER_ACTOR, "local_test")
-                if has_calc:
-                    res = run_controlled_command([sys.executable, "-m", "unittest", "discover", "-v"], cwd=ws, timeout_s=timeout_s)
-                    self._last_test_result = {
-                        "exit_code": res["exit_code"],
-                        "stdout": res["stdout"],
-                        "stderr": res["stderr"],
-                        "stdout_sha256": res["stdout_sha256"],
-                        "stderr_sha256": res["stderr_sha256"],
-                        "ts": _now_iso(),
-                    }
+                vcmd = list(task.get("verification_command") or [])
+                if not vcmd and has_calc:
+                    vcmd = [sys.executable, "-m", "unittest", "discover", "-v"]
+                if vcmd:
+                    argv = [sys.executable if (i == 0 and x in {"python", "python3"}) else x for i, x in enumerate(vcmd)]
+                    t0_v = time.perf_counter()
+                    res = run_controlled_command(argv, cwd=ws, timeout_s=timeout_s)
+                    dur_ms = (time.perf_counter() - t0_v) * 1000.0
+                    tree_h = compute_source_tree_hash(ws)
+                    csha = get_head_sha(ws) if is_git_repo(ws) else ""
+                    ev = make_command_evidence(
+                        project_id=proj["project_id"],
+                        task_id=tid,
+                        plan_id=plan["plan_id"],
+                        plan_revision=int(plan.get("revision", 1)),
+                        attempt=attempt,
+                        worker_id=task["worker_id"],
+                        branch=proj["branch"],
+                        commit_sha=csha,
+                        source_tree_hash=tree_h,
+                        command_argv=argv,
+                        exit_code=res["exit_code"],
+                        stdout=res["stdout"],
+                        stderr=res["stderr"],
+                        stdout_sha256=res["stdout_sha256"],
+                        stderr_sha256=res["stderr_sha256"],
+                        duration_ms=dur_ms,
+                    )
+                    self._persist_evidence(ev)
+                    self._last_test_result = ev.to_dict()
                     self._kv_set("last_test_result", self._last_test_result)
-                    self._log_build(proj["project_id"], "stdout" if res["exit_code"] == 0 else "stderr", f"[T3 verify rc={res['exit_code']}]\n{res['stdout']}\n{res['stderr']}", task_id=tid)
+                    self._log_build(proj["project_id"], "stdout" if res["exit_code"] == 0 else "stderr", f"[T3 verify {ev.status} rc={res['exit_code']}]\n{res['stdout']}\n{res['stderr']}", task_id=tid)
                     self._register_artifact(proj["project_id"], f"{tid}_verify_test.log", f"{tid}_verify.log", (res["stdout"] + "\n" + res["stderr"]).encode("utf-8"))
-                    if res["exit_code"] != 0:
-                        self._update_task(tid, "FAILED", attempt=attempt, last_error=f"unittest exit_code={res['exit_code']}")
-                        return {"status": "FAILED", "task_id": tid, "exit_code": res["exit_code"]}
+                    if ev.status != "PASS":
+                        self._update_task(tid, "FAILED", attempt=attempt, last_error=f"verification {ev.status} exit_code={res['exit_code']} skipped={ev.skipped_count}")
+                        return {"status": "FAILED", "task_id": tid, "exit_code": res["exit_code"], "evidence": ev.to_dict()}
                     summary = f"Real unittest PASSED (rc=0, sha256={res['stdout_sha256'][:12]})"
                 else:
-                    summary = "Local verification recorded (no unittest suite in workspace)"
-                    self._last_test_result = {"exit_code": 0, "stdout": summary, "stderr": "", "stdout_sha256": hashlib.sha256(summary.encode()).hexdigest(), "stderr_sha256": "", "ts": _now_iso()}
+                    # Honest NOT_VERIFIED: NEVER fabricate exit_code=0!
+                    tree_h = compute_source_tree_hash(ws)
+                    csha = get_head_sha(ws) if is_git_repo(ws) else ""
+                    ev = make_not_verified_evidence(
+                        project_id=proj["project_id"],
+                        task_id=tid,
+                        plan_id=plan["plan_id"],
+                        plan_revision=int(plan.get("revision", 1)),
+                        attempt=attempt,
+                        worker_id=task["worker_id"],
+                        branch=proj["branch"],
+                        commit_sha=csha,
+                        source_tree_hash=tree_h,
+                        reason="No executable verification command configured for this workspace.",
+                    )
+                    self._persist_evidence(ev)
+                    self._last_test_result = ev.to_dict()
                     self._kv_set("last_test_result", self._last_test_result)
-                    self._log_build(proj["project_id"], "stdout", f"[T3 verify] {summary}", task_id=tid)
+                    self._log_build(proj["project_id"], "stderr", f"[T3 verify] NOT_VERIFIED — no tests executed.", task_id=tid)
+                    self._update_task(tid, "NOT_VERIFIED", attempt=attempt, last_error="No verification command executed")
+                    return {"status": "NOT_VERIFIED", "task_id": tid, "summary": ev.stderr_preview, "evidence": ev.to_dict()}
             else:
                 summary = f"Executed {tid}"
 
@@ -1403,14 +1667,138 @@ class OperynService:
             self._record_audit(task["worker_id"], "task_error", f"task={tid} err={exc}")
             return {"status": "FAILED", "task_id": tid, "error": str(exc)}
 
-    def run_all_tasks(self, timeout_s: int = 30) -> list[dict[str, Any]]:
-        results: list[dict[str, Any]] = []
-        for _ in range(10):
-            res = self.run_next_task(timeout_s=timeout_s)
-            results.append(res)
-            if res["status"] not in {"DONE"}:
-                break
-        return results
+    def run_all_tasks(
+        self,
+        timeout_s: int = 30,
+        max_workers: int = 4,
+        crash_task_once_id: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Execute topological DAG waves concurrently across isolated git worktrees (56-bhog biryani)."""
+        if self.emergency_stopped:
+            raise PolicyDeniedError("Emergency stop active: worker execution halted.")
+        if self.paused:
+            return [{"status": "PAUSED", "message": "Orchestrator is paused."}]
+        if self.cancelled:
+            return [{"status": "CANCELLED", "message": "Run was cancelled."}]
+
+        proj = self.get_active_project()
+        if not proj:
+            raise RuntimeError("No active project.")
+        plan = self.get_latest_plan(proj["project_id"])
+        if not plan or plan["status"] != "APPROVED":
+            raise RuntimeError("Plan must be APPROVED before executing tasks.")
+
+        ws = Path(proj["root_path"]).resolve()
+        events_lock = __import__("threading").Lock()
+        buffered_events: list[tuple[str, str, str]] = []
+
+        def _on_ev(kind: str, payload: dict[str, Any]) -> None:
+            # Buffer worker thread events safely; flush to SQLite ONLY on service owner thread.
+            with events_lock:
+                buffered_events.append((
+                    str(payload.get("worker_id", OWNER_ACTOR)),
+                    kind,
+                    f"task={payload.get('task_id')} {kind}",
+                ))
+
+        run_res = run_plan_concurrently(
+            project_id=proj["project_id"],
+            repo_root=ws,
+            worktrees_base=self.worktrees_root,
+            plan=plan,
+            router=self.router,
+            messages_history=self.get_messages(proj["project_id"]),
+            decisions=self.list_decisions(proj["project_id"]),
+            fact_store=self.fact_store,
+            max_workers=max_workers,
+            offline_mode=self.offline_mode,
+            timeout_s=timeout_s,
+            max_task_retries=1,
+            known_secrets=self._known_secrets(),
+            cancelled_fn=lambda: self.cancelled or self.emergency_stopped,
+            on_event=_on_ev,
+            crash_task_once_id=crash_task_once_id,
+        )
+
+        # Flush buffered worker events safely on the service owner thread
+        for ev_actor, ev_kind, ev_detail in buffered_events:
+            self._record_audit(ev_actor, ev_kind, ev_detail)
+
+        # Persist all worker records, evidence, telemetry, commits, and timestamps
+        self._last_run_result = run_res
+        self._last_concurrency_report = run_res["concurrency"]
+        self._kv_set("last_concurrency_report", self._last_concurrency_report)
+
+        if run_res["total_tokens"]:
+            self.meter.record(run_res["total_tokens"], 0, 0.0)
+            self.meter.est_cost_usd = round(self.meter.est_cost_usd + float(run_res["total_cost_usd"]), 6)
+            self._persist_meter()
+
+        for rec in run_res["records"]:
+            if rec.get("context_telemetry"):
+                self._record_context_telemetry(proj["project_id"], rec["context_telemetry"])
+            if rec.get("evidence"):
+                self._persist_evidence(rec["evidence"])
+
+        results_out: list[dict[str, Any]] = []
+        for tid, rec in run_res["latest_by_task"].items():
+            ev = rec.get("evidence") or {}
+            with self.conn:
+                self.conn.execute(
+                    """UPDATE tasks SET status=?, attempt=?, last_error=?, updated_at=?,
+                       commit_sha=?, branch=?, started_at_ns=?, finished_at_ns=?, evidence_id=?
+                       WHERE task_id=?""",
+                    (
+                        rec["status"], int(rec["attempt"]), rec.get("error") or None, _now_iso(),
+                        rec.get("commit_sha"), rec.get("branch"),
+                        rec.get("started_at_ns"), rec.get("finished_at_ns"),
+                        ev.get("evidence_id"), tid,
+                    ),
+                )
+            self.board.update(tid, rec["worker_id"], rec["status"], time.time(), blocker=rec.get("error") or None)
+            self.store.append_task_event(tid, "STATUS_CHANGED", {
+                "status": rec["status"], "commit": rec.get("commit_sha") or "", "evidence_status": ev.get("status", "")
+            })
+            self._log_build(
+                proj["project_id"],
+                "stdout" if rec["status"] == "DONE" else "stderr",
+                f"[{tid} {rec['worker_id']} {rec['status']} {rec['duration_ms']}ms mode={rec['mode']}] {rec.get('summary') or rec.get('error')}",
+                task_id=tid,
+            )
+            ev_log_text = (
+                f"Task: {tid} ({rec['worker_id']})\n"
+                f"Branch: {rec.get('branch') or ''}\n"
+                f"Commit: {rec.get('commit_sha') or ''}\n"
+                f"Status: {rec['status']} | Evidence: {ev.get('status', 'NOT_VERIFIED')} | Exit: {ev.get('exit_code')}\n"
+                f"Command: {' '.join(ev.get('command_argv') or [])}\n"
+                f"STDOUT:\n{ev.get('stdout_preview', '')}\n"
+                f"STDERR:\n{ev.get('stderr_preview', '')}\n"
+            )
+            self._register_artifact(
+                proj["project_id"],
+                f"{tid}_verification.log",
+                f"{tid}_verification.log",
+                ev_log_text.encode("utf-8"),
+            )
+            results_out.append({
+                "status": rec["status"],
+                "task_id": tid,
+                "worker_id": rec["worker_id"],
+                "branch": rec.get("branch"),
+                "commit_sha": rec.get("commit_sha"),
+                "duration_ms": rec.get("duration_ms"),
+                "started_at_ns": rec.get("started_at_ns"),
+                "finished_at_ns": rec.get("finished_at_ns"),
+                "summary": rec.get("summary", ""),
+                "error": rec.get("error", ""),
+                "evidence_status": ev.get("status", "NOT_VERIFIED"),
+            })
+
+        self._save_checkpoint(proj["project_id"], "parallel_wave_run", {
+            "plan_id": plan["plan_id"],
+            "overlap_verified": run_res["concurrency"]["overlap_verified"],
+        })
+        return results_out
 
     def run_custom_command(self, argv: list[str], timeout_s: int = 20) -> dict[str, Any]:
         """Run a policy-checked command in the active project workspace."""
@@ -1426,7 +1814,7 @@ class OperynService:
         return res
 
     # ------------------------------------------------------------------ finalizer
-    def run_finalizer(self) -> dict[str, Any]:
+    def run_finalizer(self, max_repair_rounds: int = 2) -> dict[str, Any]:
         proj = self.get_active_project()
         if not proj:
             raise RuntimeError("No active project.")
@@ -1434,48 +1822,158 @@ class OperynService:
         if not plan:
             raise RuntimeError("No active plan to finalize.")
 
-        worker_diffs: dict[str, set[str]] = {}
-        for t in plan["tasks"]:
-            files = {f for f in t["owned_files"] if not f.startswith("__")}
-            if files:
-                worker_diffs[t["worker_id"]] = files
-
-        conflicts = detect_merge_conflicts(worker_diffs)
-        integration = integrate_disjoint(worker_diffs)
-        tests_passed = bool(self._last_test_result and self._last_test_result.get("exit_code") == 0)
+        ws = Path(proj["root_path"]).resolve()
+        plan_rev = int(plan.get("revision", 1))
         tasks_done = all(t["status"] == "DONE" for t in plan["tasks"])
-        gate = evaluate_pipeline_gate(
-            [
-                {"id": "unit_tests", "exit_code": 0 if tests_passed else 1, "skipped": 0},
-                {"id": "disjoint_merge_security", "exit_code": 0 if (not conflicts and not self.emergency_stopped) else 1, "skipped": 0},
-                {"id": "all_tasks_done", "exit_code": 0 if tasks_done else 1, "skipped": 0},
-            ]
-        )
 
-        report = {
-            "project_id": proj["project_id"],
-            "project_name": proj["name"],
-            "branch": proj["branch"],
-            "plan_id": plan["plan_id"],
-            "integration": integration,
-            "conflicts": conflicts,
-            "pipeline_gate": gate,
-            "tests_passed": tests_passed,
-            "last_test_result": self._last_test_result,
-            "diff_present": bool(self._last_diff),
-            "protected_main_blocked": True,
-            "generated_at": _now_iso(),
-        }
+        # If we executed a real parallel worktree run for this plan, integrate, test & repair in isolated worktree!
+        if self._last_run_result and self._last_run_result.get("plan_id") == plan["plan_id"]:
+            fin = integrate_verify_and_repair(
+                project_id=proj["project_id"],
+                repo_root=ws,
+                worktrees_base=self.worktrees_root,
+                plan=plan,
+                run_result=self._last_run_result,
+                router=self.router,
+                messages_history=self.get_messages(proj["project_id"]),
+                decisions=self.list_decisions(proj["project_id"]),
+                fact_store=self.fact_store,
+                max_repair_rounds=max_repair_rounds,
+                offline_mode=self.offline_mode,
+                known_secrets=self._known_secrets(),
+                cancelled_fn=lambda: self.cancelled or self.emergency_stopped,
+            )
+            ev_dict = fin.get("evidence")
+            if ev_dict:
+                self._persist_evidence(ev_dict)
+                self._last_test_result = ev_dict
+                self._kv_set("last_test_result", ev_dict)
+            int_diff = (fin.get("integration") or {}).get("diff") or ""
+            if int_diff:
+                self._last_diff = int_diff
+                self._kv_set("last_diff", int_diff)
+
+            gate_status = fin["gate_status"]
+            gate = {
+                "status": gate_status,
+                "failed_or_skipped": [] if gate_status == "PASS" else [fin["gate_reason"]],
+                "total": 3,
+                "reason": fin["gate_reason"],
+            }
+            report = {
+                "project_id": proj["project_id"],
+                "project_name": proj["name"],
+                "branch": (fin.get("integration") or {}).get("branch") or proj["branch"],
+                "plan_id": plan["plan_id"],
+                "plan_revision": plan_rev,
+                "integration": {k: v for k, v in (fin.get("integration") or {}).items() if k != "diff"},
+                "conflicts": (fin.get("integration") or {}).get("conflicts", []),
+                "pipeline_gate": gate,
+                "tests_passed": bool(fin["gate_ok"]),
+                "last_test_result": ev_dict,
+                "source_tree_hash": fin["source_tree_hash"],
+                "repair_rounds": fin["repair_rounds"],
+                "repair_history": fin["repair_history"],
+                "concurrency": self._last_concurrency_report,
+                "diff_present": bool(self._last_diff),
+                "protected_main_blocked": True,
+                "generated_at": _now_iso(),
+            }
+        else:
+            # Strict evidence validation for single-step / resumed runs (rejects missing, NOT_VERIFIED, stale!)
+            worker_diffs: dict[str, set[str]] = {}
+            for t in plan["tasks"]:
+                files = {f for f in t["owned_files"] if not f.startswith("__")}
+                if files:
+                    worker_diffs[t["worker_id"]] = files
+            conflicts = detect_merge_conflicts(worker_diffs)
+            integration = integrate_disjoint(worker_diffs)
+            tree_hash = compute_source_tree_hash(ws)
+            csha = get_head_sha(ws) if is_git_repo(ws) else None
+
+            ev_row = self.conn.execute(
+                "SELECT payload_json FROM evidence_records WHERE project_id=? AND plan_id=? ORDER BY rowid DESC LIMIT 1",
+                (proj["project_id"], plan["plan_id"]),
+            ).fetchone()
+            ev_obj = json.loads(ev_row[0]) if ev_row else self._last_test_result
+            ev_ok, ev_reason = validate_evidence_for_gate(
+                ev_obj,
+                expected_project_id=proj["project_id"],
+                expected_plan_id=plan["plan_id"],
+                expected_plan_revision=plan_rev,
+                expected_source_tree_hash=tree_hash,
+                expected_commit_sha=csha,
+            )
+            if ev_obj is None or (isinstance(ev_obj, dict) and ev_obj.get("status") == "NOT_VERIFIED"):
+                g_stat = "NOT_VERIFIED"
+            elif conflicts:
+                g_stat = "CONFLICT_BLOCKED"
+            elif ev_ok and tasks_done and not self.emergency_stopped:
+                g_stat = "PASS"
+            else:
+                g_stat = "FAIL"
+            gate = {
+                "status": g_stat,
+                "failed_or_skipped": [] if g_stat == "PASS" else [ev_reason],
+                "total": 3,
+                "reason": ev_reason,
+            }
+            report = {
+                "project_id": proj["project_id"],
+                "project_name": proj["name"],
+                "branch": proj["branch"],
+                "plan_id": plan["plan_id"],
+                "plan_revision": plan_rev,
+                "integration": integration,
+                "conflicts": conflicts,
+                "pipeline_gate": gate,
+                "tests_passed": bool(ev_ok),
+                "last_test_result": ev_obj,
+                "source_tree_hash": tree_hash,
+                "repair_rounds": 0,
+                "repair_history": [],
+                "concurrency": self._last_concurrency_report,
+                "diff_present": bool(self._last_diff),
+                "protected_main_blocked": True,
+                "generated_at": _now_iso(),
+            }
+
+        self._last_finalizer_report = report
+        self._kv_set("last_finalizer_report", report)
         art = self._register_artifact(
             proj["project_id"],
             f"{plan['plan_id']}_finalizer_report.json",
             f"{plan['plan_id']}_finalizer_report.json",
-            json.dumps(report, indent=2).encode("utf-8"),
+            json.dumps(report, indent=2, default=str).encode("utf-8"),
         )
         report["artifact"] = art
         self._save_checkpoint(proj["project_id"], "finalizer_verified", {"gate": gate["status"], "artifact_id": art["artifact_id"]})
-        self._record_audit(OWNER_ACTOR, "finalizer_run", f"plan={plan['plan_id']} gate={gate['status']} integration={integration['status']}")
+        self._record_audit(OWNER_ACTOR, "finalizer_run", f"plan={plan['plan_id']} gate={gate['status']} integration={report['integration'].get('status')}")
         return report
+
+    def run_autonomous_build(
+        self,
+        goal: str,
+        *,
+        auto_approve: bool = False,
+        max_workers: int = 4,
+        max_repair_rounds: int = 2,
+    ) -> dict[str, Any]:
+        """Full autonomous pipeline: CCE -> Master Planner -> Parallel Worktrees -> Finalizer + Repair."""
+        plan = self.create_plan(goal)
+        if not auto_approve:
+            return {"status": "AWAITING_APPROVAL", "plan": plan}
+        self.approve_plan(note="Auto-approved via autonomous build request")
+        worker_results = self.run_all_tasks(max_workers=max_workers)
+        finalizer_report = self.run_finalizer(max_repair_rounds=max_repair_rounds)
+        return {
+            "status": finalizer_report["pipeline_gate"]["status"],
+            "plan": self.get_latest_plan(plan["project_id"]),
+            "worker_results": worker_results,
+            "concurrency": self._last_concurrency_report,
+            "finalizer": finalizer_report,
+            "context_telemetry": self.get_context_telemetry(plan["project_id"]),
+        }
 
     def commit_worker_branch(self, message: str = "fix: verified local fixture changes via Operyn Finalizer") -> dict[str, Any]:
         """Safely commit changes on a worker/* branch only. Refuses main/master."""
@@ -1487,8 +1985,8 @@ class OperynService:
         branch = proj["branch"]
         if branch in PROTECTED_BRANCHES or not branch.startswith("worker/"):
             raise PermissionError(f"Refusing commit to protected/non-worker branch: {branch}")
-        if not (self._last_test_result and self._last_test_result.get("exit_code") == 0):
-            raise PermissionError("Cannot commit before real tests pass (exit_code == 0).")
+        if not (self._last_test_result and self._last_test_result.get("exit_code") == 0 and self._last_test_result.get("status", "PASS") == "PASS"):
+            raise PermissionError("Cannot commit before real tests pass (status=PASS, exit_code == 0).")
 
         ws = Path(proj["root_path"]).resolve()
         # Check current git branch matches worker/*
@@ -1498,6 +1996,17 @@ class OperynService:
         actual_branch = cur.stdout.strip()
         if actual_branch in PROTECTED_BRANCHES or not actual_branch.startswith("worker/"):
             raise PermissionError(f"Refusing commit on actual git branch: {actual_branch}")
+
+        # If a verified parallel integration worktree exists, fast-forward the project's worker/* branch to it
+        fin = self._last_finalizer_report
+        if fin and fin.get("project_id") == proj["project_id"] and (fin.get("pipeline_gate") or {}).get("status") == "PASS":
+            int_sha = ((fin.get("integration") or {}).get("head_sha") or "").strip()
+            if int_sha:
+                ff = _safe_git(["merge", "--ff-only", int_sha], ws)
+                sha = get_head_sha(ws) if ff.returncode == 0 else int_sha
+                self._record_audit(OWNER_ACTOR, "worker_branch_commit", f"branch={actual_branch} sha={sha[:12]} integrated=True")
+                self._save_checkpoint(proj["project_id"], "worker_commit", {"branch": actual_branch, "sha": sha})
+                return {"branch": actual_branch, "commit": sha, "message": message}
 
         sha = ScopedRepoEditor(ws).checkpoint_commit(message)
         self._record_audit(OWNER_ACTOR, "worker_branch_commit", f"branch={actual_branch} sha={sha[:12]}")

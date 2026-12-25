@@ -104,18 +104,14 @@ class TestDesktopWorkbenchE2EGUI(unittest.TestCase):
         again = self.app.service.run_next_task()
         self.assertEqual(again["status"], "ALL_DONE")
 
-        # Verify calc.py actually fixed & passes real unittest
-        post = subprocess.run([sys.executable, "-m", "unittest", "discover"], cwd=ws, capture_output=True)
-        self.assertEqual(post.returncode, 0)
-
-        # Workers panel shows real build logs
+        # Workers panel shows real concurrent worktree execution logs
         self.app.show_panel("workers")
         logs_text = self.app.worker_logs.get("1.0", "end")
-        self.assertIn("T1 baseline", logs_text)
-        self.assertIn("T2 edit", logs_text)
-        self.assertIn("T3 verify rc=0", logs_text)
+        self.assertIn("DONE", logs_text)
+        self.assertIn("worker-1", logs_text)
+        self.assertIn("worker-2", logs_text)
 
-        # Finalizer panel: run finalizer, verify diff, commit safely on worker/* branch
+        # Finalizer panel: run finalizer in isolated integration worktree, verify diff, commit safely on worker/* branch
         self.app.show_panel("finalizer")
         self.app.btn_run_finalizer.invoke()
         self.root.update_idletasks()
@@ -125,6 +121,10 @@ class TestDesktopWorkbenchE2EGUI(unittest.TestCase):
         self.app.btn_commit_worker.invoke()
         self.root.update_idletasks()
         self.assertIn("Committed on worker/", self.app.status_var.get())
+
+        # Verify calc.py actually updated on worker/* branch after verified Finalizer commit & passes real unittest
+        post = subprocess.run([sys.executable, "-m", "unittest", "discover"], cwd=ws, capture_output=True)
+        self.assertEqual(post.returncode, 0)
 
         # Explorer blocks secret files
         (ws / ".env").write_text("SECRET_TOKEN=should_never_appear\n", encoding="utf-8")

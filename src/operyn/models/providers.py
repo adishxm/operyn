@@ -182,6 +182,7 @@ class LiveModelResult:
     error_kind: str | None = None   # INVALID_CREDENTIALS | RATE_LIMITED | TIMEOUT | MODEL_INCOMPATIBLE | OFFLINE_OR_UNREACHABLE | HTTP_ERROR
     error_detail: str = ""
     simulated: bool = False         # ALWAYS False for real HTTP responses
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)
 
 
 def _classify_http_error(code: int, body: str) -> str:
@@ -427,3 +428,269 @@ def fetch_ollama_models(endpoint: str = "http://127.0.0.1:11434", timeout_s: flo
             return [m["name"] for m in data.get("models", []) if isinstance(m, dict) and "name" in m]
     except Exception:
         return []
+
+
+def _parse_tool_calls_openai(data: dict[str, Any]) -> tuple[str, list[dict[str, Any]], int, int]:
+    choices = data.get("choices", [])
+    text = ""
+    tcs: list[dict[str, Any]] = []
+    if choices:
+        msg = choices[0].get("message", {}) or {}
+        text = msg.get("content", "") or ""
+        for idx, tc in enumerate(msg.get("tool_calls") or []):
+            fn = tc.get("function") or {}
+            raw_args = fn.get("arguments", "{}")
+            if isinstance(raw_args, str):
+                try:
+                    parsed_args = json.loads(raw_args) if raw_args.strip() else {}
+                except json.JSONDecodeError:
+                    parsed_args = {}
+            elif isinstance(raw_args, dict):
+                parsed_args = raw_args
+            else:
+                parsed_args = {}
+            tcs.append({
+                "id": str(tc.get("id") or f"call_{idx}"),
+                "name": str(fn.get("name", "")),
+                "arguments": parsed_args,
+            })
+    usage = data.get("usage", {}) or {}
+    return text, tcs, int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0))
+
+
+def _parse_tool_calls_anthropic(data: dict[str, Any]) -> tuple[str, list[dict[str, Any]], int, int]:
+    texts: list[str] = []
+    tcs: list[dict[str, Any]] = []
+    for idx, b in enumerate(data.get("content") or []):
+        if not isinstance(b, dict):
+            continue
+        if b.get("type") == "text":
+            texts.append(b.get("text", ""))
+        elif b.get("type") == "tool_use":
+            tcs.append({
+                "id": str(b.get("id") or f"call_{idx}"),
+                "name": str(b.get("name", "")),
+                "arguments": dict(b.get("input") or {}),
+            })
+    usage = data.get("usage", {}) or {}
+    return "".join(texts), tcs, int(usage.get("input_tokens", 0)), int(usage.get("output_tokens", 0))
+
+
+def _parse_tool_calls_gemini(data: dict[str, Any]) -> tuple[str, list[dict[str, Any]], int, int]:
+    texts: list[str] = []
+    tcs: list[dict[str, Any]] = []
+    cands = data.get("candidates") or []
+    if cands:
+        for idx, p in enumerate((cands[0].get("content") or {}).get("parts") or []):
+            if not isinstance(p, dict):
+                continue
+            if "text" in p:
+                texts.append(p.get("text", ""))
+            elif "functionCall" in p:
+                fc = p["functionCall"] or {}
+                tcs.append({
+                    "id": str(fc.get("id") or f"call_{idx}"),
+                    "name": str(fc.get("name", "")),
+                    "arguments": dict(fc.get("args") or {}),
+                })
+    meta = data.get("usageMetadata", {}) or {}
+    return "".join(texts), tcs, int(meta.get("promptTokenCount", 0)), int(meta.get("candidatesTokenCount", 0))
+
+
+def invoke_live_messages(
+    profile: ProviderProfile,
+    vault: SecretVault,
+    messages: list[dict[str, Any]],
+    *,
+    tools: list[dict[str, Any]] | None = None,
+    system_prompt: str = "",
+    max_tokens: int | None = None,
+) -> LiveModelResult:
+    """Multi-turn HTTP call supporting normalized tool_calls across OpenAI, Anthropic, and Gemini."""
+    profile.validate()
+    if not profile.enabled:
+        return LiveModelResult(
+            ok=False, provider_id=profile.profile_id, provider_type=profile.provider_type,
+            model_id=profile.model_id, text="", latency_ms=0.0,
+            error_kind="PROVIDER_DISABLED", error_detail="Profile is disabled.",
+        )
+
+    api_key = vault.retrieve(profile.credential_ref) if profile.credential_ref else None
+    tpl = PROVIDER_TEMPLATES[profile.provider_type]
+    if tpl["requires_key"] and not api_key and not profile.is_local():
+        return LiveModelResult(
+            ok=False, provider_id=profile.profile_id, provider_type=profile.provider_type,
+            model_id=profile.model_id, text="", latency_ms=0.0,
+            error_kind="INVALID_CREDENTIALS", error_detail="No API key stored in OS vault.",
+        )
+
+    known = [api_key] if api_key else []
+    eff_max = min(max_tokens or profile.max_tokens_per_call, profile.max_tokens_per_call)
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
+
+    if profile.provider_type == "anthropic":
+        url = f"{profile.endpoint}/v1/messages"
+        if api_key:
+            headers["x-api-key"] = api_key
+        headers["anthropic-version"] = "2023-06-01"
+        anth_msgs: list[dict[str, Any]] = []
+        for m in messages:
+            role = m.get("role", "user")
+            if role == "tool":
+                anth_msgs.append({
+                    "role": "user",
+                    "content": [{"type": "tool_result", "tool_use_id": m.get("tool_call_id", "call_0"), "content": str(m.get("content", ""))}],
+                })
+            elif role == "assistant" and m.get("tool_calls"):
+                blocks: list[dict[str, Any]] = []
+                if m.get("content"):
+                    blocks.append({"type": "text", "text": str(m["content"])})
+                for tc in m["tool_calls"]:
+                    blocks.append({"type": "tool_use", "id": tc["id"], "name": tc["name"], "input": tc.get("arguments", {})})
+                anth_msgs.append({"role": "assistant", "content": blocks})
+            else:
+                anth_msgs.append({"role": "assistant" if role == "assistant" else "user", "content": str(m.get("content", ""))})
+        payload: dict[str, Any] = {"model": profile.model_id, "max_tokens": eff_max, "messages": anth_msgs}
+        if system_prompt:
+            payload["system"] = system_prompt
+        if tools:
+            payload["tools"] = [
+                {
+                    "name": t["function"]["name"],
+                    "description": t["function"].get("description", ""),
+                    "input_schema": t["function"].get("parameters", {"type": "object", "properties": {}}),
+                }
+                for t in tools
+                if t.get("type") == "function"
+            ]
+    elif profile.provider_type == "gemini":
+        url = f"{profile.endpoint}/v1beta/models/{urllib.parse.quote(profile.model_id, safe='-_.:')}:generateContent"
+        if api_key:
+            headers["x-goog-api-key"] = api_key
+        contents: list[dict[str, Any]] = []
+        for m in messages:
+            role = m.get("role", "user")
+            if role == "tool":
+                contents.append({
+                    "role": "user",
+                    "parts": [{"functionResponse": {"name": m.get("name", "tool"), "response": {"result": str(m.get("content", ""))}}}],
+                })
+            elif role == "assistant" and m.get("tool_calls"):
+                parts: list[dict[str, Any]] = []
+                if m.get("content"):
+                    parts.append({"text": str(m["content"])})
+                for tc in m["tool_calls"]:
+                    parts.append({"functionCall": {"name": tc["name"], "args": tc.get("arguments", {})}})
+                contents.append({"role": "model", "parts": parts})
+            else:
+                contents.append({"role": "model" if role == "assistant" else "user", "parts": [{"text": str(m.get("content", ""))}]})
+        payload = {"contents": contents, "generationConfig": {"maxOutputTokens": eff_max}}
+        if system_prompt:
+            payload["systemInstruction"] = {"parts": [{"text": system_prompt}]}
+        if tools:
+            payload["tools"] = [{
+                "functionDeclarations": [
+                    {
+                        "name": t["function"]["name"],
+                        "description": t["function"].get("description", ""),
+                        "parameters": t["function"].get("parameters", {"type": "object", "properties": {}}),
+                    }
+                    for t in tools
+                    if t.get("type") == "function"
+                ]
+            }]
+    else:
+        url = f"{profile.endpoint}/chat/completions"
+        if api_key and profile.auth_mode == "bearer":
+            headers["Authorization"] = f"Bearer {api_key}"
+        elif api_key and profile.auth_mode == "x-api-key":
+            headers["x-api-key"] = api_key
+        elif api_key and profile.auth_mode == "x-goog-api-key":
+            headers["x-goog-api-key"] = api_key
+        oai_msgs: list[dict[str, Any]] = []
+        if system_prompt:
+            oai_msgs.append({"role": "system", "content": system_prompt})
+        for m in messages:
+            if m.get("role") == "assistant" and m.get("tool_calls"):
+                oai_msgs.append({
+                    "role": "assistant",
+                    "content": m.get("content") or "",
+                    "tool_calls": [
+                        {"id": tc["id"], "type": "function", "function": {"name": tc["name"], "arguments": json.dumps(tc.get("arguments", {}))}}
+                        for tc in m["tool_calls"]
+                    ],
+                })
+            elif m.get("role") == "tool":
+                oai_msgs.append({
+                    "role": "tool",
+                    "tool_call_id": m.get("tool_call_id", "call_0"),
+                    "name": m.get("name", "tool"),
+                    "content": str(m.get("content", "")),
+                })
+            else:
+                oai_msgs.append({"role": m.get("role", "user"), "content": str(m.get("content", ""))})
+        payload = {"model": profile.model_id, "messages": oai_msgs, "max_tokens": eff_max}
+        if tools:
+            payload["tools"] = tools
+
+    req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+    t0 = time.perf_counter()
+    try:
+        with urllib.request.urlopen(req, timeout=profile.timeout_s) as resp:
+            status = getattr(resp, "status", 200)
+            raw_body = resp.read().decode("utf-8", errors="replace")
+            parsed = json.loads(raw_body)
+            if profile.provider_type == "anthropic":
+                text, tcs, pt, ct = _parse_tool_calls_anthropic(parsed)
+            elif profile.provider_type == "gemini":
+                text, tcs, pt, ct = _parse_tool_calls_gemini(parsed)
+            else:
+                text, tcs, pt, ct = _parse_tool_calls_openai(parsed)
+            text = redact_secrets(text, known)
+            lat = round((time.perf_counter() - t0) * 1000.0, 1)
+            est_cost = round(((pt + ct) / 1000.0) * profile.cost_per_1k_est, 6)
+            return LiveModelResult(
+                ok=True, provider_id=profile.profile_id, provider_type=profile.provider_type,
+                model_id=profile.model_id, text=text, latency_ms=lat,
+                prompt_tokens=pt, completion_tokens=ct, est_cost_usd=est_cost,
+                http_status=status, simulated=False, tool_calls=tcs,
+            )
+    except urllib.error.HTTPError as exc:
+        lat = round((time.perf_counter() - t0) * 1000.0, 1)
+        err_body = ""
+        try:
+            err_body = exc.read(1024).decode("utf-8", errors="replace")
+        except Exception:
+            pass
+        return LiveModelResult(
+            ok=False, provider_id=profile.profile_id, provider_type=profile.provider_type,
+            model_id=profile.model_id, text="", latency_ms=lat,
+            http_status=exc.code, error_kind=_classify_http_error(exc.code, err_body),
+            error_detail=redact_secrets(f"HTTP {exc.code}: {err_body[:240]}", known),
+            simulated=False,
+        )
+    except (TimeoutError, socket.timeout):
+        lat = round((time.perf_counter() - t0) * 1000.0, 1)
+        return LiveModelResult(
+            ok=False, provider_id=profile.profile_id, provider_type=profile.provider_type,
+            model_id=profile.model_id, text="", latency_ms=lat,
+            error_kind="TIMEOUT", error_detail=f"Request timed out after {profile.timeout_s}s.",
+            simulated=False,
+        )
+    except urllib.error.URLError as exc:
+        lat = round((time.perf_counter() - t0) * 1000.0, 1)
+        return LiveModelResult(
+            ok=False, provider_id=profile.profile_id, provider_type=profile.provider_type,
+            model_id=profile.model_id, text="", latency_ms=lat,
+            error_kind="OFFLINE_OR_UNREACHABLE",
+            error_detail=redact_secrets(f"Could not reach endpoint: {exc.reason}", known),
+            simulated=False,
+        )
+    except Exception as exc:
+        lat = round((time.perf_counter() - t0) * 1000.0, 1)
+        return LiveModelResult(
+            ok=False, provider_id=profile.profile_id, provider_type=profile.provider_type,
+            model_id=profile.model_id, text="", latency_ms=lat,
+            error_kind="HTTP_ERROR", error_detail=redact_secrets(str(exc), known),
+            simulated=False,
+        )

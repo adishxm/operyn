@@ -167,7 +167,10 @@ def _snapshot_state(svc: OperynService) -> dict[str, Any]:
             "emergency_stopped": svc.emergency_stopped,
             "lifecycle_state": svc.lifecycle_state,
             "last_test_result": svc._last_test_result,
+            "last_concurrency": svc._last_concurrency_report,
+            "last_finalizer_gate": (svc._last_finalizer_report or {}).get("pipeline_gate"),
         },
+        "context_telemetry": svc.get_context_telemetry(active_proj["project_id"]) if active_proj else {"entries": [], "total_scoped_tokens": 0, "total_full_tokens": 0, "total_saved_tokens": 0, "avg_savings_pct": 0.0},
         "settings": {
             "theme": svc.settings.theme,
             "font_scale": svc.settings.font_scale,
@@ -226,6 +229,29 @@ def _dispatch_api(svc: OperynService, path: str, body: dict[str, Any]) -> dict[s
         prompt = body.get("prompt")
         plan = svc.create_plan(str(prompt) if prompt else None)
         return {"plan": plan, "state": _snapshot_state(svc)}
+
+    if path == "/api/plan/replan":
+        plan = svc.replan(str(body.get("blocker_note", "")), prompt=str(body["prompt"]) if body.get("prompt") else None)
+        return {"plan": plan, "state": _snapshot_state(svc)}
+
+    if path == "/api/plan/export":
+        return {"brain_plan": svc.export_active_brain_plan()}
+
+    if path == "/api/autonomous/run":
+        res = svc.run_autonomous_build(
+            str(body.get("goal", "")),
+            auto_approve=bool(body.get("auto_approve", False)),
+            max_workers=int(body.get("max_workers", 4)),
+            max_repair_rounds=int(body.get("max_repair_rounds", 2)),
+        )
+        return {"result": res, "state": _snapshot_state(svc)}
+
+    if path == "/api/cce/correction":
+        rec = svc.record_user_correction(str(body["key"]), str(body["value"]))
+        return {"correction": rec, "state": _snapshot_state(svc)}
+
+    if path == "/api/cce/telemetry":
+        return {"telemetry": svc.get_context_telemetry()}
 
     if path == "/api/plan/approve":
         plan = svc.approve_plan(note=str(body.get("note", "Approved in Operyn Elite UI")))
