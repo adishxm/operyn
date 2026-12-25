@@ -52,23 +52,22 @@ class DesktopAppState:
 
 
 def run_interactive(state: DesktopAppState) -> int:
-    import tkinter as tk
-    from tkinter import ttk
+    """Launch the real integrated Operyn Elite native desktop workbench."""
+    import pathlib
+
+    src_dir = str(pathlib.Path(__file__).resolve().parents[2])
+    if src_dir not in sys.path:
+        sys.path.insert(0, src_dir)
+
+    from operyn.desktop.app import launch_app
 
     state.launch()
-    root = tk.Tk()
-    root.title(state.title)
-    root.geometry("960x640")
-    frame = ttk.Frame(root, padding=16)
-    frame.pack(fill="both", expand=True)
-    ttk.Label(frame, text="Operyn Elite — Local-First Desktop Workbench", font=("Segoe UI", 14, "bold")).pack(anchor="w")
-    ttk.Label(frame, text="No separate web service required. Close window to exit cleanly.").pack(anchor="w", pady=(8, 0))
-    def on_close() -> None:
-        state.close()
-        root.destroy()
-    root.protocol("WM_DELETE_WINDOW", on_close)
-    root.mainloop()
-    return 0
+
+    def _on_close() -> None:
+        if state.status == "RUNNING":
+            state.close()
+
+    return launch_app(on_close_callback=_on_close)
 
 
 def run_smoke_test() -> dict:

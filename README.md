@@ -7,14 +7,27 @@
 - **Repository:** https://github.com/adishxm/operyn
 - **Governance mode:** `provisional_solo_dev` ([ADR-0008](.brain/.decisions/ADR-0008-PROVISIONAL-SOLO-DEV-GOVERNANCE.md)) — release gate strictly **`BLOCKED`** until all 156 phases pass final human review
 
-## Current Progress (`110 / 156` Phases Built & Verified — `70.5%`)
+## Honest Product Status (Post-Corrective Integration Pass)
+
+Operyn Elite now launches a **real, integrated, offline-first native Windows desktop workbench** ([src/operyn/desktop/app.py](src/operyn/desktop/app.py)) wired to existing local modules via a typed SQLite WAL service layer ([src/operyn/app_service.py](src/operyn/app_service.py)).
+
+> **Important distinction:** `.brain` phase counts below measure **implementation/evidence receipts**, NOT production readiness or live external activation. Real hosted LLM keys, OS DPAPI vault, live browser/email automation, kernel VM sandboxes, multi-device remote compute mesh, and signed installers remain unactivated until their security reviews (`P140`–`P156`) and owner consent are complete.
+
+| Category | Verified Reality |
+| --- | --- |
+| **Real Integrated Desktop UI** | 12-view dark-themed native `tkinter`/`ttk` workbench launched by `launch_operyn.bat` and `src/operyn/desktop/shell.py`: Chat & Tasks, Master Planner, Orchestrator & Queue, Workers & Build Output, Finalizer & Safe Commit, Context / CCE, Explorer & Diff, Live Baymax Resources, Approvals & Audit, Team / Mesh (`SIMULATION ONLY`), `.brain` Governance, Settings & Help. |
+| **Real End-to-End Local Workflow** | Verified via [tests/integration/test_desktop_e2e_gui.py](tests/integration/test_desktop_e2e_gui.py) (`3/3` PASS) driving real Tk widgets against an isolated disposable Git repo on a `worker/*` branch: empty state → prompt → plan → approve → SQLite WAL queue → baseline failing `unittest` → scoped `calc.py` edit → passing `unittest` (`rc=0`) → finalizer report & unified diff → `worker/*` commit → close & relaunch resume → intact hash-chained audit log. |
+| **Unit / Fixture-Tested Modules** | `P001`–`P139` modules exist under `src/operyn/` with saved `.brain` evidence receipts. |
+| **Fixture / Simulation-Only** | Model responses (`FIXTURE`), credential vault (`FixtureVault`), browser/email automation (`SIMULATION ONLY`), team/mesh multi-node compute (`SIMULATION ONLY`). |
+| **Locked / Blocked for Release** | `P140`–`P156` remain strictly **`LOCKED`** (including hard non-deferrable batches `B6`/`B7`). |
+
+## `.brain` Governance Status (`139 / 156` Local Evidence Receipts)
 
 | Status | Count | Notes |
 | --- | --- | --- |
-| **`PASS`** *(provisional ancestor tracked by `release-check`)* | **97** | `P001`–`P006` finalized; `P008`–`P109` finalized locally against provisional `P007` |
-| **`TEST_PASS_REVIEW_PENDING`** | **13** | Batched for human review in [REVIEW-QUEUE.md](.brain/REVIEW-QUEUE.md): `P007`, `P026`, `P036`, `P045`, `P050`, `P060`, `P071`, `P072`, `P082`, `P087`, `P094`, `P103`, `P110` |
-| **`READY`** | **1** | `P111` (Stage 15: Team Onboarding & Collaboration) |
-| **`LOCKED`** | **45** | `P112`–`P156` (includes hard non-deferrable release gates `P140`–`P147`, `P151`, `P152`, `P155`, `P156`) |
+| **`PASS`** *(local finalized; provisional ancestors tracked by `release-check`)* | **122** | `P001`–`P006` finalized (`P006` flagged for optional batch re-confirmation in `B1-GOVERNANCE`); `P008`–`P138` non-review phases finalized locally |
+| **`TEST_PASS_REVIEW_PENDING`** | **17** | Batched for human review in [REVIEW-QUEUE.md](.brain/REVIEW-QUEUE.md): `P007`, `P026`, `P036`, `P045`, `P050`, `P060`, `P071`, `P072`, `P082`, `P087`, `P094`, `P103`, `P110`, `P117`, `P124`, `P134`, `P139` |
+| **`LOCKED`** | **17** | `P140`–`P156` (includes hard non-deferrable release gates `P140`–`P147`, `P151`, `P152`, `P155`, `P156`) |
 
 Run the governance controller to verify live state:
 
@@ -26,45 +39,51 @@ python .brain/brain.py review-queue
 python .brain/brain.py release-check
 ```
 
-## Implemented Modules (`src/operyn/`)
-
-| Package | Phases | What's Built |
-| --- | --- | --- |
-| `src/operyn/spikes/` | `P008`–`P012` | Scoped Windows sandbox spike, live CPU/RAM/disk/RTX 4050 probe, normalized tool-calling adapters (fixtures), authenticated `127.0.0.1` IPC streaming, pairing consent/revocation/NAT fallback simulation |
-| `src/operyn/desktop/` | `P013`–`P019` | Zero-bloat stdlib `tkinter` native shell ([ADR-0009](.brain/.decisions/ADR-0009-P013-LIGHTWEIGHT-NATIVE-SHELL-BASELINE.md), swappable to Tauri 2 later), WCAG AA tokens & router, streaming workbench, secret-safe explorer, settings/emergency-stop shortcut, stale-lock supervisor |
-| `src/operyn/identity/` & `storage/` | `P020`–`P026` | Profiles & TTL sessions, cross-tenant workspace isolation, SQLite **WAL** DB + v1–v3 migrations, **fixture-only** credential vault & key rotation, deterministic permission center + one-shot approvals, hash-chained audit log |
-| `src/operyn/cce/` | `P027`–`P036` | Continuous Context Engine: canonical schemas, SQLite WAL event-sourced history & SHA-256 checkpoints, artifact registry, decision ledger, incremental secret-filtering indexer, AST symbol retrieval, token-budget packer, provenance-preserving compactor, conflict/correction store |
-| `src/operyn/models/` | `P037`–`P045` | Unified model adapter contract, hosted/Nemotron **fixture** adapter (`vault://` refs only), local VRAM registry, quota accounting, cost/latency selector, limit recovery & backoff, checkpointed failover + honest `PAUSED`, bounded JSON parser & token meter |
-| `src/operyn/builder/` | `P046`–`P050` | Prompt-to-spec & clarification flow, scoped repo editor + Git checkpoints, controlled runner, bounded build-test-fix loop, end-to-end `P050` vertical slice |
-| `src/operyn/orchestrator/` | `P051`–`P060` | DAG wave planner, worker plan contracts, replaceable planner interface, SQLite WAL leased job queue, capability-aware scheduler, exclusive file/branch ownership (blocks `main`/`master`), progress/heartbeat board, replanning impact analysis, bounded failure reassignment |
-| `src/operyn/engineering/` | `P061`–`P072` | Authorized HTTPS repo import, stack discovery, unified diff patcher, dependency allowlist, `worker/` branch guard, syntax/test runner, UI contract harness, regression guard, Finalizer disjoint merge/conflict blocker, zero-skip pipeline gate, protected-main guard, parallel vs sequential benchmark (`token_savings_claimed: false`) |
-| `src/operyn/runtime/` & `gpu/` | `P073`–`P087` | Local node enrollment, live inventory, isolated workspaces (`kernel_vm_isolated: False`), offline-first egress allowlist, quotas, adaptive owner-reserve concurrency, stream broker, manual takeover, hash-verified snapshots, live RTX 4050 compat probe w/ `CPU_ONLY` fallback, VRAM budgeting, slot contention scheduler |
-| `src/operyn/assistant/` | `P088`–`P094` | Cross-project assistant profile, approval-gated executor, HTTPS attributed research capture, markdown/CSV artifact tools, scheduler/cancel, explicit user-intent preferences |
-| `src/operyn/browser_email/` | `P095`–`P103` | **Fixture/simulation only:** origin-restricted browser profile, transfer approvals, consented email stub, `vault://` OAuth, owner-gated account creation, **CAPTCHA/MFA pause-for-human** (no bypass), idempotent draft-review-approve outbox, prompt-injection & secret redaction |
-| `src/operyn/durability/` | `P104`–`P110` | Lease & duplicate-action prevention, failure classification, offline local resume, bounded retries/cancel, trace/cost events, hash-verified backup/restore drill |
-
-## Key Governance & Architecture Docs
-
-- **Governance:** [START-HERE.md](.brain/START-HERE.md) · [PROJECT.md](.brain/PROJECT.md) · [REQUIREMENTS.md](.brain/REQUIREMENTS.md) · [ARCHITECTURE.md](.brain/ARCHITECTURE.md) · [SECURITY.md](.brain/SECURITY.md) · [TESTING.md](.brain/TESTING.md) · [OPERYN-LOOP.md](.brain/OPERYN-LOOP.md) · [REVIEW-QUEUE.md](.brain/REVIEW-QUEUE.md)
-- **Product & Platform:** [P001 Product Charter](docs/product/P001-PRODUCT-CHARTER.md) · [P001 Use Cases & Metrics](docs/product/P001-USE-CASES-AND-METRICS.md) · [P002 Platform Decision Record](docs/platform/P002-PLATFORM-DECISION-RECORD.md) · [P002 Hardware Baseline](docs/platform/P002-HARDWARE-BASELINE.json) · [P003 Forge Audit](docs/product/P003-FORGE-AUDIT-REPORT.md)
-- **Architecture & Security:** [P004 Architecture & Trust Boundaries](docs/architecture/P004-ARCHITECTURE-AND-TRUST-BOUNDARIES.md) · [P005 Workflow & Ownership](docs/governance/P005-BRAIN-WORKFLOW-AND-OWNERSHIP.md) · [P006 Threat Model](docs/security/P006-THREAT-MODEL-AND-PRIVACY.md) · [P007 Release & Test Policy](docs/governance/P007-TEST-STRATEGY-AND-RELEASE-POLICY.md)
-- **Decision Records:** [ADR-0001](.brain/.decisions/ADR-0001-P001-PRODUCT-SCOPE-BASELINE.md) · [ADR-0002](.brain/.decisions/ADR-0002-P002-PLATFORM-AND-HARDWARE-BASELINE.md) · [ADR-0003](.brain/.decisions/ADR-0003-P003-CLEAN-ROOM-REUSE-DECISION.md) · [ADR-0004](.brain/.decisions/ADR-0004-P004-DESKTOP-STACK-AND-MODULAR-MONOLITH.md) · [ADR-0005](.brain/.decisions/ADR-0005-P005-GOVERNANCE-AND-GATE-RULES.md) · [ADR-0006](.brain/.decisions/ADR-0006-P006-THREAT-MODEL-AND-PRIVACY-POSTURE.md) · [ADR-0007](.brain/.decisions/ADR-0007-P007-RELEASE-AND-EVIDENCE-STANDARDS.md) · [ADR-0008](.brain/.decisions/ADR-0008-PROVISIONAL-SOLO-DEV-GOVERNANCE.md) · [ADR-0009](.brain/.decisions/ADR-0009-P013-LIGHTWEIGHT-NATIVE-SHELL-BASELINE.md)
-
 ## Quick Start
 
-```bash
-# Run desktop shell headless smoke test (no web service required)
-python src/operyn/desktop/shell.py --smoke-test
+Double-click **`launch_operyn.bat`** (Windows) or run:
 
-# Run reproducible desktop build manifest generator
-python scripts/build_desktop.py
+```bash
+# Launch the full native Windows desktop workbench (no web service required)
+python src/operyn/desktop/shell.py
+
+# Run the real GUI end-to-end integration test suite
+python tests/integration/test_desktop_e2e_gui.py
+
+# Run desktop shell headless lifecycle smoke test
+python src/operyn/desktop/shell.py --smoke-test
 
 # Probe live local CPU/RAM/disk/RTX 4050 headroom
 python src/operyn/spikes/p009_capacity_probe.py
 ```
 
-## Honest Boundaries & Measured Constraints
+Local runtime state persists safely under `%LOCALAPPDATA%\OperynElite` (SQLite WAL `cce.db`, `jobs.db`, `settings.json`, `artifacts/`, and `sandbox_workspaces/`). Test runs always use isolated temporary directories and disposable `worker/*` Git branches.
 
-- **Fixture / simulation scope:** Real secret storage (OS DPAPI), live hosted/local LLM APIs, real browser cookies/email/accounts, kernel-grade VM isolation, multi-device NAT mesh, and signed Windows installers are **not yet live-activated** — they stay simulated until the corresponding security reviews (`P140`–`P147`, `P151`–`P156`) and owner consent are complete.
-- **Measured baseline host (Baymax):** Windows 11 Home Single Language (Build `26300`, no built-in Hyper-V, WSL/Docker not installed), `Intel Core 5 210H`, `~1.1 GiB` free RAM snapshot (`93%` load), `~32 GiB` free disk, `NVIDIA RTX 4050 Laptop GPU` (`6141 MiB` VRAM, CC `8.9`, optional acceleration only with mandatory `CPU_ONLY` fallback).
-- **Non-goals:** No separate mandatory web app, no unlimited tokens or quota evasion, no fused multi-device VRAM, no frontier model training, no CAPTCHA/MFA bypass, no unconsented compute sharing, and no fake `PASS` or self-approved reviews.
+## Modules (`src/operyn/`)
+
+| Package | Phases | Status & Contents |
+| --- | --- | --- |
+| `src/operyn/app_service.py` | Corrective Integration | Typed local service facade connecting desktop UI to SQLite WAL, planner, orchestrator, worker runner, finalizer, CCE, audit, resources, team sim, and `.brain` governance reader |
+| `src/operyn/desktop/` | `P013`–`P019` + Corrective | Native `tkinter`/`ttk` 12-view workbench (`app.py`, `shell.py`), design tokens & router (`design_system.py`), streaming session, secret-safe explorer, settings & emergency stop (`Ctrl+Shift+Escape`), lifecycle supervisor |
+| `src/operyn/spikes/` | `P008`–`P012` | Scoped sandbox spike, live CPU/RAM/disk/RTX 4050 probe, normalized tool-calling fixture adapters, loopback IPC streaming, pairing/NAT simulation |
+| `src/operyn/identity/` & `storage/` | `P020`–`P026` | Profiles & TTL sessions, workspace isolation, SQLite WAL migrations, fixture-only vault & key rotation, deterministic permission center + one-shot approvals, hash-chained audit log |
+| `src/operyn/cce/` | `P027`–`P036` | Continuous Context Engine: canonical schemas, event-sourced history & SHA-256 checkpoints, artifact registry, decision ledger, secret-filtering indexer, AST symbol retrieval, token packer, compactor, correction store |
+| `src/operyn/models/` | `P037`–`P045` | Unified model adapter contract, hosted/Nemotron fixture (`vault://` refs only), local VRAM registry, quota tracker, selector, failover & token meter |
+| `src/operyn/builder/` | `P046`–`P050` | Prompt-to-spec, scoped editor + Git checkpoints, controlled subprocess runner (blocks `rm`/`del`/`format`/`shutdown`/`curl`/`wget`), build-test-fix loop |
+| `src/operyn/orchestrator/` | `P051`–`P060` | DAG wave planner, worker plan contracts, deterministic planner adapter, SQLite WAL leased job queue, scheduler, exclusive file/branch ownership (blocks `main`/`master`), progress board, replanning, bounded retry/reassignment |
+| `src/operyn/engineering/` | `P061`–`P072` | Authorized HTTPS import, stack discovery, unified diff patcher, `worker/` branch guard, syntax/test runner, Finalizer conflict blocker & disjoint merge, zero-skip pipeline gate, protected-main guard |
+| `src/operyn/runtime/` & `gpu/` | `P073`–`P087` | Live inventory, isolated workspaces (`kernel_vm_isolated: False`), owner-reserve capacity calculator, takeover/snapshots, RTX 4050 compat probe w/ `CPU_ONLY` fallback, VRAM check & scheduler |
+| `src/operyn/assistant/` & `browser_email/` | `P088`–`P103` | Local assistant tools & approval gate; browser/email modules are **fixture/simulation only** (no live accounts, CAPTCHA/MFA pause-for-human) |
+| `src/operyn/durability/` | `P104`–`P110` | Idempotent leases, failure classification, offline resume, bounded retries/cancel, trace events, hash-verified backup/restore |
+| `src/operyn/team/`, `mesh/`, `cluster/` | `P111`–`P139` | **Simulation only:** team creation, expiring invites, separate device opt-in consent, revocation, `MeshNetworkSim`, multi-node scheduler, hackathon simulation |
+
+## Key Governance & Audit Docs
+
+- **Corrective Integration Pass:** [CORRECTIVE-INTEGRATION-AUDIT.md](docs/audit/CORRECTIVE-INTEGRATION-AUDIT.md) · [CORRECTIVE-INTEGRATION-REPORT.md](docs/audit/CORRECTIVE-INTEGRATION-REPORT.md) · [ADR-0010](.brain/.decisions/ADR-0010-CORRECTIVE-DESKTOP-INTEGRATION.md)
+- **Governance:** [OPERYN-LOOP.md](.brain/OPERYN-LOOP.md) · [REVIEW-QUEUE.md](.brain/REVIEW-QUEUE.md) · [ADR-0008](.brain/.decisions/ADR-0008-PROVISIONAL-SOLO-DEV-GOVERNANCE.md) · [ADR-0009](.brain/.decisions/ADR-0009-P013-LIGHTWEIGHT-NATIVE-SHELL-BASELINE.md)
+- **Product, Platform & Security:** [P001 Charter](docs/product/P001-PRODUCT-CHARTER.md) · [P002 Platform Decision Record](docs/platform/P002-PLATFORM-DECISION-RECORD.md) · [P002 Hardware Baseline](docs/platform/P002-HARDWARE-BASELINE.json) · [P003 Forge Audit](docs/product/P003-FORGE-AUDIT-REPORT.md) · [P004 Architecture](docs/architecture/P004-ARCHITECTURE-AND-TRUST-BOUNDARIES.md) · [P005 Workflow](docs/governance/P005-BRAIN-WORKFLOW-AND-OWNERSHIP.md) · [P006 Threat Model](docs/security/P006-THREAT-MODEL-AND-PRIVACY.md) · [P007 Release & Test Policy](docs/governance/P007-TEST-STRATEGY-AND-RELEASE-POLICY.md)
+
+## Honest Boundaries & Measured Host Constraints
+
+- **Measured host (Baymax):** Windows 11 Home Single Language (`10.0.26300`, Build `26300`), `Intel Core 5 210H` (12 logical cores), `16087.9 MiB` RAM (`~1.2–1.3 GiB` free, `91–92%` load during live probe), `475.42 GB` disk (`~9.1–9.2 GB` free during live probe, earlier `P009` snapshot `32.19 GiB` free), `NVIDIA GeForce RTX 4050 Laptop GPU` (`6141 MiB` VRAM, CC `8.9`, optional acceleration only with mandatory `CPU_ONLY` fallback). No Hyper-V / Windows Sandbox / WSL2 / Docker installed.
+- **Non-goals & hard blocks:** No mandatory separate web server, no unauthorized API calls or credential display, no quota evasion, no fused multi-device VRAM, no CAPTCHA/MFA bypass, no unconsented remote compute sharing, and no fabricated approvals or premature release claims.
