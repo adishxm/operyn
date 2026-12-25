@@ -1,0 +1,18 @@
+{
+  "id": "p126-cluster",
+  "argv": [
+    "python",
+    "tests/phases/P126/test_p126.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P126-A1",
+    "P126-A2",
+    "P126-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "1e5b08a93bbcd28fe72f3c9027ebe7d0b53dd92921025eaf65025889758ff103",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
