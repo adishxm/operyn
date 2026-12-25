@@ -1913,7 +1913,7 @@ class OperynService:
         if self.emergency_stopped:
             raise PolicyDeniedError("Emergency stop active.")
         res = self.vm_manager.exec_cmd(vm_id, argv, by_agent=by_agent)
-        self._record_audit(OWNER_ACTOR, "vm_exec", f"id={vm_id} cmd={argv[0]} rc={res['exit_code']}")
+        self._record_audit(OWNER_ACTOR, "vm_exec", f"id={vm_id} cmd={Path(argv[0]).name} rc={res['exit_code']}")
         return res
 
     def vm_snapshot(self, vm_id: str, label: str = "manual") -> dict[str, Any]:

@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
-"""P014 design system tokens, contrast checks, and desktop workspace navigation."""
+"""P014 design system tokens, contrast checks, and desktop workspace navigation.
+
+Updated to the approved Operyn Elite purple/charcoal monospace visual identity
+while preserving NAV_PANELS, WorkspaceRouter, and WCAG AA contrast invariants.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 TOKENS = {
-    "bg_primary": "#0F172A",
-    "bg_surface": "#1E293B",
-    "fg_primary": "#F8FAFC",
-    "fg_muted": "#CBD5E1",
-    "accent": "#38BDF8",
+    "bg_primary": "#0D0D0F",
+    "bg_surface": "#141418",
+    "fg_primary": "#F3F3F6",
+    "fg_muted": "#B4B4BE",
+    "accent": "#A78BFA",
     "danger": "#F87171",
-    "success": "#4ADE80",
-    "font_ui": "Segoe UI",
-    "font_mono": "Consolas",
+    "success": "#34D399",
+    "font_ui": "Cascadia Mono",
+    "font_mono": "Cascadia Mono",
     "spacing_unit_px": 4,
 }
 
