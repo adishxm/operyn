@@ -253,9 +253,11 @@ class TestDesktopWorkbenchE2EGUI(unittest.TestCase):
         self.app._on_save_settings()
         self.assertEqual(self.app.service.settings.owner_ram_reserve_mib, 3072)
         self.assertEqual(self.app.service.settings.owner_disk_reserve_gb, 20)
-        self.assertIn("DISCONNECTED", self.app.adapters_text.get("1.0", "end"))
-        self.assertIn("vault://", self.app.adapters_text.get("1.0", "end"))
-        self.assertNotIn("NOT_CONFIGURED_FIXTURE_ONLY", self.app.adapters_text.get("1.0", "end"))
+        adapters_txt = self.app.adapters_text.get("1.0", "end")
+        self.assertIn("WINDOWS_CREDENTIAL_MANAGER", adapters_txt)
+        self.assertIn("NONE CONFIGURED", adapters_txt)
+        self.assertIn("vault://", adapters_txt)
+        self.assertNotIn("NOT_CONFIGURED_FIXTURE_ONLY", adapters_txt)
 
         # Resize checks (minsize & wide)
         for geom in ("1024x680", "1440x900"):

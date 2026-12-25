@@ -23,6 +23,8 @@ if _SRC_DIR not in sys.path:
 
 from operyn.app_service import APP_VERSION, OperynService
 from operyn.desktop.design_system import TOKENS
+from operyn.models.providers import PROVIDER_TEMPLATES, ROLES
+from operyn.models.router import FIXTURE_ID
 
 # Extended surface colors harmonized with design_system.TOKENS
 BG_PRIMARY = TOKENS["bg_primary"]       # #0F172A
@@ -44,6 +46,7 @@ NAV_ITEMS: list[tuple[str, str, str]] = [
     ("planner", "Planner", "Ctrl+2"),
     ("orchestrator", "Orchestrator", "Ctrl+3"),
     ("workers", "Workers", "Ctrl+4"),
+    ("vms", "Virtual Computers", ""),
     ("finalizer", "Finalizer", "Ctrl+5"),
     ("cce", "Context / CCE", "Ctrl+6"),
     ("explorer", "Explorer & Diff", "Ctrl+7"),
@@ -51,7 +54,7 @@ NAV_ITEMS: list[tuple[str, str, str]] = [
     ("approvals", "Approvals & Audit", "Ctrl+9"),
     ("team", "Team / Mesh (Sim)", ""),
     ("governance", "Governance", ""),
-    ("settings", "Settings & Help", ""),
+    ("settings", "Settings & Providers", ""),
 ]
 
 
@@ -172,6 +175,9 @@ class OperynWorkbenchApp:
             background=ACCENT,
             thickness=12,
         )
+        style.configure("TNotebook", background=BG_PRIMARY, borderwidth=0)
+        style.configure("TNotebook.Tab", background=BG_SURFACE, foreground=FG_MUTED, padding=[12, 6], font=(FONT_UI, 9, "bold"))
+        style.map("TNotebook.Tab", background=[("selected", BG_ELEVATED)], foreground=[("selected", ACCENT)])
 
     def _btn(
         self,
@@ -243,7 +249,7 @@ class OperynWorkbenchApp:
 
     def _bind_shortcuts(self) -> None:
         self.root.bind("<Control-Shift-Escape>", lambda _e: self._on_emergency_stop())
-        for idx, (key, _label, sc) in enumerate(NAV_ITEMS[:9], start=1):
+        for idx, (key, _label, sc) in enumerate([it for it in NAV_ITEMS if it[2].startswith("Ctrl+")], start=1):
             self.root.bind(f"<Control-Key-{idx}>", lambda _e, k=key: self.show_panel(k))
         self.root.bind("<Control-Return>", lambda _e: self._on_send_prompt() if self.active_panel == "chat" else None)
 
@@ -340,11 +346,12 @@ class OperynWorkbenchApp:
         self.content = tk.Frame(middle, bg=BG_PRIMARY, padx=14, pady=12)
         self.content.pack(side="left", fill="both", expand=True)
 
-        # Build all 12 real views
+        # Build all 13 real views
         self._build_chat_panel()
         self._build_planner_panel()
         self._build_orchestrator_panel()
         self._build_workers_panel()
+        self._build_vms_panel()
         self._build_finalizer_panel()
         self._build_cce_panel()
         self._build_explorer_panel()
@@ -797,15 +804,197 @@ class OperynWorkbenchApp:
             self.gov_tree.column(c, width=w, anchor="w")
         self.gov_tree.pack(fill="both", expand=True)
 
-    # ------------------------------------------------------------------ 12. Settings & Help
+    # ------------------------------------------------------------------ 12. Virtual Computers (honest VM vs Process Sandbox)
+    def _build_vms_panel(self) -> None:
+        p = self._new_panel(
+            "vms",
+            "Virtual Computers & Isolated Runtimes",
+            "Honest Baymax virtualization probe, resource quotas, egress policy, snapshots, manual takeover, and live console.",
+        )
+        self.vm_banner = tk.Label(
+            p,
+            text="Probing Baymax hypervisor capabilities…",
+            bg="#422006",
+            fg=WARNING,
+            font=(FONT_UI, 9, "bold"),
+            padx=10,
+            pady=7,
+            anchor="w",
+            justify="left",
+            wraplength=980,
+        )
+        self.vm_banner.pack(fill="x", pady=(0, 8))
+
+        bar = tk.Frame(p, bg=BG_SURFACE, padx=10, pady=8, highlightthickness=1, highlightbackground=BORDER)
+        bar.pack(fill="x", pady=(0, 8))
+        self.btn_vm_probe = self._btn(bar, "Probe Capabilities", self._on_vm_probe, bg="#0369A1", fg=FG_PRIMARY)
+        self.btn_vm_probe.pack(side="left", padx=(0, 6))
+        self.btn_vm_create_real = self._btn(bar, "Create Kernel VM", lambda: self._on_vm_create(require_kernel_vm=True), bg="#451A03", fg=WARNING)
+        self.btn_vm_create_real.pack(side="left", padx=(0, 6))
+        self.btn_vm_create_sbx = self._btn(bar, "Create Process Sandbox (NOT VM)", lambda: self._on_vm_create(require_kernel_vm=False), bg="#0C4A6E", fg=FG_PRIMARY)
+        self.btn_vm_create_sbx.pack(side="left", padx=(0, 6))
+        self.btn_vm_destroy = self._btn(bar, "Destroy Selected", lambda: self._on_vm_action("destroy"), bg="#7F1D1D", fg="#FEE2E2")
+        self.btn_vm_destroy.pack(side="right")
+
+        cols = ("vm_id", "name", "mode", "kernel_vm", "state", "net", "controller", "gpu")
+        self.vm_tree = ttk.Treeview(p, columns=cols, show="headings", height=5)
+        for c, w in [("vm_id", 100), ("name", 130), ("mode", 205), ("kernel_vm", 75), ("state", 80), ("net", 75), ("controller", 80), ("gpu", 80)]:
+            self.vm_tree.heading(c, text=c.upper())
+            self.vm_tree.column(c, width=w, anchor="w")
+        self.vm_tree.pack(fill="x", pady=(0, 6))
+        self.vm_tree.bind("<<TreeviewSelect>>", lambda _e: self._refresh_vm_console())
+
+        ctl = tk.Frame(p, bg=BG_SURFACE, padx=10, pady=6, highlightthickness=1, highlightbackground=BORDER)
+        ctl.pack(fill="x", pady=(0, 6))
+        for lbl, act in [("Start", "start"), ("Pause", "pause"), ("Resume", "resume"), ("Stop", "stop"), ("Owner Takeover", "takeover"), ("Return to Agent", "return_control")]:
+            self._btn(ctl, lbl, lambda a=act: self._on_vm_action(a), padx=8, pady=3).pack(side="left", padx=(0, 5))
+        self._btn(ctl, "Snapshot", self._on_vm_snapshot, padx=8, pady=3).pack(side="left", padx=(8, 5))
+        self._btn(ctl, "Restore Latest", self._on_vm_restore, padx=8, pady=3).pack(side="left", padx=(0, 5))
+        self._btn(ctl, "Toggle Egress", self._on_vm_toggle_net, padx=8, pady=3).pack(side="right")
+
+        cmd_row = tk.Frame(p, bg=BG_PRIMARY)
+        cmd_row.pack(fill="x", pady=(0, 6))
+        self.vm_cmd_entry = tk.Entry(cmd_row, bg="#0B1120", fg=FG_PRIMARY, insertbackground=ACCENT, relief="flat", font=(FONT_MONO, 9), highlightthickness=1, highlightbackground=BORDER)
+        self.vm_cmd_entry.insert(0, "python -c \"print('hello from isolated workspace')\"")
+        self.vm_cmd_entry.pack(side="left", fill="x", expand=True, padx=(0, 6), ipady=4)
+        self._btn(cmd_row, "Run in Workspace", self._on_vm_exec, bg="#0369A1", fg=FG_PRIMARY).pack(side="right")
+
+        panes = tk.Frame(p, bg=BG_PRIMARY)
+        panes.pack(fill="both", expand=True)
+        left = tk.Frame(panes, bg=BG_PRIMARY)
+        left.pack(side="left", fill="both", expand=True, padx=(0, 6))
+        right = tk.Frame(panes, bg=BG_PRIMARY)
+        right.pack(side="left", fill="both", expand=True, padx=(6, 0))
+        tk.Label(left, text="Host Virtualization & Blockers (Read-Only Probe):", bg=BG_PRIMARY, fg=FG_MUTED, font=(FONT_UI, 8, "bold"), anchor="w").pack(fill="x")
+        self.vm_caps_text = self._textbox(left, height=10, mono=True, readonly=True)
+        self.vm_caps_text.pack(fill="both", expand=True)
+        tk.Label(right, text="Workspace Console / Logs:", bg=BG_PRIMARY, fg=FG_MUTED, font=(FONT_UI, 8, "bold"), anchor="w").pack(fill="x")
+        self.vm_console_text = self._textbox(right, height=10, mono=True, readonly=True)
+        self.vm_console_text.pack(fill="both", expand=True)
+
+    # ------------------------------------------------------------------ 13. Settings, Providers & Routing
     def _build_settings_panel(self) -> None:
         p = self._new_panel(
             "settings",
-            "Settings, Providers & Help",
-            "Local reserves, accessibility, adapter connection states (zero plaintext secrets), keyboard shortcuts, and honest limitations.",
+            "Settings, Model Providers & Role Routing",
+            f"Secrets stored ONLY in {self.service.secret_vault.backend_name} (opaque refs in SQLite; zero plaintext keys saved).",
         )
 
-        card = self._card(p, "Owner Reserves & Accessibility")
+        self.settings_tabs = ttk.Notebook(p)
+        self.settings_tabs.pack(fill="both", expand=True)
+
+        # ---- Tab 1: Model Providers & API Keys ----
+        t_prov = tk.Frame(self.settings_tabs, bg=BG_PRIMARY, padx=10, pady=10)
+        self.settings_tabs.add(t_prov, text="Model Providers & API Keys")
+
+        cols = ("profile_id", "name", "type", "model_id", "has_key", "enabled", "cap_usd")
+        self.prov_tree = ttk.Treeview(t_prov, columns=cols, show="headings", height=5)
+        for c, w in [("profile_id", 130), ("name", 135), ("type", 80), ("model_id", 190), ("has_key", 70), ("enabled", 65), ("cap_usd", 70)]:
+            self.prov_tree.heading(c, text=c.upper())
+            self.prov_tree.column(c, width=w, anchor="w")
+        self.prov_tree.pack(fill="x", pady=(0, 8))
+        self.prov_tree.bind("<<TreeviewSelect>>", self._on_prov_selected)
+
+        form = self._card(t_prov, "Add / Edit Provider Profile (API Key stored in OS Vault, masked here)")
+        self._editing_profile_id: str | None = None
+        self.pv_type = tk.StringVar(value="openai")
+        self.pv_name = tk.StringVar(value="OpenAI Primary")
+        self.pv_endpoint = tk.StringVar(value=PROVIDER_TEMPLATES["openai"]["default_endpoint"])
+        self.pv_model = tk.StringVar(value=PROVIDER_TEMPLATES["openai"]["models"][0])
+        self.pv_auth = tk.StringVar(value="bearer")
+        self.pv_key = tk.StringVar(value="")
+        self.pv_timeout = tk.StringVar(value="20")
+        self.pv_rpm = tk.StringVar(value="30")
+        self.pv_cap = tk.StringVar(value="1.00")
+        self.pv_enabled = tk.BooleanVar(value=True)
+        self.pv_private = tk.BooleanVar(value=False)
+
+        g = tk.Frame(form, bg=BG_SURFACE)
+        g.pack(fill="x")
+        tk.Label(g, text="Provider:", bg=BG_SURFACE, fg=FG_MUTED).grid(row=0, column=0, sticky="w", pady=2)
+        pv_cb = ttk.Combobox(g, textvariable=self.pv_type, values=list(PROVIDER_TEMPLATES.keys()), state="readonly", width=18)
+        pv_cb.grid(row=0, column=1, sticky="w", padx=(6, 16))
+        pv_cb.bind("<<ComboboxSelected>>", self._on_pv_type_changed)
+
+        tk.Label(g, text="Name:", bg=BG_SURFACE, fg=FG_MUTED).grid(row=0, column=2, sticky="w")
+        tk.Entry(g, textvariable=self.pv_name, bg="#0B1120", fg=FG_PRIMARY, relief="flat", width=22).grid(row=0, column=3, sticky="w", padx=(6, 16))
+
+        tk.Label(g, text="Auth:", bg=BG_SURFACE, fg=FG_MUTED).grid(row=0, column=4, sticky="w")
+        ttk.Combobox(g, textvariable=self.pv_auth, values=["bearer", "x-api-key", "x-goog-api-key", "none"], state="readonly", width=14).grid(row=0, column=5, sticky="w", padx=6)
+
+        tk.Label(g, text="Endpoint:", bg=BG_SURFACE, fg=FG_MUTED).grid(row=1, column=0, sticky="w", pady=4)
+        tk.Entry(g, textvariable=self.pv_endpoint, bg="#0B1120", fg=FG_PRIMARY, relief="flat", width=44).grid(row=1, column=1, columnspan=3, sticky="w", padx=(6, 16))
+
+        tk.Label(g, text="Model ID:", bg=BG_SURFACE, fg=FG_MUTED).grid(row=1, column=4, sticky="w")
+        self.pv_model_cb = ttk.Combobox(g, textvariable=self.pv_model, values=PROVIDER_TEMPLATES["openai"]["models"], width=24)
+        self.pv_model_cb.grid(row=1, column=5, sticky="w", padx=6)
+
+        tk.Label(g, text="API Key (masked):", bg=BG_SURFACE, fg=FG_MUTED).grid(row=2, column=0, sticky="w", pady=4)
+        tk.Entry(g, textvariable=self.pv_key, show="•", bg="#0B1120", fg=FG_PRIMARY, relief="flat", width=36).grid(row=2, column=1, columnspan=2, sticky="w", padx=(6, 16))
+        tk.Label(g, text="Timeout(s):", bg=BG_SURFACE, fg=FG_MUTED).grid(row=2, column=3, sticky="e")
+        tk.Entry(g, textvariable=self.pv_timeout, bg="#0B1120", fg=FG_PRIMARY, relief="flat", width=6).grid(row=2, column=4, sticky="w", padx=6)
+        tk.Label(g, text="RPM / Cap($):", bg=BG_SURFACE, fg=FG_MUTED).grid(row=3, column=0, sticky="w", pady=2)
+        rc = tk.Frame(g, bg=BG_SURFACE)
+        rc.grid(row=3, column=1, sticky="w", padx=6)
+        tk.Entry(rc, textvariable=self.pv_rpm, bg="#0B1120", fg=FG_PRIMARY, relief="flat", width=6).pack(side="left")
+        tk.Label(rc, text=" / $", bg=BG_SURFACE, fg=FG_MUTED).pack(side="left")
+        tk.Entry(rc, textvariable=self.pv_cap, bg="#0B1120", fg=FG_PRIMARY, relief="flat", width=7).pack(side="left")
+        tk.Checkbutton(g, text="Enabled", variable=self.pv_enabled, bg=BG_SURFACE, fg=FG_PRIMARY, selectcolor=BG_PRIMARY, activebackground=BG_SURFACE, activeforeground=FG_PRIMARY).grid(row=3, column=2, sticky="w")
+        tk.Checkbutton(g, text="Allow Private Context", variable=self.pv_private, bg=BG_SURFACE, fg=WARNING, selectcolor=BG_PRIMARY, activebackground=BG_SURFACE, activeforeground=WARNING).grid(row=3, column=3, columnspan=2, sticky="w")
+
+        btn_row = tk.Frame(form, bg=BG_SURFACE)
+        btn_row.pack(fill="x", pady=(8, 0))
+        self.btn_pv_save = self._btn(btn_row, "Save Profile + Key", self._on_save_provider, bg="#0369A1", fg=FG_PRIMARY, bold=True)
+        self.btn_pv_save.pack(side="left", padx=(0, 6))
+        self.btn_pv_new = self._btn(btn_row, "New Blank", self._on_new_provider)
+        self.btn_pv_new.pack(side="left", padx=(0, 6))
+        self.btn_pv_test = self._btn(btn_row, "Test Connection (may bill credits)", self._on_test_provider, bg="#14532D", fg=SUCCESS, bold=True)
+        self.btn_pv_test.pack(side="left", padx=(0, 6))
+        self.btn_pv_ollama = self._btn(btn_row, "Scan Local Ollama", self._on_scan_ollama)
+        self.btn_pv_ollama.pack(side="left", padx=(0, 6))
+        self._btn(btn_row, "Delete Key", self._on_delete_provider_key).pack(side="right")
+        self._btn(btn_row, "Delete Profile", self._on_delete_provider_profile, bg="#7F1D1D", fg="#FEE2E2").pack(side="right", padx=(0, 6))
+
+        tk.Label(t_prov, text="Connection Test Result (sanitized — secrets redacted):", bg=BG_PRIMARY, fg=FG_MUTED, font=(FONT_UI, 8, "bold"), anchor="w").pack(fill="x")
+        self.pv_test_out = self._textbox(t_prov, height=5, mono=True, readonly=True)
+        self.pv_test_out.pack(fill="both", expand=True)
+
+        # ---- Tab 2: Role Routing & Budgets ----
+        t_route = tk.Frame(self.settings_tabs, bg=BG_PRIMARY, padx=10, pady=10)
+        self.settings_tabs.add(t_route, text="Role Routing & Budgets")
+        rcard = self._card(t_route, "Assign Provider/Model Per Role (FIXTURE stays explicit when offline)")
+        self._role_primary_vars: dict[str, tk.StringVar] = {}
+        self._role_fallback_vars: dict[str, tk.StringVar] = {}
+        self._role_combos: dict[str, tuple[ttk.Combobox, ttk.Combobox]] = {}
+        rg = tk.Frame(rcard, bg=BG_SURFACE)
+        rg.pack(fill="x")
+        tk.Label(rg, text="ROLE", bg=BG_SURFACE, fg=ACCENT, font=(FONT_UI, 8, "bold")).grid(row=0, column=0, sticky="w", padx=(0, 12))
+        tk.Label(rg, text="PRIMARY PROVIDER", bg=BG_SURFACE, fg=ACCENT, font=(FONT_UI, 8, "bold")).grid(row=0, column=1, sticky="w", padx=(0, 12))
+        tk.Label(rg, text="FALLBACK PROVIDER", bg=BG_SURFACE, fg=ACCENT, font=(FONT_UI, 8, "bold")).grid(row=0, column=2, sticky="w")
+        for idx, role in enumerate(ROLES, start=1):
+            tk.Label(rg, text=role.upper(), bg=BG_SURFACE, fg=FG_PRIMARY, font=(FONT_UI, 9, "bold")).grid(row=idx, column=0, sticky="w", pady=3, padx=(0, 12))
+            pv = tk.StringVar()
+            fv = tk.StringVar()
+            pcb = ttk.Combobox(rg, textvariable=pv, state="readonly", width=36)
+            fcb = ttk.Combobox(rg, textvariable=fv, state="readonly", width=36)
+            pcb.grid(row=idx, column=1, sticky="w", padx=(0, 12), pady=2)
+            fcb.grid(row=idx, column=2, sticky="w", pady=2)
+            self._role_primary_vars[role] = pv
+            self._role_fallback_vars[role] = fv
+            self._role_combos[role] = (pcb, fcb)
+        self._btn(rcard, "Save Role Routing", self._on_save_role_routing, bg="#0369A1", fg=FG_PRIMARY, bold=True).pack(anchor="w", pady=(8, 0))
+
+        rcols = ("role", "primary", "calls", "live", "fixture", "errors", "tokens", "cost_usd", "last_mode", "lat_ms")
+        self.route_tree = ttk.Treeview(t_route, columns=rcols, show="headings", height=8)
+        for c, w in [("role", 85), ("primary", 205), ("calls", 50), ("live", 45), ("fixture", 55), ("errors", 55), ("tokens", 60), ("cost_usd", 75), ("last_mode", 80), ("lat_ms", 65)]:
+            self.route_tree.heading(c, text=c.upper())
+            self.route_tree.column(c, width=w, anchor="w")
+        self.route_tree.pack(fill="both", expand=True)
+
+        # ---- Tab 3: General, Reserves & Help ----
+        t_gen = tk.Frame(self.settings_tabs, bg=BG_PRIMARY, padx=10, pady=10)
+        self.settings_tabs.add(t_gen, text="General, Reserves & Help")
+        card = self._card(t_gen, "Owner Reserves & Accessibility")
         grid = tk.Frame(card, bg=BG_SURFACE)
         grid.pack(fill="x")
         self.ram_res_var = tk.StringVar(value=str(self.service.settings.owner_ram_reserve_mib))
@@ -819,26 +1008,26 @@ class OperynWorkbenchApp:
         tk.Entry(grid, textvariable=self.disk_res_var, bg="#0B1120", fg=FG_PRIMARY, relief="flat", width=12).grid(row=0, column=3, sticky="w", padx=(8, 24))
         tk.Label(grid, text="Font Scale (0.75–2.0):", bg=BG_SURFACE, fg=FG_MUTED).grid(row=1, column=0, sticky="w", pady=3)
         tk.Entry(grid, textvariable=self.font_scale_var, bg="#0B1120", fg=FG_PRIMARY, relief="flat", width=12).grid(row=1, column=1, sticky="w", padx=(8, 24))
-        tk.Checkbutton(grid, text="Offline Local Mode", variable=self.offline_var, bg=BG_SURFACE, fg=FG_PRIMARY, selectcolor=BG_PRIMARY, activebackground=BG_SURFACE, activeforeground=FG_PRIMARY, command=self._on_toggle_offline).grid(row=1, column=2, columnspan=2, sticky="w")
+        tk.Checkbutton(grid, text="Offline Local Mode (blocks non-loopback API calls)", variable=self.offline_var, bg=BG_SURFACE, fg=FG_PRIMARY, selectcolor=BG_PRIMARY, activebackground=BG_SURFACE, activeforeground=FG_PRIMARY, command=self._on_toggle_offline).grid(row=1, column=2, columnspan=2, sticky="w")
         self._btn(card, "Save Settings", self._on_save_settings, bg="#0369A1", fg=FG_PRIMARY).pack(anchor="w", pady=(8, 0))
 
-        card2 = self._card(p, "Adapter & Provider Status (No Secrets Displayed)")
+        card2 = self._card(t_gen, "Adapter, Vault & Security Status (No Secrets Displayed)")
         self.adapters_text = self._textbox(card2, height=9, mono=True, readonly=True)
         self.adapters_text.pack(fill="x")
 
-        card3 = self._card(p, "Keyboard Shortcuts & Honest Limitations")
+        card3 = self._card(t_gen, "Keyboard Shortcuts & Honest Limitations")
         help_body = (
             "Shortcuts:\n"
             "  Ctrl+1 .. Ctrl+9     Switch workbench panels\n"
             "  Ctrl+Enter           Send prompt in Chat & Tasks\n"
             "  Ctrl+Shift+Escape    EMERGENCY STOP (halts all prompt/worker/command execution)\n\n"
-            "Honest Limitations:\n"
-            "  • Hosted LLM APIs, DPAPI secret vault, live browser/email automation, and remote mesh compute\n"
-            "    are NOT activated. They remain clearly labeled FIXTURE, DISCONNECTED, or SIMULATION ONLY.\n"
-            "  • Windows 11 Home lacks built-in Hyper-V / Windows Sandbox; WSL2/Docker are not installed.\n"
-            "  • Phases P140–P156 remain strictly LOCKED pending independent human reviews (batches B1–B7)."
+            "Honest Boundaries:\n"
+            f"  • API keys are stored ONLY in {self.service.secret_vault.backend_name} (never SQLite/settings/Git).\n"
+            "  • Live calls only fire when enabled, online, and explicitly configured; FIXTURE stays clearly labeled.\n"
+            "  • Kernel VM isolation requires a hypervisor (WSL2/Docker/VirtualBox/QEMU) + free RAM/disk headroom.\n"
+            "  • Phases P140–P156 remain strictly LOCKED pending genuine human reviews (batches B1–B7)."
         )
-        t = self._textbox(card3, height=9, mono=True, readonly=True)
+        t = self._textbox(card3, height=7, mono=True, readonly=True)
         self._set_text(t, help_body)
         t.pack(fill="x")
 
@@ -869,6 +1058,9 @@ class OperynWorkbenchApp:
         if self.service.emergency_stopped:
             self.badge_var.set("EMERGENCY HALTED")
             self.badge_lbl.configure(bg="#7F1D1D", fg="#FEE2E2")
+        elif active_m["status"] in {"LIVE", "LIVE_LOCAL"}:
+            self.badge_var.set(f"{active_m['status']} PROVIDER")
+            self.badge_lbl.configure(bg="#14532D", fg=SUCCESS)
         elif active_m["status"] == "FIXTURE":
             mode = "OFFLINE" if self.service.offline_mode else "LOCAL"
             self.badge_var.set(f"FIXTURE · {mode}")
@@ -901,6 +1093,8 @@ class OperynWorkbenchApp:
             self._refresh_orchestrator()
         elif key == "workers":
             self._refresh_workers()
+        elif key == "vms":
+            self._refresh_vms()
         elif key == "finalizer":
             self._refresh_finalizer()
         elif key == "cce":
@@ -1150,18 +1344,356 @@ class OperynWorkbenchApp:
                     values=(batch_name, e["phase"], e["state"], "YES" if e.get("hard_release_gate") else "no", e.get("title", "")),
                 )
 
+    def _refresh_vms(self) -> None:
+        caps = self.service._cached_vm_caps
+        if caps:
+            if caps["kernel_vm_supported"] and caps["kernel_vm_capacity_now"] > 0:
+                self.vm_banner.configure(
+                    text=f"KERNEL VM READY — Backend: {caps['selected_vm_backend']} | Capacity: {caps['kernel_vm_capacity_now']} VM(s)",
+                    bg="#14532D", fg=SUCCESS,
+                )
+            else:
+                self.vm_banner.configure(
+                    text=(
+                        f"KERNEL VM UNAVAILABLE — Capacity: 0 | Backend: {caps['selected_vm_backend']} | "
+                        f"Disk Free: {caps['disk_free_gb']} GB (<{caps['owner_disk_reserve_gb']} GB reserve) | "
+                        f"RAM Free: {caps['avail_ram_mib']:.0f} MiB. Use labeled Process Sandbox (NOT VM) for local scoped tests."
+                    ),
+                    bg="#7F1D1D", fg="#FEE2E2",
+                )
+            lines = [
+                f"OS Edition        : {caps['win_edition']}",
+                f"HypervisorPresent : {caps['hypervisor_present']}  |  WSL2: {caps['wsl_detail']}",
+                f"Backends Found    : {', '.join(caps['available_backends']) or 'NONE'}",
+                f"Kernel VM Cap Now : {caps['kernel_vm_capacity_now']}",
+                f"GPU Policy        : {caps['gpu_policy']}",
+                "",
+                "Blockers:",
+            ]
+            for b in caps["blockers"]:
+                lines.append(f"  • {b}")
+            lines.append("\nOwner-Approval Options (Operyn makes ZERO host changes):")
+            for opt in caps["owner_action_options"]:
+                lines.append(f"  • {opt}")
+            self._set_text(self.vm_caps_text, "\n".join(lines))
+        else:
+            self.vm_banner.configure(text="Click 'Probe Capabilities' to measure real Baymax VM/hypervisor headroom.", bg="#422006", fg=WARNING)
+            self._set_text(self.vm_caps_text, "Not probed yet in this session.")
+
+        self.vm_tree.delete(*self.vm_tree.get_children())
+        for inst in self.service.list_vm_instances():
+            self.vm_tree.insert("", "end", iid=inst["vm_id"], values=(
+                inst["vm_id"], inst["name"], inst["mode"],
+                "YES" if inst["kernel_vm_isolated"] else "NO",
+                inst["state"], inst["network_mode"], inst["controller"], inst["gpu_mode"],
+            ))
+        self._refresh_vm_console()
+
+    def _refresh_vm_console(self) -> None:
+        sel = self.vm_tree.selection()
+        if not sel:
+            self._set_text(self.vm_console_text, "(Select a workspace/VM above to view console logs and snapshots.)")
+            return
+        inst = self.service.vm_manager.instances.get(sel[0])
+        if not inst:
+            self._set_text(self.vm_console_text, "(Workspace destroyed or missing.)")
+            return
+        lines = list(inst.logs)
+        if inst.snapshots:
+            lines.append("\nSnapshots:")
+            for s in inst.snapshots:
+                lines.append(f"  • {s['snap_id']} [{s['label']}] files={s['file_count']} sha256={s['digest'][:12]}")
+        self._set_text(self.vm_console_text, "\n".join(lines))
+        self.vm_console_text.see("end")
+
+    def _on_vm_probe(self) -> None:
+        self.service.probe_vm_runtime(refresh=True)
+        self._refresh_vms()
+        self._set_status("Baymax VM capability probe completed (read-only)")
+
+    def _on_vm_create(self, require_kernel_vm: bool) -> None:
+        try:
+            inst = self.service.vm_create(
+                name="Kernel VM" if require_kernel_vm else "Local Sandbox",
+                require_kernel_vm=require_kernel_vm,
+            )
+            self._refresh_vms()
+            self.vm_tree.selection_set(inst["vm_id"])
+            self._refresh_vm_console()
+            self._set_status(f"Created {inst['vm_id']} ({inst['mode']}, kernel_vm_isolated={inst['kernel_vm_isolated']})", WARNING)
+        except Exception as exc:
+            self._refresh_vms()
+            self._set_status(f"Blocked: {exc}", DANGER)
+
+    def _on_vm_action(self, action: str) -> None:
+        sel = self.vm_tree.selection()
+        if not sel:
+            self._set_status("Select a workspace/VM first.", WARNING)
+            return
+        try:
+            res = self.service.vm_action(sel[0], action)
+            self._refresh_vms()
+            if action != "destroy" and sel[0] in self.vm_tree.get_children():
+                self.vm_tree.selection_set(sel[0])
+                self._refresh_vm_console()
+            self._set_status(f"Workspace {sel[0]} → {action} ({res.get('state')})", SUCCESS)
+        except Exception as exc:
+            self._set_status(f"VM action error: {exc}", DANGER)
+
+    def _on_vm_exec(self) -> None:
+        sel = self.vm_tree.selection()
+        if not sel:
+            self._set_status("Select a RUNNING workspace/VM first.", WARNING)
+            return
+        raw = self.vm_cmd_entry.get().strip()
+        try:
+            argv = shlex.split(raw)
+            if argv and argv[0] in {"python", "python3"}:
+                argv[0] = sys.executable
+            res = self.service.vm_exec(sel[0], argv, by_agent=True)
+            self._refresh_vm_console()
+            self._set_status(f"Workspace exec rc={res['exit_code']}", SUCCESS if res["exit_code"] == 0 else WARNING)
+        except Exception as exc:
+            self._set_status(f"Workspace exec blocked/error: {exc}", DANGER)
+
+    def _on_vm_snapshot(self) -> None:
+        sel = self.vm_tree.selection()
+        if not sel:
+            self._set_status("Select a workspace/VM first.", WARNING)
+            return
+        meta = self.service.vm_snapshot(sel[0], label="ui_manual")
+        self._refresh_vm_console()
+        self._set_status(f"Snapshot {meta['snap_id']} saved (sha256={meta['digest'][:10]})", SUCCESS)
+
+    def _on_vm_restore(self) -> None:
+        sel = self.vm_tree.selection()
+        if not sel:
+            return
+        inst = self.service.vm_manager.instances.get(sel[0])
+        if not inst or not inst.snapshots:
+            self._set_status("No snapshots available to restore.", WARNING)
+            return
+        snap_id = inst.snapshots[-1]["snap_id"]
+        self.service.vm_restore(sel[0], snap_id)
+        self._refresh_vm_console()
+        self._set_status(f"Restored snapshot {snap_id}", SUCCESS)
+
+    def _on_vm_toggle_net(self) -> None:
+        sel = self.vm_tree.selection()
+        if not sel:
+            return
+        inst = self.service.vm_manager.instances.get(sel[0])
+        if not inst:
+            return
+        new_mode = "ALLOWLIST" if inst.network_mode == "OFFLINE" else "OFFLINE"
+        self.service.vm_set_network(sel[0], new_mode, allowlist=["pypi.org"] if new_mode == "ALLOWLIST" else [])
+        self._refresh_vms()
+        self.vm_tree.selection_set(sel[0])
+        self._set_status(f"Network policy set to {new_mode}", WARNING)
+
+    # ---- settings / providers / routing handlers ----
     def _refresh_settings(self) -> None:
         self.ram_res_var.set(str(self.service.settings.owner_ram_reserve_mib))
         self.disk_res_var.set(str(self.service.settings.owner_disk_reserve_gb))
         self.font_scale_var.set(str(self.service.settings.font_scale))
         self.offline_var.set(self.service.offline_mode)
+
+        # Providers table
+        self.prov_tree.delete(*self.prov_tree.get_children())
+        profs = self.service.list_provider_profiles()
+        for pr in profs:
+            self.prov_tree.insert("", "end", iid=pr["profile_id"], values=(
+                pr["profile_id"], pr["name"], pr["provider_type"], pr["model_id"],
+                "STORED" if pr["has_key"] else ("NONE" if pr["is_local"] else "MISSING"),
+                "YES" if pr["enabled"] else "NO",
+                f"${pr['spending_cap_usd']:.2f}",
+            ))
+
+        # Role routing dropdowns & usage table
+        self._route_label_to_id: dict[str, str] = {"Local Deterministic (FIXTURE)": FIXTURE_ID}
+        id_to_label = {FIXTURE_ID: "Local Deterministic (FIXTURE)"}
+        for pr in profs:
+            lbl = f"{pr['name']} ({pr['model_id']})"
+            self._route_label_to_id[lbl] = pr["profile_id"]
+            id_to_label[pr["profile_id"]] = lbl
+        primary_opts = list(self._route_label_to_id.keys())
+        fallback_opts = ["(None)", *primary_opts]
+        for role in ROLES:
+            pcb, fcb = self._role_combos[role]
+            pcb["values"] = primary_opts
+            fcb["values"] = fallback_opts
+            a = self.service.router.assignments[role]
+            self._role_primary_vars[role].set(id_to_label.get(a.primary_id, "Local Deterministic (FIXTURE)"))
+            fb = a.fallback_ids[0] if a.fallback_ids else ""
+            self._role_fallback_vars[role].set(id_to_label.get(fb, "(None)") if fb else "(None)")
+
+        self.route_tree.delete(*self.route_tree.get_children())
+        for row in self.service.get_role_routing_summary():
+            self.route_tree.insert("", "end", values=(
+                row["role"], row["primary_label"], row["calls"], row["live_calls"],
+                row["fixture_calls"], row["errors"], row["tokens"], f"${row['est_cost_usd']:.5f}",
+                row["last_mode"], f"{row['last_latency_ms']:.1f}",
+            ))
+
         lines = ["Adapter States:"]
         for a in self.service.get_adapter_statuses():
-            lines.append(f"  • {a['name']:<26} [{a['state']}] — {a['detail']}")
+            lines.append(f"  • {a['name']:<28} [{a['state']}] — {a['detail']}")
         lines.append("\nVault References (zero secrets exposed):")
         for v in self.service.get_vault_refs():
             lines.append(f"  • {v['ref']}  →  {v['status']}")
         self._set_text(self.adapters_text, "\n".join(lines))
+
+    def _on_pv_type_changed(self, _e: Any = None) -> None:
+        ptype = self.pv_type.get()
+        tpl = PROVIDER_TEMPLATES.get(ptype, {})
+        if self._editing_profile_id is None:
+            self.pv_name.set(f"{tpl.get('display_name', ptype)}")
+        self.pv_endpoint.set(tpl.get("default_endpoint", "https://"))
+        self.pv_auth.set(tpl.get("auth_mode", "bearer"))
+        models = tpl.get("models", [])
+        self.pv_model_cb["values"] = models
+        if models:
+            self.pv_model.set(models[0])
+
+    def _on_prov_selected(self, _e: Any = None) -> None:
+        sel = self.prov_tree.selection()
+        if not sel:
+            return
+        prof = self.service.router.profiles.get(sel[0])
+        if not prof:
+            return
+        self._editing_profile_id = prof.profile_id
+        self.pv_type.set(prof.provider_type)
+        self.pv_name.set(prof.name)
+        self.pv_endpoint.set(prof.endpoint)
+        self.pv_model.set(prof.model_id)
+        self.pv_auth.set(prof.auth_mode)
+        self.pv_key.set("")  # NEVER populate masked field with stored secret!
+        self.pv_timeout.set(str(prof.timeout_s))
+        self.pv_rpm.set(str(prof.rate_limit_rpm))
+        self.pv_cap.set(f"{prof.spending_cap_usd:.2f}")
+        self.pv_enabled.set(prof.enabled)
+        self.pv_private.set(prof.allow_private_context)
+        self.pv_model_cb["values"] = PROVIDER_TEMPLATES.get(prof.provider_type, {}).get("models", [])
+
+    def _on_new_provider(self) -> None:
+        self._editing_profile_id = None
+        self.pv_key.set("")
+        self._on_pv_type_changed()
+
+    def _on_save_provider(self) -> None:
+        try:
+            saved = self.service.save_provider_profile(
+                profile_id=self._editing_profile_id,
+                name=self.pv_name.get(),
+                provider_type=self.pv_type.get(),
+                endpoint=self.pv_endpoint.get(),
+                model_id=self.pv_model.get(),
+                auth_mode=self.pv_auth.get(),
+                api_key_plaintext=self.pv_key.get() or None,
+                enabled=self.pv_enabled.get(),
+                timeout_s=int(self.pv_timeout.get()),
+                rate_limit_rpm=int(self.pv_rpm.get()),
+                spending_cap_usd=float(self.pv_cap.get()),
+                allow_private_context=self.pv_private.get(),
+            )
+            self._editing_profile_id = saved["profile_id"]
+            self.pv_key.set("")  # clear plaintext from UI immediately!
+            self._refresh_settings()
+            self._refresh_header()
+            self._set_status(f"Saved {saved['name']} (vault={saved['vault_backend']}, key_stored={saved['has_key']})", SUCCESS)
+        except Exception as exc:
+            self._set_status(f"Provider save error: {exc}", DANGER)
+
+    def _on_delete_provider_key(self) -> None:
+        if not self._editing_profile_id:
+            self._set_status("Select a saved provider profile first.", WARNING)
+            return
+        ok = self.service.delete_provider_key(self._editing_profile_id)
+        self._refresh_settings()
+        self._set_status("Stored API key deleted from OS vault." if ok else "No key was stored.", WARNING)
+
+    def _on_delete_provider_profile(self) -> None:
+        if not self._editing_profile_id:
+            self._set_status("Select a saved provider profile first.", WARNING)
+            return
+        pid = self._editing_profile_id
+        self.service.delete_provider_profile(pid)
+        self._editing_profile_id = None
+        self._refresh_settings()
+        self._refresh_header()
+        self._set_status(f"Deleted provider profile {pid}", WARNING)
+
+    def _on_scan_ollama(self) -> None:
+        models = self.service.discover_ollama_models(self.pv_endpoint.get() if "127.0.0.1" in self.pv_endpoint.get() or "localhost" in self.pv_endpoint.get() else "http://127.0.0.1:11434")
+        if models:
+            self.pv_type.set("ollama")
+            self.pv_endpoint.set("http://127.0.0.1:11434/v1")
+            self.pv_auth.set("none")
+            self.pv_model_cb["values"] = models
+            self.pv_model.set(models[0])
+            self._set_text(self.pv_test_out, f"Found {len(models)} local Ollama model(s): {', '.join(models)}")
+            self._set_status(f"Ollama reachable: {len(models)} model(s)", SUCCESS)
+        else:
+            self._set_text(self.pv_test_out, "Ollama not reachable on http://127.0.0.1:11434 (offline / not installed).")
+            self._set_status("Ollama loopback not reachable", WARNING)
+
+    def _on_test_provider(self) -> None:
+        sel = self.prov_tree.selection()
+        pid = sel[0] if sel else self._editing_profile_id
+        if not pid or pid not in self.service.router.profiles:
+            self._set_status("Save and select a provider profile before testing.", WARNING)
+            return
+        prof = self.service.router.profiles[pid]
+        confirmed = True
+        if not prof.is_local():
+            if not self.root.winfo_viewable():
+                confirmed = False
+            else:
+                confirmed = messagebox.askyesno(
+                    "Confirm Authorized API Test",
+                    f"Send one minimal real request ('Reply with exactly: OK', max 16 tokens) to:\n\n"
+                    f"Provider: {prof.name} ({prof.provider_type})\n"
+                    f"Endpoint: {prof.endpoint}\n"
+                    f"Model: {prof.model_id}\n\n"
+                    "This call MAY consume provider credits. Continue?",
+                    parent=self.root,
+                )
+        if not confirmed:
+            self._set_status("Test Connection cancelled (no request sent).", WARNING)
+            return
+        try:
+            res = self.service.test_provider_profile(pid, confirmed_may_bill=confirmed)
+            if res.ok:
+                out = (
+                    f"STATUS: OK (LIVE — simulated=False)\n"
+                    f"HTTP: {res.http_status} | Latency: {res.latency_ms} ms\n"
+                    f"Tokens: in={res.prompt_tokens}, out={res.completion_tokens}, est=${res.est_cost_usd:.6f}\n"
+                    f"Response: {res.text}"
+                )
+                self._set_status(f"LIVE connection OK ({res.latency_ms} ms)", SUCCESS)
+            else:
+                out = (
+                    f"STATUS: FAILED ({res.error_kind})\n"
+                    f"HTTP: {res.http_status} | Latency: {res.latency_ms} ms\n"
+                    f"Detail: {res.error_detail}"
+                )
+                self._set_status(f"Connection test failed: {res.error_kind}", DANGER)
+            self._set_text(self.pv_test_out, out)
+        except Exception as exc:
+            self._set_text(self.pv_test_out, f"ERROR: {exc}")
+            self._set_status(f"Test error: {exc}", DANGER)
+
+    def _on_save_role_routing(self) -> None:
+        for role in ROLES:
+            p_lbl = self._role_primary_vars[role].get()
+            f_lbl = self._role_fallback_vars[role].get()
+            p_id = self._route_label_to_id.get(p_lbl, FIXTURE_ID)
+            f_id = self._route_label_to_id.get(f_lbl, "") if f_lbl != "(None)" else ""
+            self.service.set_role_assignment(role, p_id, [f_id] if f_id else [])
+        self._refresh_settings()
+        self._refresh_header()
+        self._set_status("Role routing saved to SQLite WAL.", SUCCESS)
 
     # ------------------------------------------------------------------ actions
     def _on_project_selected(self, _event: Any = None) -> None:

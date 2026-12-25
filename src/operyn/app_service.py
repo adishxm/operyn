@@ -53,10 +53,21 @@ from operyn.gpu.vram import fits_vram
 from operyn.identity.audit import AuditLog
 from operyn.identity.permissions import PermissionCenter, PolicyDeniedError
 from operyn.identity.vault_fixture import FixtureVault
+from operyn.identity.win_vault import SecretVault, create_default_secret_vault, redact_secrets
 from operyn.mesh.network import MeshNetworkSim, choose_route
 from operyn.models.adapter import ModelRequest, SimulatedAdapter
 from operyn.models.meter import TokenMeter
+from operyn.models.providers import (
+    PROVIDER_TEMPLATES,
+    ROLES,
+    LiveModelResult,
+    ProviderProfile,
+    fetch_ollama_models,
+    test_provider_connection,
+    validate_endpoint,
+)
 from operyn.models.quota import QuotaTracker
+from operyn.models.router import FIXTURE_ID, MultiRoleModelRouter, RoleAssignment
 from operyn.orchestrator.board import ProgressBoard
 from operyn.orchestrator.ownership import OwnershipConflictError, OwnershipRegistry
 from operyn.orchestrator.planner import topological_waves
@@ -67,9 +78,10 @@ from operyn.orchestrator.scheduler import schedule_parallel_wave
 from operyn.orchestrator.worker_plan import build_worker_plan
 from operyn.runtime.capacity import compute_max_workspaces
 from operyn.runtime.inventory import get_live_inventory
+from operyn.runtime.vm_backend import VirtualComputerManager, probe_vm_capabilities
 from operyn.team.manager import TeamManager
 
-APP_VERSION = "0.1.0-local-alpha"
+APP_VERSION = "0.2.0-local-alpha"
 OWNER_ACTOR = "owner:local"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -149,7 +161,12 @@ def _slugify(text: str) -> str:
 class OperynService:
     """Durable local-first service facade backing OperynWorkbenchApp."""
 
-    def __init__(self, data_dir: Path | str | None = None, brain_root: Path | str | None = None):
+    def __init__(
+        self,
+        data_dir: Path | str | None = None,
+        brain_root: Path | str | None = None,
+        secret_vault: SecretVault | None = None,
+    ):
         self.data_dir = Path(data_dir) if data_dir is not None else default_data_dir()
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.artifacts_dir = self.data_dir / "artifacts"
@@ -198,6 +215,10 @@ class OperynService:
         self.vault = FixtureVault()
         self.vault.store("nemotron_api_key", "NOT_CONFIGURED_FIXTURE_ONLY", scope="hosted")
         self.vault.store("gemini_api_key", "NOT_CONFIGURED_FIXTURE_ONLY", scope="hosted")
+        self.secret_vault: SecretVault = secret_vault if secret_vault is not None else create_default_secret_vault(self.data_dir)
+        self.router = MultiRoleModelRouter(self.secret_vault)
+        self.vm_manager = VirtualComputerManager(self.data_dir / "virtual_workspaces")
+        self._cached_vm_caps: dict[str, Any] | None = None
         self.idempotency = IdempotentLeaseManager()
         self.team = TeamManager()
         self.mesh = MeshNetworkSim()
@@ -319,6 +340,27 @@ class OperynService:
                     id INTEGER PRIMARY KEY CHECK (id = 1),
                     payload_json TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS provider_profiles (
+                    profile_id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    provider_type TEXT NOT NULL,
+                    endpoint TEXT NOT NULL,
+                    model_id TEXT NOT NULL,
+                    auth_mode TEXT NOT NULL,
+                    credential_ref TEXT NOT NULL,
+                    enabled INTEGER NOT NULL,
+                    timeout_s INTEGER NOT NULL,
+                    rate_limit_rpm INTEGER NOT NULL,
+                    max_tokens_per_call INTEGER NOT NULL,
+                    spending_cap_usd REAL NOT NULL,
+                    allow_private_context INTEGER NOT NULL,
+                    cost_per_1k_est REAL NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS role_routing (
+                    role TEXT PRIMARY KEY,
+                    primary_id TEXT NOT NULL,
+                    fallback_ids_json TEXT NOT NULL
+                );
                 """
             )
 
@@ -396,6 +438,46 @@ class OperynService:
         self._last_diff = self._kv_get("last_diff", "")
         self._last_test_result = self._kv_get("last_test_result", None)
 
+        # Hydrate non-secret provider profiles & role routing
+        self._hydrate_providers_and_routing()
+
+    def _hydrate_providers_and_routing(self) -> None:
+        self.router.profiles.clear()
+        rows = self.conn.execute(
+            """SELECT profile_id, name, provider_type, endpoint, model_id, auth_mode,
+               credential_ref, enabled, timeout_s, rate_limit_rpm, max_tokens_per_call,
+               spending_cap_usd, allow_private_context, cost_per_1k_est FROM provider_profiles"""
+        ).fetchall()
+        for r in rows:
+            prof = ProviderProfile(
+                profile_id=r[0], name=r[1], provider_type=r[2], endpoint=r[3],
+                model_id=r[4], auth_mode=r[5], credential_ref=r[6], enabled=bool(r[7]),
+                timeout_s=int(r[8]), rate_limit_rpm=int(r[9]), max_tokens_per_call=int(r[10]),
+                spending_cap_usd=float(r[11]), allow_private_context=bool(r[12]),
+                cost_per_1k_est=float(r[13]),
+            )
+            self.router.profiles[prof.profile_id] = prof
+
+        for role, primary_id, fb_json in self.conn.execute(
+            "SELECT role, primary_id, fallback_ids_json FROM role_routing"
+        ).fetchall():
+            if role in ROLES:
+                self.router.assignments[role] = RoleAssignment(
+                    role=role, primary_id=primary_id, fallback_ids=json.loads(fb_json)
+                )
+
+    def _known_secrets(self) -> list[str]:
+        secs: list[str] = []
+        for p in self.router.profiles.values():
+            if p.credential_ref:
+                try:
+                    val = self.secret_vault.retrieve(p.credential_ref)
+                    if val:
+                        secs.append(val)
+                except Exception:
+                    pass
+        return secs
+
     def _init_cluster_sim(self) -> None:
         self.cluster = DistributedScheduler()
         nodes = [
@@ -417,7 +499,8 @@ class OperynService:
         self._kv_set("token_meter", asdict(self.meter))
 
     def _record_audit(self, actor: str, action: str, detail: str = "") -> dict[str, Any]:
-        ev = self.audit.append(actor, action, detail)
+        safe_detail = redact_secrets(detail, self._known_secrets())
+        ev = self.audit.append(actor, action, safe_detail)
         with self.conn:
             self.conn.execute(
                 "INSERT INTO audit_events(seq, actor, action, detail, ts, prev_hash, event_hash) VALUES (?,?,?,?,?,?,?)",
@@ -426,14 +509,15 @@ class OperynService:
         return ev
 
     def _log_build(self, project_id: str, stream: str, content: str, task_id: str | None = None) -> dict[str, Any]:
-        digest = hashlib.sha256(content.encode("utf-8", errors="replace")).hexdigest()
+        safe_content = redact_secrets(content, self._known_secrets())
+        digest = hashlib.sha256(safe_content.encode("utf-8", errors="replace")).hexdigest()
         ts = _now_iso()
         with self.conn:
             self.conn.execute(
                 "INSERT INTO build_logs(project_id, task_id, stream, content, sha256, created_at) VALUES (?,?,?,?,?,?)",
-                (project_id, task_id, stream, content, digest, ts),
+                (project_id, task_id, stream, safe_content, digest, ts),
             )
-        return {"project_id": project_id, "task_id": task_id, "stream": stream, "content": content, "sha256": digest, "created_at": ts}
+        return {"project_id": project_id, "task_id": task_id, "stream": stream, "content": safe_content, "sha256": digest, "created_at": ts}
 
     def _register_artifact(self, project_id: str, name: str, rel_path: str, content: bytes) -> dict[str, Any]:
         out_path = self.artifacts_dir / project_id / rel_path
@@ -614,19 +698,33 @@ class OperynService:
 
     # ------------------------------------------------------------------ models & chat
     def get_model_catalog(self) -> list[dict[str, Any]]:
-        return [dict(m) for m in MODEL_CATALOG]
+        items = [dict(m) for m in MODEL_CATALOG]
+        for prof in self.router.profiles.values():
+            has_key = bool(prof.credential_ref and self.secret_vault.has_secret(prof.credential_ref))
+            status = "LIVE_LOCAL" if (prof.enabled and prof.is_local()) else ("LIVE" if (prof.enabled and has_key) else "DISABLED" if not prof.enabled else "MISSING_KEY")
+            items.append({
+                "id": prof.profile_id,
+                "label": f"{prof.name} · {prof.model_id} [{status}]",
+                "status": status,
+                "available": prof.enabled and (prof.is_local() or has_key),
+                "cost_per_1k": prof.cost_per_1k_est,
+                "detail": f"{prof.provider_type} endpoint={prof.endpoint}",
+            })
+        return items
 
     def set_model(self, model_id: str) -> dict[str, Any]:
-        for m in MODEL_CATALOG:
+        for m in self.get_model_catalog():
             if m["id"] == model_id:
                 self.active_model_id = model_id
                 self._kv_set("active_model_id", model_id)
+                if model_id == FIXTURE_ID or model_id in self.router.profiles:
+                    self.set_role_assignment("chat", model_id, self.router.assignments["chat"].fallback_ids)
                 self._record_audit(OWNER_ACTOR, "model_select", f"model={model_id} status={m['status']}")
                 return dict(m)
         raise ValueError(f"Unknown model_id: {model_id}")
 
     def get_active_model(self) -> dict[str, Any]:
-        for m in MODEL_CATALOG:
+        for m in self.get_model_catalog():
             if m["id"] == self.active_model_id:
                 return dict(m)
         return dict(MODEL_CATALOG[0])
@@ -642,7 +740,146 @@ class OperynService:
             return []
         return self.store.get_messages(pid)
 
-    def send_prompt(self, text: str) -> dict[str, Any]:
+    # ---- real provider profile CRUD & OS vault ----
+    def list_provider_profiles(self) -> list[dict[str, Any]]:
+        out = []
+        for p in self.router.profiles.values():
+            d = p.to_safe_dict()
+            d["has_key"] = bool(p.credential_ref and self.secret_vault.has_secret(p.credential_ref))
+            d["is_local"] = p.is_local()
+            d["spend_usd"] = self.router.profile_spend_usd.get(p.profile_id, 0.0)
+            out.append(d)
+        return out
+
+    def save_provider_profile(
+        self,
+        *,
+        profile_id: str | None,
+        name: str,
+        provider_type: str,
+        endpoint: str,
+        model_id: str,
+        auth_mode: str = "bearer",
+        api_key_plaintext: str | None = None,
+        enabled: bool = True,
+        timeout_s: int = 20,
+        rate_limit_rpm: int = 30,
+        max_tokens_per_call: int = 1024,
+        spending_cap_usd: float = 1.0,
+        allow_private_context: bool = False,
+    ) -> dict[str, Any]:
+        pid = (profile_id or "").strip() or f"prov-{provider_type}-{uuid.uuid4().hex[:6]}"
+        existing = self.router.profiles.get(pid)
+        cred_ref = existing.credential_ref if existing else ""
+        if api_key_plaintext and api_key_plaintext.strip():
+            # Store ONLY inside OS-backed Windows Credential Manager / DPAPI vault!
+            cred_ref = self.secret_vault.store(pid, api_key_plaintext.strip())
+        tpl = PROVIDER_TEMPLATES.get(provider_type, {})
+        prof = ProviderProfile(
+            profile_id=pid,
+            name=name.strip(),
+            provider_type=provider_type,
+            endpoint=validate_endpoint(endpoint),
+            model_id=model_id.strip(),
+            auth_mode=auth_mode,
+            credential_ref=cred_ref,
+            enabled=bool(enabled),
+            timeout_s=int(timeout_s),
+            rate_limit_rpm=int(rate_limit_rpm),
+            max_tokens_per_call=int(max_tokens_per_call),
+            spending_cap_usd=float(spending_cap_usd),
+            allow_private_context=bool(allow_private_context),
+            cost_per_1k_est=float(tpl.get("cost_per_1k_est", 0.001)),
+        )
+        prof.validate()
+        with self.conn:
+            self.conn.execute(
+                """INSERT OR REPLACE INTO provider_profiles(
+                    profile_id, name, provider_type, endpoint, model_id, auth_mode,
+                    credential_ref, enabled, timeout_s, rate_limit_rpm, max_tokens_per_call,
+                    spending_cap_usd, allow_private_context, cost_per_1k_est
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (
+                    prof.profile_id, prof.name, prof.provider_type, prof.endpoint,
+                    prof.model_id, prof.auth_mode, prof.credential_ref, int(prof.enabled),
+                    prof.timeout_s, prof.rate_limit_rpm, prof.max_tokens_per_call,
+                    prof.spending_cap_usd, int(prof.allow_private_context), prof.cost_per_1k_est,
+                ),
+            )
+        self.router.profiles[pid] = prof
+        self._record_audit(OWNER_ACTOR, "provider_saved", f"profile={pid} type={provider_type} vault={self.secret_vault.backend_name} has_key={bool(cred_ref)}")
+        res = prof.to_safe_dict()
+        res["has_key"] = bool(cred_ref and self.secret_vault.has_secret(cred_ref))
+        res["vault_backend"] = self.secret_vault.backend_name
+        return res
+
+    def delete_provider_key(self, profile_id: str) -> bool:
+        prof = self.router.profiles.get(profile_id)
+        if not prof or not prof.credential_ref:
+            return False
+        deleted = self.secret_vault.delete(prof.credential_ref)
+        prof.credential_ref = ""
+        with self.conn:
+            self.conn.execute("UPDATE provider_profiles SET credential_ref='' WHERE profile_id=?", (profile_id,))
+        self._record_audit(OWNER_ACTOR, "provider_key_deleted", f"profile={profile_id}")
+        return deleted
+
+    def delete_provider_profile(self, profile_id: str) -> bool:
+        prof = self.router.profiles.pop(profile_id, None)
+        if not prof:
+            return False
+        if prof.credential_ref:
+            self.secret_vault.delete(prof.credential_ref)
+        with self.conn:
+            self.conn.execute("DELETE FROM provider_profiles WHERE profile_id=?", (profile_id,))
+        # Reset any role assignments pointing at deleted profile back to FIXTURE
+        for role, assign in self.router.assignments.items():
+            changed = False
+            if assign.primary_id == profile_id:
+                assign.primary_id = FIXTURE_ID
+                changed = True
+            if profile_id in assign.fallback_ids:
+                assign.fallback_ids = [f for f in assign.fallback_ids if f != profile_id]
+                changed = True
+            if changed:
+                self.set_role_assignment(role, assign.primary_id, assign.fallback_ids)
+        if self.active_model_id == profile_id:
+            self.active_model_id = FIXTURE_ID
+            self._kv_set("active_model_id", FIXTURE_ID)
+        self._record_audit(OWNER_ACTOR, "provider_deleted", f"profile={profile_id}")
+        return True
+
+    def test_provider_profile(self, profile_id: str, *, confirmed_may_bill: bool = False) -> LiveModelResult:
+        prof = self.router.profiles.get(profile_id)
+        if not prof:
+            raise KeyError(f"Unknown profile_id: {profile_id}")
+        res = test_provider_connection(prof, self.secret_vault, confirmed_may_bill=confirmed_may_bill)
+        self._record_audit(
+            OWNER_ACTOR,
+            "provider_test_connection",
+            f"profile={profile_id} ok={res.ok} status={res.http_status} err={res.error_kind or 'none'} lat={res.latency_ms}ms",
+        )
+        return res
+
+    def set_role_assignment(self, role: str, primary_id: str, fallback_ids: list[str] | None = None) -> None:
+        if role not in ROLES:
+            raise ValueError(f"Unknown role: {role!r}")
+        fbs = [f for f in (fallback_ids or []) if f and f != primary_id]
+        self.router.assignments[role] = RoleAssignment(role=role, primary_id=primary_id, fallback_ids=fbs)
+        with self.conn:
+            self.conn.execute(
+                "INSERT OR REPLACE INTO role_routing(role, primary_id, fallback_ids_json) VALUES (?,?,?)",
+                (role, primary_id, json.dumps(fbs)),
+            )
+        self._record_audit(OWNER_ACTOR, "role_routing_updated", f"role={role} primary={primary_id} fallbacks={len(fbs)}")
+
+    def get_role_routing_summary(self) -> list[dict[str, Any]]:
+        return self.router.role_summary()
+
+    def discover_ollama_models(self, endpoint: str = "http://127.0.0.1:11434") -> list[str]:
+        return fetch_ollama_models(endpoint)
+
+    def send_prompt(self, text: str, *, contains_private_context: bool = False) -> dict[str, Any]:
         if self.emergency_stopped:
             raise PolicyDeniedError("Emergency stop active: all prompt and task actions halted.")
         if not text or not text.strip():
@@ -651,41 +888,67 @@ class OperynService:
         if not proj:
             raise RuntimeError("No active project. Create or open a disposable project first.")
 
-        cleaned = text.strip()
+        cleaned = redact_secrets(text.strip(), self._known_secrets())
         model = self.get_active_model()
 
         # Use P015 WorkbenchSession for ordered streaming chunk assembly
         self.session.submit_prompt(cleaned)
         self.store.append_message(proj["project_id"], "user", cleaned, provenance="user_input")
 
-        if model["status"] != "FIXTURE":
+        # Legacy disconnected catalog stubs stay honestly disconnected
+        if model["status"] == "DISCONNECTED":
             reply = (
-                f"[{model['status']}] {model['label']} is not connected in this local build. "
-                "Switch to 'Local Deterministic (FIXTURE)' to run offline planning & tests. "
-                "No external API call was made."
+                f"[DISCONNECTED] {model['label']} is not connected in this local build. "
+                "Configure a real provider profile in Settings → Model Providers, or switch to "
+                "'Local Deterministic (FIXTURE)' for offline testing. No external API call was made."
             )
             self.session.append_chunk(1, reply)
             self.session.finish_stream()
             self.store.append_message(proj["project_id"], "assistant", reply, provenance="disconnected_notice")
             self._record_audit(OWNER_ACTOR, "prompt_blocked_disconnected", f"model={model['id']}")
-            return {"role": "assistant", "content": reply, "status": model["status"], "simulated": True}
+            return {"role": "assistant", "content": reply, "status": "DISCONNECTED", "simulated": True}
 
-        adapter = SimulatedAdapter(provider="fixture", model="local-deterministic", available=True, cost_per_1k=0.0)
-        resp = adapter.invoke(ModelRequest(prompt=cleaned, max_tokens=256))
-        self.meter.record(resp.prompt_tokens, resp.completion_tokens, 0.0)
+        # Route through real MultiRoleModelRouter (respects FIXTURE vs LIVE, budgets, privacy, failover!)
+        routed = self.router.route(
+            "chat",
+            cleaned,
+            contains_private_context=contains_private_context,
+            offline_mode=self.offline_mode,
+            cancelled_fn=lambda: self.emergency_stopped,
+        )
+        if not routed.ok:
+            reply = f"[{routed.mode}] {routed.error_kind}: {routed.error_detail}"
+            self.session.append_chunk(1, reply)
+            self.session.finish_stream()
+            self.store.append_message(proj["project_id"], "assistant", reply, provenance="provider_error")
+            self._record_audit(OWNER_ACTOR, "prompt_route_failed", f"kind={routed.error_kind}")
+            return {"role": "assistant", "content": reply, "status": routed.mode, "simulated": False, "error_kind": routed.error_kind}
+
+        self.meter.record(routed.prompt_tokens, routed.completion_tokens, 0.0)
+        self.meter.est_cost_usd = round(self.meter.est_cost_usd + routed.est_cost_usd, 6)
         self._persist_meter()
 
-        reply = (
-            f"[FIXTURE — OFFLINE] Received: \"{cleaned}\"\n"
-            f"Tokens (est): prompt={resp.prompt_tokens}, completion={resp.completion_tokens}, cost=$0.000000\n"
-            "Next: Open the Planner tab (or click 'Create Plan') to decompose this into scoped tasks with acceptance criteria and exclusive file ownership."
-        )
+        if routed.mode == "LIVE":
+            reply = (
+                f"[LIVE · {routed.provider_label} · {routed.model_id} · {routed.latency_ms}ms]\n"
+                f"{routed.text}\n"
+                f"(tokens: in={routed.prompt_tokens}, out={routed.completion_tokens}, est=${routed.est_cost_usd:.6f})"
+            )
+            prov = f"live:{routed.model_id}"
+        else:
+            reply = (
+                f"[FIXTURE — OFFLINE] Received: \"{cleaned}\"\n"
+                f"Tokens (est): prompt={routed.prompt_tokens}, completion={routed.completion_tokens}, cost=$0.000000\n"
+                "Next: Open the Planner tab (or click 'Create Plan') to decompose this into scoped tasks with acceptance criteria and exclusive file ownership."
+            )
+            prov = "fixture_model"
+
         self.session.append_chunk(1, reply)
         self.session.finish_stream()
-        self.store.append_message(proj["project_id"], "assistant", reply, provenance="fixture_model")
-        self._record_audit(OWNER_ACTOR, "prompt_submitted", f"project={proj['project_id']} len={len(cleaned)} model=FIXTURE")
-        self._save_checkpoint(proj["project_id"], "prompt_received", {"prompt_preview": cleaned[:80]})
-        return {"role": "assistant", "content": reply, "status": "FIXTURE", "simulated": True}
+        self.store.append_message(proj["project_id"], "assistant", reply, provenance=prov)
+        self._record_audit(OWNER_ACTOR, "prompt_submitted", f"project={proj['project_id']} mode={routed.mode} model={routed.model_id}")
+        self._save_checkpoint(proj["project_id"], "prompt_received", {"prompt_preview": cleaned[:80], "mode": routed.mode})
+        return {"role": "assistant", "content": reply, "status": routed.mode, "simulated": routed.simulated}
 
     def cancel_active_stream(self) -> str:
         try:
@@ -1602,14 +1865,94 @@ class OperynService:
         self._record_audit(OWNER_ACTOR, "settings_saved", f"ram_reserve={self.settings.owner_ram_reserve_mib}")
         return self.settings
 
+    # ------------------------------------------------------------------ virtual computer runtime (P073-P087 honest backend)
+    def probe_vm_runtime(self, refresh: bool = True) -> dict[str, Any]:
+        if refresh or self._cached_vm_caps is None:
+            self._cached_vm_caps = probe_vm_capabilities(
+                owner_ram_reserve_mib=int(self.settings.owner_ram_reserve_mib),
+                owner_disk_reserve_gb=int(self.settings.owner_disk_reserve_gb),
+            )
+        return self._cached_vm_caps
+
+    def list_vm_instances(self) -> list[dict[str, Any]]:
+        return [inst.to_dict() for inst in self.vm_manager.instances.values()]
+
+    def vm_create(self, name: str, *, require_kernel_vm: bool = False, cpu_limit: int = 2, ram_limit_mib: int = 512, disk_limit_mib: int = 256, network_mode: str = "OFFLINE") -> dict[str, Any]:
+        caps = self.probe_vm_runtime(refresh=True)
+        inst = self.vm_manager.create(
+            name, require_kernel_vm=require_kernel_vm, caps=caps,
+            cpu_limit=cpu_limit, ram_limit_mib=ram_limit_mib,
+            disk_limit_mib=disk_limit_mib, network_mode=network_mode,
+        )
+        self._record_audit(OWNER_ACTOR, "vm_created", f"id={inst.vm_id} mode={inst.mode} kernel_vm={inst.kernel_vm_isolated}")
+        return inst.to_dict()
+
+    def vm_action(self, vm_id: str, action: str) -> dict[str, Any]:
+        if action == "start":
+            inst = self.vm_manager.start(vm_id)
+        elif action == "pause":
+            inst = self.vm_manager.pause(vm_id)
+        elif action == "resume":
+            inst = self.vm_manager.resume(vm_id)
+        elif action == "stop":
+            inst = self.vm_manager.stop(vm_id)
+        elif action == "takeover":
+            inst = self.vm_manager.manual_takeover(vm_id)
+        elif action == "return_control":
+            inst = self.vm_manager.return_control(vm_id, owner_confirmed=True)
+        elif action == "destroy":
+            self.vm_manager.destroy(vm_id)
+            self._record_audit(OWNER_ACTOR, "vm_destroyed", f"id={vm_id}")
+            return {"vm_id": vm_id, "state": "DESTROYED"}
+        else:
+            raise ValueError(f"Unknown VM action: {action!r}")
+        self._record_audit(OWNER_ACTOR, f"vm_{action}", f"id={vm_id} state={inst.state}")
+        return inst.to_dict()
+
+    def vm_exec(self, vm_id: str, argv: list[str], *, by_agent: bool = True) -> dict[str, Any]:
+        if self.emergency_stopped:
+            raise PolicyDeniedError("Emergency stop active.")
+        res = self.vm_manager.exec_cmd(vm_id, argv, by_agent=by_agent)
+        self._record_audit(OWNER_ACTOR, "vm_exec", f"id={vm_id} cmd={argv[0]} rc={res['exit_code']}")
+        return res
+
+    def vm_snapshot(self, vm_id: str, label: str = "manual") -> dict[str, Any]:
+        meta = self.vm_manager.snapshot(vm_id, label=label)
+        self._record_audit(OWNER_ACTOR, "vm_snapshot", f"id={vm_id} snap={meta['snap_id']}")
+        return meta
+
+    def vm_restore(self, vm_id: str, snap_id: str) -> None:
+        self.vm_manager.restore(vm_id, snap_id)
+        self._record_audit(OWNER_ACTOR, "vm_restore", f"id={vm_id} snap={snap_id}")
+
+    def vm_set_network(self, vm_id: str, mode: str, allowlist: list[str] | None = None) -> dict[str, Any]:
+        inst = self.vm_manager.set_network_mode(vm_id, mode, allowlist)
+        self._record_audit(OWNER_ACTOR, "vm_network", f"id={vm_id} mode={mode}")
+        return inst.to_dict()
+
     def get_adapter_statuses(self) -> list[dict[str, str]]:
-        return [dict(a) for a in ADAPTER_STATUSES]
+        live_count = sum(1 for p in self.router.profiles.values() if p.enabled)
+        return [
+            {"name": "Secret Vault", "state": self.secret_vault.backend_name, "detail": "OS-backed storage; opaque refs only in SQLite/settings"},
+            {"name": "Model (Local Fixture)", "state": "FIXTURE", "detail": "Deterministic offline planning & response"},
+            {"name": "Model (Configured Profiles)", "state": f"{live_count} PROFILE(S)" if live_count else "NONE CONFIGURED", "detail": "OpenAI / Anthropic / Gemini / NVIDIA / Ollama / Custom"},
+            {"name": "Browser Automation", "state": "SIMULATION ONLY", "detail": "No live browser control enabled"},
+            {"name": "Email / External Comms", "state": "SIMULATION ONLY", "detail": "No live email or SMTP/OAuth enabled"},
+            {"name": "Remote Device Mesh", "state": "SIMULATION ONLY", "detail": "Local MeshNetworkSim; no remote compute"},
+            {"name": "Kernel Sandbox VM", "state": "UNAVAILABLE (0 capacity)", "detail": "No hypervisor installed on Baymax; PROCESS_SANDBOX_NOT_VM only"},
+        ]
 
     def get_vault_refs(self) -> list[dict[str, str]]:
-        return [
-            {"ref": "vault://hosted/nemotron_api_key", "status": "NOT_CONFIGURED (fixture only; secret never displayed)"},
-            {"ref": "vault://hosted/gemini_api_key", "status": "NOT_CONFIGURED (fixture only; secret never displayed)"},
+        refs = [
+            {
+                "ref": p.credential_ref or "(no key stored)",
+                "status": f"{p.name} ({p.provider_type}) — secret stored in {self.secret_vault.backend_name} (never displayed)",
+            }
+            for p in self.router.profiles.values()
         ]
+        if not refs:
+            refs.append({"ref": "vault://(none)", "status": f"No provider keys stored yet. Vault ready: {self.secret_vault.backend_name}"})
+        return refs
 
     def close(self) -> None:
         self._record_audit(OWNER_ACTOR, "session_close", "clean shutdown")
