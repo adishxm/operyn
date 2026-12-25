@@ -1,0 +1,18 @@
+{
+  "id": "p127-cluster",
+  "argv": [
+    "python",
+    "tests/phases/P127/test_p127.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P127-A1",
+    "P127-A2",
+    "P127-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "8ef82f67c1eaefca22bf4f9094233c8a74d79fab0590407e6e65e7d7c8c5f24c",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
