@@ -1,0 +1,18 @@
+{
+  "id": "p122-mesh",
+  "argv": [
+    "python",
+    "tests/phases/P122/test_p122.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P122-A1",
+    "P122-A2",
+    "P122-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "44349d7bb16051e2ebed3b658474160a443c2ab880e7ef8583b62d59a9217942",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
