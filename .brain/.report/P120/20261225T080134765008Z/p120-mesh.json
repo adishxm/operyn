@@ -1,0 +1,18 @@
+{
+  "id": "p120-mesh",
+  "argv": [
+    "python",
+    "tests/phases/P120/test_p120.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P120-A1",
+    "P120-A2",
+    "P120-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "68a834e17d6b2d50e35fddc14d5e37cd874f5f6964f69fd439c9f8f2a699e1a2",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
