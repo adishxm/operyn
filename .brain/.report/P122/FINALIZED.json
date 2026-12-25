@@ -1,0 +1,10 @@
+{
+  "phase": "P122",
+  "attempt": "20261225T080227418593Z",
+  "commit": "c82afd76e266cee27136a5ecd36fab39346aa627",
+  "result_sha256": "856b6f2ea1ecda53dd729b4f8e0dcf26e4a3c8b7c27094ce43e103320146266b",
+  "report_sha256": "c7000d9b23455605584d59a52106d9fdaf1532ecf59a92340e1f6879bf8fc822",
+  "finalized_at": "20261225T080242533003Z",
+  "push": "NOT_RECORDED",
+  "note": "Commit this receipt separately; authorized push may be recorded separately."
+}
