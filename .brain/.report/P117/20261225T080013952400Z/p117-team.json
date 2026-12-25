@@ -1,0 +1,18 @@
+{
+  "id": "p117-team",
+  "argv": [
+    "python",
+    "tests/phases/P117/test_p117.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P117-A1",
+    "P117-A2",
+    "P117-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "2c8cf6269c8dad1c73d4b6af6093a9a6ed0871983bea441dc23362866046936f",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
