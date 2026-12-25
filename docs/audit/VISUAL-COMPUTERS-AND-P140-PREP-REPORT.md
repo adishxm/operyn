@@ -12,9 +12,14 @@ Replaced the old metadata-only/flag-only stubs with an authentic, interactive, i
 - **Typed Backend Registry ([src/operyn/runtime/backends.py](../../src/operyn/runtime/backends.py)):**
   - Honestly classifies all 5 tiers: `BROWSER_WORKSPACE` (`READY` on Baymax via Edge/Chrome + CDP), `KERNEL_VM` (`qemu_vm` & `virtualbox_vm` — `HOST_BLOCKED`), `ISOLATED_GUI_SANDBOX` (`wsl2_gui_sandbox` — `HOST_BLOCKED`), and `PROCESS_SANDBOX_NOT_VM` (`READY`, CLI only).
   - Never silently falls back from `require_kernel_vm=True` to a process sandbox (`vm_backend.py` raises `KERNEL_VM_UNAVAILABLE` even if a binary exists without an approved signed guest image).
-- **Real Isolated Visual Guest ([src/operyn/runtime/browser_guest.py](../../src/operyn/runtime/browser_guest.py)):**
-  - Dedicated throwaway Chromium `--user-data-dir` (zero host cookies, zero host screen capture, zero home mounts), strictly loopback CDP port (`127.0.0.1:0`).
-  - Real `Page.captureScreenshot` JPEG/PNG frames, real mouse/click/wheel/keyboard/text/resize injection, and pre-navigation egress policy enforcement (`OFFLINE` blocks external hosts).
+- **Real Hardened Isolated Visual Guest ([src/operyn/runtime/browser_guest.py](../../src/operyn/runtime/browser_guest.py)):**
+  - Dedicated throwaway Chromium `--user-data-dir` (zero host cookies, zero host screen capture, zero home mounts), loopback-only CDP port (`127.0.0.1:0`).
+  - Browser-boundary hardening flags: `--host-resolver-rules` (`MAP * ~NOTFOUND` in `OFFLINE`; explicit non-wildcard `EXCLUDE` in `ALLOWLIST`), `--disable-quic`, `--no-proxy-server`, `--disable-background-networking`, `--force-webrtc-ip-handling-policy=disable_non_proxied_udp`, `--disable-features=NetworkPrediction,DnsOverHttps,AudioServiceOutOfProcess,TranslateUI`, `--block-new-web-contents`, `--deny-permission-prompts`.
+  - Real CDP `Fetch.enable` interception across main page, iframes, redirects, subresources, `ws://`/`wss://`, and auto-attached Workers / ServiceWorkers / SharedWorkers via `Target.setAutoAttach`.
+  - Single-source-of-truth `evaluate_guest_url_policy()` blocks `file://`, `filesystem:`, `chrome://`, `edge://`, `devtools://`, `ftp://`, cloud metadata (`169.254.169.254`), and unauthorized local/host loopback services (**loopback/private allowlist entries require exact `host:port` match** so one test fixture port never exposes Operyn's `web_bridge`).
+  - `Page.setDownloadBehavior(behavior="deny")` blocks downloads to host disk; `psutil` enforces process-tree RAM, profile disk, runtime caps, and `VirtualComputerManager.max_browser_sessions`.
+  - Bounded sanitized `network_events` log (origin/scheme/decision only; never query secrets).
+  - Clean event-loop shutdown (`self._loop.close()`) with zero `ResourceWarning`.
 - **Bounded Frame Broker ([src/operyn/runtime/streaming.py](../../src/operyn/runtime/streaming.py)):**
   - Preserves P079 metadata compatibility while adding SHA-256-digested encoded frames, ring-buffer back-pressure (`dropped` counter), measured FPS/latency, and clear-on-disconnect/stop (`204 NO_LIVE_STREAM`).
 - **Race-Safe Exclusive Control Lease ([src/operyn/runtime/takeover.py](../../src/operyn/runtime/takeover.py)):**
@@ -26,18 +31,23 @@ Replaced the old metadata-only/flag-only stubs with an authentic, interactive, i
 
 ## 2. Verification Evidence (Real Runs, Zero Fake Frames)
 
-- **Visual Computer E2E ([test_visual_computers.py](../../tests/integration/test_visual_computers.py)):** **`3/3 OK` (`17.820s`)**
+- **Adversarial Isolation & Lease Race Suite ([test_browser_isolation_adversarial.py](../../tests/integration/test_browser_isolation_adversarial.py)):** **`4/4 OK` (`13.836s`, zero warnings)**
+  - `OFFLINE` blocked `fetch()`, `<img src>`, `<script src>`, `new WebSocket()`, dedicated `new Worker()`, DNS (`*.invalid`), `file://` host canary, and Operyn's own `web_bridge` (`/api/health`) — **0 hits reached the unauthorized server**.
+  - `ALLOWLIST` permitted exact `127.0.0.1:<allowed_port>` while blocking `302` redirect to disallowed port (**0 hits**), direct disallowed port, and `download` attribute (`0` files saved to disk).
+  - Enforced `BROWSER_SESSION_LIMIT_REACHED` cap, real `psutil` RSS measurement, `RAM_LIMIT_EXCEEDED` clean termination, and concurrent `AGENT`/`HUMAN` takeover race checks (`0` violations).
+- **Visual Computer E2E ([test_visual_computers.py](../../tests/integration/test_visual_computers.py)):** **`3/3 OK` (`18.500s`)**
   - Receipt: [visual_computer_acceptance.json](evidence/visual_computer_acceptance.json)
   - Two distinct isolated Chromium guests rendered distinct SHA-256 JPEG images (`vc_live_guest_alpha.jpg`, `vc_live_guest_beta.jpg`).
   - Verified `OPERYN_VISUAL_OK_7421` typed input, button click (`1`), wheel scroll (`120`), resize (`1024×640 → 1280×720`), pixel digest change, zero cross-session leakage, agent blocked during human control, clipboard opt-in enforced, offline egress blocked, stale human lease rejected, agent resumed after owner confirmation, and `204 NO_LIVE_STREAM` after stop.
-- **UI v4 Live Viewer Screenshot:** [vc_ui_v4_viewer.png](evidence/vc_ui_v4_viewer.png) (`118,331` bytes) — visually inspected showing live `1024×640` guest (`OPERYN_LIVE_VIEWER_INSIDE_UI_V4`) inside approved Operyn Elite UI v4.
-- **Provisional P140–P156 Prep Harness ([test_p140_p156_prep.py](../../tests/provisional/test_p140_p156_prep.py)):** **`6/6 OK` (`3.768s`)**
-  - Generated real SBOM & source hash manifest: [provisional_p144_sbom.json](evidence/provisional_p144_sbom.json) (`155` installed packages, `120` source files, tree SHA-256 `278538e7...`).
-  - Verified legacy schema migration (`plans` missing newer engine columns migrated safely), backup/restore digest, credential redaction, cross-workspace isolation, emergency stop, and official release gate still strictly `BLOCKED`.
-- **Upgraded Phase & Integration Regressions:**
-  - `P075`–`P082` + `P131`: **ALL OK** (upgraded `P079` and `P080` to also assert real encoded ring-buffer frames & exclusive lease invariants).
-  - `test_web_bridge_ui.py`: **`2/2 OK` (`10.145s`)**
-  - `test_providers_vault_vm.py`: **`5/5 OK` (`12.605s`)**
+- **UI v4 Live Viewer Screenshot:** [vc_ui_v4_viewer.png](evidence/vc_ui_v4_viewer.png) (`118,331` bytes) — visually inspected showing live `1024×640` guest (`OPERYN_LIVE_VIEWER_INSIDE_UI_V4`, `HUMAN CONTROLLING`, `35.8 ms`, `seq #2`, `Release blocked · 17 locked`) inside approved Operyn Elite UI v4.
+- **Provisional P140–P156 Prep Harness ([test_p140_p156_prep.py](../../tests/provisional/test_p140_p156_prep.py)):** **`6/6 OK` (`2.394s`)**
+  - Generated real SBOM & source hash manifest: [provisional_p144_sbom.json](evidence/provisional_p144_sbom.json) (`155` installed packages, `120` source files).
+  - Verified legacy schema migration, backup/restore digest, credential redaction, cross-workspace isolation, emergency stop, and official release gate still strictly `BLOCKED`.
+- **Full Regressions (`OVERALL_FAIL=0`):**
+  - `test_real_autonomous_engine.py`: **`5/5 OK` (`18.033s`)**
+  - `test_web_bridge_ui.py`: **`2/2 OK` (`9.897s`)**
+  - `test_providers_vault_vm.py`: **`5/5 OK` (`9.600s`)**
+  - `P075`–`P082` (upgraded `P079` and `P080`) + `P131`: **ALL OK**
 
 ## 3. Complete 156-Phase Honest Matrix & Remaining Blockers
 

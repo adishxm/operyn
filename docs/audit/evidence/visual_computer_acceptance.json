@@ -2,9 +2,9 @@
   "test": "real_isolated_visual_browser_workspace_cdp",
   "classification": "BROWSER_WORKSPACE (NOT kernel VM)",
   "is_host_screen": false,
-  "guest_alpha_before_sha256": "39f49a6b4ce44f3098206beed20cd90eb95565182cc3f3fbc1509ca8601f7747",
-  "guest_alpha_after_sha256": "1ee83431f387aae6321d3ae221a66d9d1fa4b111380731677a4319560307634d",
-  "guest_beta_sha256": "7620db4d1b21404560a96ef387e894bc4b0f564b84bfcd78badaed79ef83272b",
+  "guest_alpha_before_sha256": "98d897550825ea7d5eac70c53357f131fb54a68f4be168aa6756ec9414427416",
+  "guest_alpha_after_sha256": "e0d70a1f47a5a278272bae9c14a2fe90b6bd5f6ea5688981f097c069d275cde1",
+  "guest_beta_sha256": "ddedae714bd4c83439cfc10fbdd5c23feaa5a4c076b455603ecfe84509d11468",
   "pixels_changed": true,
   "distinct_guests_verified": true,
   "marker_received_in_alpha": true,
@@ -16,6 +16,6 @@
   "stale_human_lease_rejected": true,
   "agent_resumed_after_return_control": true,
   "offline_egress_blocked": true,
-  "alpha_jpg_sha256": "1ee83431f387aae6321d3ae221a66d9d1fa4b111380731677a4319560307634d",
-  "beta_jpg_sha256": "7620db4d1b21404560a96ef387e894bc4b0f564b84bfcd78badaed79ef83272b"
+  "alpha_jpg_sha256": "e0d70a1f47a5a278272bae9c14a2fe90b6bd5f6ea5688981f097c069d275cde1",
+  "beta_jpg_sha256": "ddedae714bd4c83439cfc10fbdd5c23feaa5a4c076b455603ecfe84509d11468"
 }

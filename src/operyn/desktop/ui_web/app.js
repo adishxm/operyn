@@ -496,9 +496,15 @@ function viewComputers() {
     bodyHtml = `<div class="panel"><h3>Runtime Backend Registry (honest isolation classification)</h3><div class="table">${backends.map(b => `<div class="table-row"><span><strong>${esc(b.display_name)}</strong><br><small>${esc(b.tier)} · kernel_vm=${b.kernel_vm_isolated?'YES':'NO'} · gui=${b.supports_gui?'YES':'NO'} · min ${b.min_guest_ram_mib} MiB / ${b.min_guest_disk_gb} GB</small><br><small>${esc(b.isolation_note)}</small>${b.blockers?.length ? `<br><small style="color:#f59e0b">Blocker: ${esc(b.blockers.join(' | '))}</small>` : ''}</span><small>cap: ${b.capacity_now}</small>${statusBadge(b.status, b.ready?'pass':'warn')}</div>`).join('') || '<div class="caption">Click Probe host to inspect backends.</div>'}</div></div>`
       + (caps?.owner_action_options?.length ? `<div class="panel"><h3>Host setup checklist for kernel VM (no privileged changes made automatically)</h3>${caps.owner_action_options.map(o => `<p>• ${esc(o)}</p>`).join('')}</div>` : '');
   } else if (VC_TAB === 'console') {
+    const ru = activeVm?.resource_usage || {};
+    const ne = activeVm?.network_events || [];
     bodyHtml = activeVm
-      ? `<div class="panel"><h3>Console &amp; Activity (${esc(activeVm.vm_id)} · ${esc(activeVm.mode)})</h3><pre class="vc-console">${esc((activeVm.logs || []).join('\n') || 'No console output yet.')}</pre>
-         <form id="vm-exec-form" style="display:flex;gap:8px;margin-top:8px"><input id="vm-cmd" value="python -c &quot;print('isolated sandbox ok')&quot;" style="flex:1"><button class="button primary" type="submit">Run</button></form></div>`
+      ? `<div class="panel"><h3>Console &amp; Activity (${esc(activeVm.vm_id)} · ${esc(activeVm.mode)})</h3>`
+        + (ru.rss_mib !== undefined ? `<p style="font-size:11px;color:#b8b5c0;margin:0 0 8px">RSS ${ru.rss_mib}/${ru.max_ram_mib} MiB (${ru.process_count} procs) · Profile disk ${ru.profile_disk_mib}/${ru.max_disk_mib} MiB · Blocked reqs: <strong>${ru.blocked_requests || 0}</strong> · Allowed reqs: ${ru.allowed_requests || 0}</p>` : '')
+        + `<pre class="vc-console">${esc((activeVm.logs || []).join('\n') || 'No console output yet.')}</pre>
+         <form id="vm-exec-form" style="display:flex;gap:8px;margin-top:8px"><input id="vm-cmd" value="python -c &quot;print('isolated sandbox ok')&quot;" style="flex:1"><button class="button primary" type="submit">Run</button></form>`
+        + (ne.length ? `<h3 style="margin-top:12px">Network Policy Events (sanitized)</h3><pre class="vc-console" style="max-height:140px">${esc(ne.slice(-15).map(e => `[${e.ts}] ${e.decision} ${e.resource_type} ${e.url} (${e.reason})`).join('\n'))}</pre>` : '')
+        + `</div>`
       : `<div class="panel"><div class="caption">Create or select a workspace to inspect console logs.</div></div>`;
   } else {
     const isHuman = activeVm?.controller === 'HUMAN';

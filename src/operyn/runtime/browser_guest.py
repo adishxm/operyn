@@ -1,15 +1,25 @@
 #!/usr/bin/env python3
-"""REAL Isolated Visual Browser Workspace powered by Chrome DevTools Protocol (CDP).
+"""Hardened Isolated Visual Browser Workspace powered by Chrome DevTools Protocol (CDP).
 
-Provides an authentic, interactive, visually streamed guest session on Baymax RIGHT NOW
-with zero privileged installs and ZERO host desktop capture:
-  - Dedicated throwaway Edge/Chrome `--user-data-dir` (never reads host cookies/history/tabs)
+Provides an authentic, interactive, visually streamed guest session on Windows/Baymax
+with real browser-boundary enforcement (zero privileged installs, zero host desktop capture):
+  - Dedicated throwaway Edge/Chrome `--user-data-dir` (zero host cookies/history/tabs)
   - Strictly loopback CDP debugging port (`127.0.0.1:0` -> ephemeral free port)
-  - Real viewport frame capture (`Page.captureScreenshot` -> JPEG/PNG bytes pushed into DesktopStreamBroker)
-  - Real mouse/wheel/drag/click/keyboard/modifier/text/resize injection ONLY into this isolated guest
-  - Built-in benign isolated guest desktop app (interactive Text Editor, File Notes, Calculator, URL bar)
-  - Egress policy enforced BEFORE navigation (`OFFLINE` allows only `data:`/`about:`/`127.0.0.1`)
-  - Clean teardown kills browser process & deletes temp profile directory
+  - Real Chromium network/DNS/FS hardening flags:
+      * `--host-resolver-rules` (`MAP * ~NOTFOUND` in OFFLINE; explicit non-wildcard EXCLUDE in ALLOWLIST)
+      * `--disable-quic`, `--no-proxy-server`, `--disable-background-networking`
+      * `--force-webrtc-ip-handling-policy=disable_non_proxied_udp`
+      * `--disable-features=NetworkPrediction,DnsOverHttps,AudioServiceOutOfProcess,TranslateUI`
+      * `--disable-extensions`, `--disable-sync`, `--block-new-web-contents`, `--deny-permission-prompts`
+  - Real CDP `Fetch.enable` interception across main page, iframes, redirects, subresources,
+    WebSockets, and auto-attached Workers / ServiceWorkers / SharedWorkers
+  - Blocks `file://`, `filesystem:`, `chrome://`, `edge://`, `devtools://`, `ftp://`,
+    cloud metadata (`169.254.169.254`), and unauthorized local/host loopback services
+    (loopback/private allowlist entries require explicit `host:port` so allowing one test port
+    NEVER exposes Operyn's own web_bridge or other local host services)
+  - `Page.setDownloadBehavior(behavior="deny")` blocks browser downloads to host disk
+  - Measured `psutil` process-tree RAM, temp profile disk usage & runtime limit enforcement
+  - Bounded sanitized `network_events` ring buffer (origin/scheme/decision only; never query secrets)
 
 Classification: BROWSER_WORKSPACE (NOT a kernel-isolated VM — always labeled honestly!).
 """
@@ -17,8 +27,8 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import ipaddress
 import json
-import os
 import shutil
 import socket
 import subprocess
@@ -27,20 +37,160 @@ import threading
 import time
 import urllib.parse
 import urllib.request
+from collections import deque
 from pathlib import Path
 from typing import Any
 
+import psutil
 import websockets
 
 from operyn.runtime.backends import find_chromium_binary
-from operyn.runtime.egress import check_egress
 from operyn.runtime.streaming import DesktopStreamBroker, StreamFrame
+
+_BLOCKED_METADATA_HOSTS = {
+    "169.254.169.254",
+    "metadata.google.internal",
+    "metadata.azure.com",
+    "metadata.aws.internal",
+}
+
+_BLOCKED_SCHEMES = {
+    "file",
+    "filesystem",
+    "chrome",
+    "chrome-extension",
+    "chrome-search",
+    "edge",
+    "devtools",
+    "ftp",
+    "view-source",
+    "blob",
+}
 
 
 def _pick_free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.bind(("127.0.0.1", 0))
         return int(s.getsockname()[1])
+
+
+def _is_loopback_or_private(host: str) -> bool:
+    low = (host or "").strip("[]").lower()
+    if low in {"localhost", "127.0.0.1", "::1", "0.0.0.0"}:
+        return True
+    try:
+        ip = ipaddress.ip_address(low)
+        return ip.is_loopback or ip.is_private or ip.is_link_local or ip.is_unspecified or ip.is_reserved
+    except ValueError:
+        return low.endswith(".local") or low.endswith(".internal")
+
+
+def _default_port_for_scheme(scheme: str) -> int:
+    return 443 if scheme in {"https", "wss"} else 80
+
+
+def _sanitize_url_for_log(url: str) -> str:
+    """Strip query strings, fragments, and userinfo before recording network audit events."""
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme in {"data", "about"}:
+        return f"{parsed.scheme}:..."
+    host = parsed.hostname or ""
+    if parsed.port:
+        return f"{parsed.scheme}://{host}:{parsed.port}{parsed.path[:48]}"
+    return f"{parsed.scheme}://{host}{parsed.path[:48]}"
+
+
+def _normalize_allowlist(allowlist: list[str] | None) -> list[str]:
+    out: list[str] = []
+    for raw in allowlist or []:
+        s = str(raw).strip().lower()
+        if not s:
+            continue
+        # Strip scheme if caller passed a URL
+        if "://" in s:
+            p = urllib.parse.urlparse(s)
+            host = (p.hostname or "").lower()
+            if not host:
+                continue
+            s = f"{host}:{p.port}" if p.port else host
+        else:
+            s = s.split("/", 1)[0]
+        if s and s not in out:
+            out.append(s)
+    return out
+
+
+def evaluate_guest_url_policy(
+    url: str,
+    network_mode: str = "OFFLINE",
+    allowlist: list[str] | None = None,
+    *,
+    is_top_level_navigation: bool = False,
+) -> tuple[bool, str]:
+    """Single source of truth for ALL guest network/DNS/FS/navigation decisions.
+
+    Returns (allowed: bool, reason: str).
+    """
+    clean = (url or "").strip()
+    if not clean:
+        return False, "EMPTY_URL"
+    if clean == "about:blank":
+        return True, "ABOUT_BLANK"
+    if clean.startswith("data:"):
+        # Never allow data: URLs to masquerade as file access; benign inline app HTML/assets allowed
+        return True, "DATA_URL"
+
+    parsed = urllib.parse.urlparse(clean)
+    scheme = (parsed.scheme or "").lower()
+
+    if scheme in _BLOCKED_SCHEMES:
+        return False, f"BLOCKED_SCHEME:{scheme}"
+    if scheme == "javascript" and is_top_level_navigation:
+        return False, "BLOCKED_JS_NAV"
+    if scheme not in {"http", "https", "ws", "wss"}:
+        return False, f"UNSUPPORTED_SCHEME:{scheme or 'none'}"
+
+    host = (parsed.hostname or "").strip("[]").lower()
+    if not host:
+        return False, "MISSING_HOST"
+    if parsed.username or parsed.password:
+        return False, "EMBEDDED_CREDENTIALS_BLOCKED"
+    if host in _BLOCKED_METADATA_HOSTS:
+        return False, f"BLOCKED_METADATA_HOST:{host}"
+
+    # OFFLINE mode blocks ALL network origins including localhost/127.0.0.1!
+    if network_mode != "ALLOWLIST":
+        return False, f"OFFLINE_MODE_BLOCKED:{host}"
+
+    port = parsed.port or _default_port_for_scheme(scheme)
+    host_port = f"{host}:{port}"
+    norm_allow = _normalize_allowlist(allowlist)
+
+    if _is_loopback_or_private(host):
+        # STRICT: loopback/private hosts REQUIRE an exact host:port match in allowlist!
+        # Prevents allowing one local fixture from opening Operyn's web_bridge or other local services.
+        if host_port in norm_allow:
+            return True, f"ALLOWLIST_LOCAL_EXACT:{host_port}"
+        return False, f"UNAUTHORIZED_LOCAL_SERVICE:{host_port}"
+
+    # Public hostnames: allow exact host:port or exact hostname (no wildcard subdomains)
+    if host_port in norm_allow or host in norm_allow:
+        return True, f"ALLOWLIST_MATCH:{host}"
+    return False, f"EGRESS_DENIED:{host_port}"
+
+
+def build_host_resolver_rules(network_mode: str, allowlist: list[str] | None = None) -> str:
+    """Build Chromium --host-resolver-rules blocking DNS resolution outside policy."""
+    if network_mode != "ALLOWLIST":
+        return "MAP * ~NOTFOUND"
+    hosts: list[str] = []
+    for item in _normalize_allowlist(allowlist):
+        h = item.split(":", 1)[0].strip("[]")
+        if h and h not in _BLOCKED_METADATA_HOSTS and h not in hosts:
+            hosts.append(h)
+    if not hosts:
+        return "MAP * ~NOTFOUND"
+    return "MAP * ~NOTFOUND, EXCLUDE " + ", EXCLUDE ".join(hosts)
 
 
 def _guest_desktop_html(workspace_id: str, label: str, accent_hex: str = "#a78bfa") -> str:
@@ -86,20 +236,20 @@ def _guest_desktop_html(workspace_id: str, label: str, accent_hex: str = "#a78bf
     <div class="card">
       <div class="card-h"><span>Guest Apps</span><span>isolated</span></div>
       <div class="sidebar-body">
-        <button class="btn active" id="btn-notes" onclick="openApp('notes')">📝 Notes Editor</button>
-        <button class="btn" id="btn-clicks" onclick="clickCounter()">🖱 Click Test (<span id="cnt">0</span>)</button>
-        <button class="btn" id="btn-clear" onclick="document.getElementById('editor').value=''">🧹 Clear Editor</button>
+        <button class="btn active" id="btn-notes" onclick="openApp('notes')">Notes Editor</button>
+        <button class="btn" id="btn-clicks" onclick="clickCounter()">Click Test (<span id="cnt">0</span>)</button>
+        <button class="btn" id="btn-clear" onclick="document.getElementById('editor').value=''">Clear Editor</button>
         <div class="kv"><small>Last pointer</small><span id="ptr">none</span></div>
         <div class="kv"><small>Scroll delta</small><span id="scr">0</span></div>
         <div class="kv"><small>Viewport</small><span id="vp">—</span></div>
-        <div class="kv"><small>Isolation</small><span>No host cookies<br>No host screen<br>No home mount</span></div>
+        <div class="kv"><small>Hardening</small><span>CDP Fetch gate<br>DNS MAP * ~NOTFOUND<br>No downloads/files</span></div>
       </div>
     </div>
     <div class="card">
       <div class="card-h"><span>Isolated Notepad — {safe_ws}</span><span id="chars">0 chars</span></div>
       <textarea id="editor" autofocus placeholder="Click here and type to verify real isolated guest input..."></textarea>
       <div class="status">
-        <span id="evt-log">Ready inside isolated browser guest.</span>
+        <span id="evt-log">Ready inside hardened isolated browser guest.</span>
         <span style="margin-left:auto" id="key-cnt">keys: 0</span>
       </div>
     </div>
@@ -154,6 +304,7 @@ def _guest_desktop_html(workspace_id: str, label: str, accent_hex: str = "#a78bf
     scroll: scr,
     width: window.innerWidth,
     height: window.innerHeight,
+    href: location.href,
     is_host_screen: false,
   }});
 </script>
@@ -162,7 +313,7 @@ def _guest_desktop_html(workspace_id: str, label: str, accent_hex: str = "#a78bf
 
 
 class BrowserGuestSession:
-    """One isolated headless Chromium guest driven via loopback CDP WebSocket."""
+    """One hardened isolated headless Chromium guest driven via loopback CDP WebSocket."""
 
     def __init__(
         self,
@@ -175,6 +326,9 @@ class BrowserGuestSession:
         accent_hex: str = "#a78bfa",
         network_mode: str = "OFFLINE",
         egress_allowlist: list[str] | None = None,
+        max_ram_mib: int = 1024,
+        max_disk_mib: int = 256,
+        max_runtime_s: int = 1800,
     ):
         self.workspace_id = workspace_id
         self.label = label
@@ -182,14 +336,25 @@ class BrowserGuestSession:
         self.width = int(width)
         self.height = int(height)
         self.accent_hex = accent_hex
-        self.network_mode = network_mode
-        self.egress_allowlist = list(egress_allowlist or [])
+        self.network_mode = network_mode if network_mode in {"OFFLINE", "ALLOWLIST"} else "OFFLINE"
+        self.egress_allowlist = _normalize_allowlist(egress_allowlist)
+        self.max_ram_mib = int(max_ram_mib)
+        self.max_disk_mib = int(max_disk_mib)
+        self.max_runtime_s = int(max_runtime_s)
+        self.started_monotonic: float = 0.0
+        self.terminated_reason: str | None = None
 
         self.profile_dir = Path(tempfile.mkdtemp(prefix=f"operyn_guest_{workspace_id}_"))
         self.debug_port = _pick_free_port()
         self.proc: subprocess.Popen[bytes] | None = None
         self.ws_url: str = ""
         self.closed = False
+
+        # Bounded sanitized network policy audit log (origin/scheme/decision ONLY)
+        self._net_lock = threading.Lock()
+        self._network_events: deque[dict[str, Any]] = deque(maxlen=200)
+        self.blocked_request_count = 0
+        self.allowed_request_count = 0
 
         # Dedicated background asyncio thread owning the CDP WebSocket cleanly
         self._loop = asyncio.new_event_loop()
@@ -208,11 +373,38 @@ class BrowserGuestSession:
         fut = asyncio.run_coroutine_threadsafe(coro, self._loop)
         return fut.result(timeout=timeout)
 
+    def _record_net_event(self, url: str, resource_type: str, allowed: bool, reason: str, is_redirect: bool = False) -> None:
+        with self._net_lock:
+            if allowed:
+                self.allowed_request_count += 1
+            else:
+                self.blocked_request_count += 1
+            self._network_events.append({
+                "url": _sanitize_url_for_log(url),
+                "resource_type": resource_type,
+                "decision": "ALLOW" if allowed else "BLOCK",
+                "reason": reason,
+                "is_redirect": is_redirect,
+                "ts": time.strftime("%H:%M:%SZ", time.gmtime()),
+            })
+
+    def get_network_events(self) -> list[dict[str, Any]]:
+        with self._net_lock:
+            return list(self._network_events)
+
+    def set_network_policy(self, mode: str, allowlist: list[str] | None = None) -> None:
+        if mode not in {"OFFLINE", "ALLOWLIST"}:
+            raise ValueError("network_mode must be OFFLINE or ALLOWLIST")
+        self.network_mode = mode
+        if allowlist is not None:
+            self.egress_allowlist = _normalize_allowlist(allowlist)
+
     def start(self) -> dict[str, Any]:
         binary = find_chromium_binary()
         if not binary:
             raise RuntimeError("No Edge or Chrome binary available for BROWSER_WORKSPACE.")
 
+        dns_rules = build_host_resolver_rules(self.network_mode, self.egress_allowlist)
         self._thread.start()
         args = [
             binary,
@@ -221,8 +413,19 @@ class BrowserGuestSession:
             "--no-first-run",
             "--no-default-browser-check",
             "--disable-extensions",
+            "--disable-default-apps",
+            "--disable-plugins-discovery",
             "--disable-sync",
             "--disable-background-networking",
+            "--no-proxy-server",
+            "--disable-quic",
+            "--disable-component-update",
+            "--disable-domain-reliability",
+            "--block-new-web-contents",
+            "--deny-permission-prompts",
+            "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+            "--disable-features=NetworkPrediction,DnsOverHttps,AudioServiceOutOfProcess,TranslateUI",
+            f"--host-resolver-rules={dns_rules}",
             "--disable-dev-shm-usage",
             f"--window-size={self.width},{self.height}",
             f"--user-data-dir={self.profile_dir}",
@@ -231,8 +434,8 @@ class BrowserGuestSession:
             "about:blank",
         ]
         self.proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.started_monotonic = time.monotonic()
 
-        # Wait up to 15s for loopback CDP endpoint
         deadline = time.monotonic() + 15.0
         target_ws = ""
         while time.monotonic() < deadline:
@@ -253,13 +456,37 @@ class BrowserGuestSession:
         self._coro(self._connect_and_seed(), timeout=20.0)
         self._started = True
         frame = self.capture_frame()
-        return {"ws_id": self.workspace_id, "width": self.width, "height": self.height, "first_frame_seq": frame.seq, "first_frame_sha256": frame.sha256}
+        return {
+            "ws_id": self.workspace_id,
+            "width": self.width,
+            "height": self.height,
+            "dns_rules": dns_rules,
+            "first_frame_seq": frame.seq,
+            "first_frame_sha256": frame.sha256,
+        }
 
     async def _connect_and_seed(self) -> None:
         self._ws = await websockets.connect(self.ws_url, max_size=16 * 1024 * 1024)
         self._reader_task = asyncio.create_task(self._read_events())
         await self._send_raw("Page.enable", {})
         await self._send_raw("Runtime.enable", {})
+        await self._send_raw("Network.enable", {})
+        # Block all browser downloads to host disk!
+        await self._send_raw("Page.setDownloadBehavior", {"behavior": "deny"})
+        # Intercept ALL requests, subresources, redirects, WebSockets & navigation at browser boundary
+        await self._send_raw("Fetch.enable", {
+            "patterns": [
+                {"urlPattern": "*", "requestStage": "Request"},
+                {"urlPattern": "ws://*", "requestStage": "Request"},
+                {"urlPattern": "wss://*", "requestStage": "Request"},
+            ]
+        })
+        # Auto-attach to iframes, Workers, SharedWorkers, ServiceWorkers so they CANNOT bypass Fetch gate!
+        await self._send_raw("Target.setAutoAttach", {
+            "autoAttach": True,
+            "waitForDebuggerOnStart": True,
+            "flatten": True,
+        })
         await self._send_raw("Emulation.setDeviceMetricsOverride", {
             "width": self.width,
             "height": self.height,
@@ -270,6 +497,64 @@ class BrowserGuestSession:
         data_url = "data:text/html;charset=utf-8," + urllib.parse.quote(html)
         await self._send_raw("Page.navigate", {"url": data_url})
         await asyncio.sleep(0.25)
+
+    async def _handle_cdp_event(self, msg: dict[str, Any]) -> None:
+        method = msg.get("method", "")
+        params = msg.get("params") or {}
+        session_id = msg.get("sessionId")
+
+        if method == "Target.attachedToTarget":
+            sid = params.get("sessionId")
+            tinfo = params.get("targetInfo") or {}
+            ttype = str(tinfo.get("type", ""))
+            if sid:
+                # Immediately install Fetch interception on any newly spawned worker/iframe/target!
+                try:
+                    if ttype in {"page", "iframe", "worker", "shared_worker", "service_worker"}:
+                        await self._send_fire("Fetch.enable", {
+                            "patterns": [
+                                {"urlPattern": "*", "requestStage": "Request"},
+                                {"urlPattern": "ws://*", "requestStage": "Request"},
+                                {"urlPattern": "wss://*", "requestStage": "Request"},
+                            ]
+                        }, session_id=sid)
+                except Exception:
+                    pass
+                try:
+                    await self._send_fire("Runtime.runIfWaitingForDebugger", {}, session_id=sid)
+                except Exception:
+                    pass
+            return
+
+        if method == "Fetch.requestPaused":
+            req_id = params.get("requestId")
+            req = params.get("request") or {}
+            url = str(req.get("url", ""))
+            rtype = str(params.get("resourceType", "Other"))
+            is_redirect = bool(params.get("redirectedRequestId"))
+            allowed, reason = evaluate_guest_url_policy(
+                url,
+                self.network_mode,
+                self.egress_allowlist,
+                is_top_level_navigation=(rtype == "Document"),
+            )
+            self._record_net_event(url, rtype, allowed, reason, is_redirect=is_redirect)
+            if req_id:
+                if allowed:
+                    await self._send_fire("Fetch.continueRequest", {"requestId": req_id}, session_id=session_id)
+                else:
+                    await self._send_fire(
+                        "Fetch.failRequest",
+                        {"requestId": req_id, "errorReason": "BlockedByClient"},
+                        session_id=session_id,
+                    )
+
+    async def _send_fire(self, method: str, params: dict[str, Any], session_id: str | None = None) -> None:
+        self._cmd_id += 1
+        payload: dict[str, Any] = {"id": self._cmd_id, "method": method, "params": params}
+        if session_id:
+            payload["sessionId"] = session_id
+        await self._ws.send(json.dumps(payload))
 
     async def _read_events(self) -> None:
         try:
@@ -283,19 +568,88 @@ class BrowserGuestSession:
                             fut.set_exception(RuntimeError(str(msg["error"])))
                         else:
                             fut.set_result(msg.get("result") or {})
+                elif msg.get("method"):
+                    asyncio.create_task(self._handle_cdp_event(msg))
         except Exception:
             for fut in self._pending.values():
                 if not fut.done():
                     fut.set_exception(RuntimeError("CDP socket closed"))
             self._pending.clear()
 
-    async def _send_raw(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
+    async def _send_raw(self, method: str, params: dict[str, Any], session_id: str | None = None) -> dict[str, Any]:
         self._cmd_id += 1
         cid = self._cmd_id
         fut: asyncio.Future[dict[str, Any]] = self._loop.create_future()
         self._pending[cid] = fut
-        await self._ws.send(json.dumps({"id": cid, "method": method, "params": params}))
+        payload: dict[str, Any] = {"id": cid, "method": method, "params": params}
+        if session_id:
+            payload["sessionId"] = session_id
+        await self._ws.send(json.dumps(payload))
         return await asyncio.wait_for(fut, timeout=15.0)
+
+    def eval_js(self, expression: str, timeout: float = 10.0) -> Any:
+        """Evaluate a benign expression in the isolated guest context (used for authorized tools/tests)."""
+        res = self._coro(self._send_raw("Runtime.evaluate", {
+            "expression": expression,
+            "awaitPromise": True,
+            "returnByValue": True,
+        }), timeout=timeout)
+        return (res.get("result") or {}).get("value")
+
+    def measure_resources(self) -> dict[str, Any]:
+        """Measure actual Chromium process-tree RSS MiB, profile dir MiB, and elapsed seconds."""
+        rss_bytes = 0
+        proc_count = 0
+        if self.proc is not None and self.proc.poll() is None:
+            try:
+                root_p = psutil.Process(self.proc.pid)
+                procs = [root_p, *root_p.children(recursive=True)]
+                for p in procs:
+                    try:
+                        rss_bytes += p.memory_info().rss
+                        proc_count += 1
+                    except (psutil.NoSuchProcess, psutil.AccessDenied):
+                        pass
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                pass
+        disk_bytes = 0
+        if self.profile_dir.exists():
+            for fp in self.profile_dir.rglob("*"):
+                if fp.is_file():
+                    try:
+                        disk_bytes += fp.stat().st_size
+                    except OSError:
+                        pass
+        elapsed_s = round(max(0.0, time.monotonic() - self.started_monotonic), 1) if self.started_monotonic else 0.0
+        return {
+            "rss_mib": round(rss_bytes / (1024 * 1024), 1),
+            "max_ram_mib": self.max_ram_mib,
+            "process_count": proc_count,
+            "profile_disk_mib": round(disk_bytes / (1024 * 1024), 2),
+            "max_disk_mib": self.max_disk_mib,
+            "elapsed_s": elapsed_s,
+            "max_runtime_s": self.max_runtime_s,
+            "blocked_requests": self.blocked_request_count,
+            "allowed_requests": self.allowed_request_count,
+            "terminated_reason": self.terminated_reason,
+        }
+
+    def enforce_resource_limits(self) -> tuple[bool, str | None]:
+        """Enforce measured RAM, profile-disk, and runtime limits by closing guest cleanly on breach."""
+        m = self.measure_resources()
+        if m["rss_mib"] > self.max_ram_mib:
+            self.terminated_reason = f"RAM_LIMIT_EXCEEDED ({m['rss_mib']} MiB > {self.max_ram_mib} MiB)"
+            self.close()
+            return False, self.terminated_reason
+        if m["profile_disk_mib"] > self.max_disk_mib:
+            self.terminated_reason = f"DISK_LIMIT_EXCEEDED ({m['profile_disk_mib']} MiB > {self.max_disk_mib} MiB)"
+            self.close()
+            return False, self.terminated_reason
+        if m["elapsed_s"] > self.max_runtime_s:
+            self.terminated_reason = f"RUNTIME_LIMIT_EXCEEDED ({m['elapsed_s']}s > {self.max_runtime_s}s)"
+            self.close()
+            return False, self.terminated_reason
+        return True, None
 
     def capture_frame(self, fmt: str = "jpeg", quality: int = 72) -> StreamFrame:
         if self.closed or not self._started:
@@ -321,18 +675,17 @@ class BrowserGuestSession:
 
     def navigate(self, url: str) -> dict[str, Any]:
         clean = (url or "").strip()
-        if clean.startswith(("data:", "about:")):
-            pass
-        else:
-            parsed = urllib.parse.urlparse(clean)
-            host = (parsed.hostname or "").lower()
-            if parsed.scheme not in {"http", "https"} or not host:
-                raise ValueError(f"Unsupported guest navigation URL: {clean!r}")
-            if host not in {"127.0.0.1", "localhost", "::1"}:
-                if not check_egress(host, set(self.egress_allowlist), offline_mode=(self.network_mode == "OFFLINE")):
-                    raise PermissionError(f"Guest egress blocked to host '{host}' (network_mode={self.network_mode}).")
+        allowed, reason = evaluate_guest_url_policy(
+            clean,
+            self.network_mode,
+            self.egress_allowlist,
+            is_top_level_navigation=True,
+        )
+        if not allowed:
+            self._record_net_event(clean, "Document", False, reason)
+            raise PermissionError(f"Guest navigation blocked ({reason})")
         self._coro(self._send_raw("Page.navigate", {"url": clean}))
-        time.sleep(0.15)
+        time.sleep(0.2)
         frame = self.capture_frame()
         return {"ok": True, "url": clean, "frame_seq": frame.seq}
 
@@ -378,11 +731,10 @@ class BrowserGuestSession:
 
     def read_guest_state(self) -> dict[str, Any]:
         """Read benign guest page state for verification & authorized accessibility tools."""
-        res = self._coro(self._send_raw("Runtime.evaluate", {
-            "expression": "typeof window.__OPERYN_GUEST_STATE__ === 'function' ? window.__OPERYN_GUEST_STATE__() : {url: location.href, title: document.title}",
-            "returnByValue": True,
-        }))
-        return dict((res.get("result") or {}).get("value") or {})
+        val = self.eval_js(
+            "typeof window.__OPERYN_GUEST_STATE__ === 'function' ? window.__OPERYN_GUEST_STATE__() : {url: location.href, title: document.title}"
+        )
+        return dict(val or {})
 
     def close(self) -> None:
         if self.closed:
@@ -398,11 +750,19 @@ class BrowserGuestSession:
                 self._loop.call_soon_threadsafe(self._loop.stop)
             if self._thread.is_alive():
                 self._thread.join(timeout=2.0)
+            if not self._loop.is_running() and not self._loop.is_closed():
+                self._loop.close()
         except Exception:
             pass
         if self.proc is not None:
             try:
-                self.proc.terminate()
+                root_p = psutil.Process(self.proc.pid)
+                for child in root_p.children(recursive=True):
+                    try:
+                        child.terminate()
+                    except Exception:
+                        pass
+                root_p.terminate()
                 self.proc.wait(timeout=4.0)
             except Exception:
                 try:

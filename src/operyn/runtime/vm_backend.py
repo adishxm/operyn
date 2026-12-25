@@ -188,6 +188,8 @@ class VirtualWorkspaceInstance:
     height: int = 0
     stream_stats: dict[str, Any] = field(default_factory=dict)
     lease_status: dict[str, Any] = field(default_factory=dict)
+    resource_usage: dict[str, Any] = field(default_factory=dict)
+    network_events: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -212,15 +214,18 @@ class VirtualWorkspaceInstance:
             "height": self.height,
             "stream_stats": dict(self.stream_stats),
             "lease_status": dict(self.lease_status),
+            "resource_usage": dict(self.resource_usage),
+            "network_events": list(self.network_events[-25:]),
         }
 
 
 class VirtualComputerManager:
     """Manages local virtual workspaces with strict honesty about kernel VM availability."""
 
-    def __init__(self, base_dir: Path):
+    def __init__(self, base_dir: Path, max_browser_sessions: int = 2):
         self.base_dir = Path(base_dir).resolve()
         self.base_dir.mkdir(parents=True, exist_ok=True)
+        self.max_browser_sessions = max(1, int(max_browser_sessions))
         self.instances: dict[str, VirtualWorkspaceInstance] = {}
         self._handoffs: dict[str, ExclusiveControlLease] = {}
         self._guests: dict[str, BrowserGuestSession] = {}
@@ -233,6 +238,10 @@ class VirtualComputerManager:
             inst.controller = lease.controller
             inst.lease_status = lease.status_dict()
         inst.stream_stats = self.stream_broker.stream_stats(inst.vm_id)
+        guest = self._guests.get(inst.vm_id)
+        if guest is not None:
+            inst.resource_usage = guest.measure_resources()
+            inst.network_events = guest.get_network_events()
 
     def list_instances(self) -> list[dict[str, Any]]:
         out = []
@@ -250,14 +259,21 @@ class VirtualComputerManager:
         accent_hex: str = "#a78bfa",
         network_mode: str = "OFFLINE",
         egress_allowlist: list[str] | None = None,
+        max_ram_mib: int = 1024,
+        max_disk_mib: int = 256,
+        max_runtime_s: int = 1800,
     ) -> VirtualWorkspaceInstance:
-        """Launch a REAL isolated Chromium guest workspace with live CDP frame streaming & input."""
+        """Launch a hardened isolated Chromium guest workspace with live CDP frame streaming & input."""
+        if len(self._guests) >= self.max_browser_sessions:
+            raise RuntimeError(
+                f"BROWSER_SESSION_LIMIT_REACHED: {len(self._guests)}/{self.max_browser_sessions} active sessions."
+            )
         vm_id = f"bws-{uuid.uuid4().hex[:8]}"
         ws_path = self.base_dir / vm_id
         ws_path.mkdir(parents=True, exist_ok=True)
         (ws_path / "README_ISOLATION.txt").write_text(
             "OPERyn BROWSER_WORKSPACE\n"
-            "Isolated throwaway Chromium profile streamed via loopback CDP.\n"
+            "Hardened throwaway Chromium profile streamed via loopback CDP with Fetch/DNS/download gates.\n"
             "Zero host desktop capture, zero host cookies, zero home mounts.\n"
             "NOT a kernel-isolated virtual machine.\n",
             encoding="utf-8",
@@ -272,6 +288,9 @@ class VirtualComputerManager:
             accent_hex=accent_hex,
             network_mode=network_mode if network_mode in {"OFFLINE", "ALLOWLIST"} else "OFFLINE",
             egress_allowlist=egress_allowlist,
+            max_ram_mib=max_ram_mib,
+            max_disk_mib=max_disk_mib,
+            max_runtime_s=max_runtime_s,
         )
         info = guest.start()
         self._guests[vm_id] = guest
@@ -516,6 +535,10 @@ class VirtualComputerManager:
         inst.network_mode = mode
         if allowlist is not None:
             inst.egress_allowlist = [h.strip() for h in allowlist if h.strip()]
+        guest = self._guests.get(vm_id)
+        if guest is not None:
+            guest.set_network_policy(mode, allowlist)
+        self._sync_instance_meta(inst)
         self._log(inst, f"Network policy -> {mode} allowlist={inst.egress_allowlist}")
         return inst
 
