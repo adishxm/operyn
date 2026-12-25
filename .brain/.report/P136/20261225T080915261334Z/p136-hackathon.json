@@ -1,0 +1,18 @@
+{
+  "id": "p136-hackathon",
+  "argv": [
+    "python",
+    "tests/phases/P136/test_p136.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P136-A1",
+    "P136-A2",
+    "P136-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "1a40a18ba335e8f60ea81854e2923f9953c54b899962e24a462522f842b15915",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
