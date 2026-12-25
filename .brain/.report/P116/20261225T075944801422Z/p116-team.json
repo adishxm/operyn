@@ -1,0 +1,18 @@
+{
+  "id": "p116-team",
+  "argv": [
+    "python",
+    "tests/phases/P116/test_p116.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P116-A1",
+    "P116-A2",
+    "P116-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "9d29d7ca0f2f1a2d7ebbad809868e52f156f8ca439699c15a9c1eff5514f0d37",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
