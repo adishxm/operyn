@@ -1,7 +1,21 @@
 {
   "schema_version": 1,
   "phase": "P118",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p118-mesh",
+      "argv": [
+        "python",
+        "tests/phases/P118/test_p118.py"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": [
+        "P118-A1",
+        "P118-A2",
+        "P118-A3"
+      ]
+    }
+  ]
 }

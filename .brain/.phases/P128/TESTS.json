@@ -1,7 +1,21 @@
 {
   "schema_version": 1,
   "phase": "P128",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p128-cluster",
+      "argv": [
+        "python",
+        "tests/phases/P128/test_p128.py"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": [
+        "P128-A1",
+        "P128-A2",
+        "P128-A3"
+      ]
+    }
+  ]
 }

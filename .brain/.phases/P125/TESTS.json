@@ -1,7 +1,21 @@
 {
   "schema_version": 1,
   "phase": "P125",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p125-cluster",
+      "argv": [
+        "python",
+        "tests/phases/P125/test_p125.py"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": [
+        "P125-A1",
+        "P125-A2",
+        "P125-A3"
+      ]
+    }
+  ]
 }

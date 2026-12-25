@@ -1,7 +1,21 @@
 {
   "schema_version": 1,
   "phase": "P137",
-  "state": "UNIMPLEMENTED",
-  "commands": [],
-  "instructions": "Implement real checks covering A1-A3; commands must be argv lists, cwd repository-relative, timeout_seconds bounded, criteria array. Do not use echo/true as a placeholder. A4 validated through evidence and finalize."
+  "state": "IMPLEMENTED",
+  "commands": [
+    {
+      "id": "p137-hackathon",
+      "argv": [
+        "python",
+        "tests/phases/P137/test_p137.py"
+      ],
+      "cwd": ".",
+      "timeout_seconds": 60,
+      "criteria": [
+        "P137-A1",
+        "P137-A2",
+        "P137-A3"
+      ]
+    }
+  ]
 }
