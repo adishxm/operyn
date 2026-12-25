@@ -1,0 +1,18 @@
+{
+  "id": "p115-team",
+  "argv": [
+    "python",
+    "tests/phases/P115/test_p115.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P115-A1",
+    "P115-A2",
+    "P115-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "bcdb9eb5fc9f0395ae4822abdcd1341e5430bf569a93bd1ef45a9d68b17d71eb",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
