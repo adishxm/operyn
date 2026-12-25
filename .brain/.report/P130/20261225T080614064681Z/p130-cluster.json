@@ -1,0 +1,18 @@
+{
+  "id": "p130-cluster",
+  "argv": [
+    "python",
+    "tests/phases/P130/test_p130.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P130-A1",
+    "P130-A2",
+    "P130-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "8fc47774e2f5085a540c3ff13d47028633d399c1bf729a25f553e0aeff17c376",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
