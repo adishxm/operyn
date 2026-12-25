@@ -1,0 +1,18 @@
+{
+  "id": "p135-hackathon",
+  "argv": [
+    "python",
+    "tests/phases/P135/test_p135.py"
+  ],
+  "cwd": ".",
+  "criteria": [
+    "P135-A1",
+    "P135-A2",
+    "P135-A3"
+  ],
+  "exit_code": 0,
+  "stdout_sha256": "082cd1c277b137b8467e2f96213503aafd964ac277d936c1ab167163b0c7d49e",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 9,
+  "stderr_bytes": 0
+}
